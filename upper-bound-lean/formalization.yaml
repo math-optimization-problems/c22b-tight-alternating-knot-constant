@@ -1,0 +1,220 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Upper Bound C_22b <= 7.06780 on the Tight Alternating Knot Constant via Modulated Four-Strand Superhelices"
+  description: >-
+    Self-contained Lean 4.36.0 + Mathlib v4.36.0 formalization establishing an
+    explicit family of simple closed curves of thickness at least 1 in R^3 ambient isotopic
+    to the alternating torus knots T(2, 4880*n + 3) for every integer n >= 1, with
+    certified contour length L_n <= (706780 / 100000) * (4880 * n + 3) + 1352 / 10.
+    Combined with the classical crossing number cr(T(2, c)) = c for odd c >= 3
+    (Murasugi 1987, Theorems A and B, applied to the reduced alternating closure
+    of the two-strand braid sigma_1^c),
+    this yields the finite upper bound L_2 / 9763 < 7.081649 at n = 2 (T(2, 9763))
+    and the limiting upper bound C_22b <= 706780 / 100000 = 7.06780 for
+    teorth/optimizationproblems constant 22b, improving on the prior candidate
+    bounds of SCIEL2026b (7.087035280* finite, 7.0782077* limiting), Pinho2026b
+    (7.184572832* finite, 7.087559024* limiting), and the 2026 unequal
+    double-helix entry (7.2012719*, YouhuaLi/tight-alternating-knot-constant).
+    All analytic, interval-arithmetic, 3-point circumradius thickness, curvature,
+    arc-length, split-cap closure, and explicit R^3 ambient-isotopy steps are
+    proved in Lean 4.36.0 using only standard axioms [propext, Classical.choice,
+    Quot.sound] and pure integer interval arithmetic without native_decide.
+  authors:
+    - "G. Du"
+  license: "CC-BY-NC-SA-4.0"
+  responsible_maintainers:
+    - "G. Du"
+
+classification:
+  arxiv:
+    - "math.GT"
+    - "math.DG"
+  msc2020:
+    - "57K10"
+    - "53A04"
+    - "65G20"
+
+sources:
+  - title: "Jones polynomials and classical conjectures in knot theory"
+    authors:
+      - "Kunio Murasugi"
+    id: "doi:10.1016/0040-9383(87)90058-9"
+    type: "paper"
+    location: "Topology 26 (1987), no. 2, 187-194"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Theorems A and B establish minimality of crossing numbers for reduced
+      alternating link diagrams, yielding cr(T(2, c)) = c for every odd c >= 3.
+  - title: "On the minimum ropelength of knots and links"
+    authors:
+      - "Jason Cantarella"
+      - "Robert B. Kusner"
+      - "John M. Sullivan"
+    id: "doi:10.1007/s00222-002-0234-y"
+    type: "paper"
+    location: "Inventiones Mathematicae 150 (2002), 257-286"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: >-
+      Defines 3-point circumradius thickness and ropelength of knots and links.
+      Challenge.lean (TightKnotC22b.ThickClosedCurve) formalizes the 3-point
+      circumradius thickness lower bound together with an upper bound on contour
+      length, from which the ropelength estimates follow as derived consequences
+      in the mathematical account.
+  - title: "Ropelength of superhelices and (2, n)-torus knots"
+    authors:
+      - "Youngsik Huh"
+      - "Hyoungjun Kim"
+      - "Seungsang Oh"
+    id: "doi:10.1088/1751-8121/aae969"
+    type: "paper"
+    location: "Journal of Physics A: Mathematical and Theoretical 51 (2018), 485203"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: >-
+      Introduces four-strand superhelix conformations for (2, n)-torus knots
+      and obtains the upper bound C_22b <= 7.63.
+  - title: "Efficiency of non-identical double helix patterns in minimizing ropelength of torus knots"
+    authors:
+      - "Hyoungjun Kim"
+      - "Seungsang Oh"
+      - "Youngsik Huh"
+    id: "doi:10.1088/1402-4896/ad54fd"
+    type: "paper"
+    location: "Physica Scripta 99 (2024), 075240"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Studies asymmetric double-helix conformations for torus knots.
+  - title: "The ropelength of (2,n)-torus knots is at most 7.2013 n + O(1): an optimal unequal double helix and a computer-assisted proof"
+    authors:
+      - "Claude Opus 5.5"
+    id: "https://github.com/YouhuaLi/tight-alternating-knot-constant/tree/debf7c92f93bae64486e6302e565a2d3b1290f9c"
+    type: "other"
+    location: "https://github.com/YouhuaLi/tight-alternating-knot-constant/tree/debf7c92f93bae64486e6302e565a2d3b1290f9c"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Catalog entry [Claude2026] (code hosted in YouhuaLi/tight-alternating-knot-constant):
+      coaxial unequal-radius double helix construction giving 7.2012719* on
+      teorth/optimizationproblems constant 22b.
+  - title: "Candidate upper bound for the tight alternating knot constant: 1772603/250000"
+    authors:
+      - "Ricardo Pinho"
+    id: "https://github.com/rpinho/math-certificates/tree/e8460e5af62ae1a579de3e3889a8021311905e64/c22b/round1"
+    type: "other"
+    location: "https://github.com/rpinho/math-certificates/tree/e8460e5af62ae1a579de3e3889a8021311905e64/c22b/round1"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: >-
+      Combines Huh-Kim-Oh four-strand superhelices with unequal double-helix
+      parameters (from [Claude2026]) and split-cap closure to obtain 7.090412*.
+  - title: "Even modulated superhelices: candidate upper bound 7.087662112 for the tight alternating knot constant"
+    authors:
+      - "Arina Kharlamova"
+      - "Jikun Kang"
+      - "Yusheng Zhao"
+      - "Xue Liu"
+      - "Bowei He"
+    id: "doi:10.5281/zenodo.24038188"
+    type: "other"
+    location: "https://doi.org/10.5281/zenodo.24038188"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: >-
+      Introduces even cosine-radius modulation on four-strand superhelices
+      yielding 7.087662112* on teorth/optimizationproblems constant 22b.
+  - title: "Fourier-radius and phase-modulated superhelices: candidate limiting upper bound 7.087559024 for the tight alternating knot constant"
+    authors:
+      - "Ricardo Pinho"
+    id: "https://github.com/rpinho/math-certificates/tree/e4e7b4b8bfc3654d5a4eb5e6e83491dab24b5a77/c22b/round4"
+    type: "other"
+    location: "https://github.com/rpinho/math-certificates/tree/e4e7b4b8bfc3654d5a4eb5e6e83491dab24b5a77/c22b/round4"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: >-
+      Extends modulated superhelices with cosine-radius and sine-phase harmonics
+      yielding 7.184572832* (n = 1) and 7.087559024* limiting.
+  - title: "Phase-modulated superhelices at N = 1611/35: candidate limiting upper bound 7.0782077 for the tight alternating knot constant"
+    authors:
+      - "Arina Kharlamova"
+      - "Jikun Kang"
+      - "Yusheng Zhao"
+      - "Xue Liu"
+      - "Bowei He"
+    id: "doi:10.5281/zenodo.24776614"
+    type: "other"
+    location: "https://doi.org/10.5281/zenodo.24776614"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: >-
+      Previous best recorded candidate upper bound on teorth/optimizationproblems
+      constant 22b (7.087035280* at n = 2 for T(2, 12891), 7.0782077* limiting).
+  - title: "Optimization Problems: Constant 22b (Tight alternating knot constant)"
+    contributors:
+      - name: "Terence Tao"
+        role: "maintainer"
+    id: "https://teorth.github.io/optimizationproblems/constants/22b.html"
+    type: "other"
+    location: "https://github.com/teorth/optimizationproblems/blob/main/constants/22b.md"
+    relationship: "background"
+    note: >-
+      Public problem table defining C_22b and tracking upper and lower bounds.
+
+status:
+  scope: >-
+    Complete formal proof of TightKnotC22b.c22b_alternating_torus_knot_ropelength_bound
+    on Mathlib v4.36.0 using only [propext, Classical.choice, Quot.sound], with
+    no sorry in the proof development (excluding the Comparator placeholder in
+    Challenge.lean).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+  main_results:
+    - declaration: "TightKnotC22b.c22b_alternating_torus_knot_ropelength_bound"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+        - "Classical.choice"
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "agent"
+      prompting_notes: >-
+        Offline numerical optimization determined the 24-harmonic superhelix
+        and split-cap geometry parameters outside Lean; separately,
+        AI-assisted Lean 4.36.0 formalization and tactic synthesis built the
+        fixed-point interval arithmetic, curvature and 20x20 separation
+        certificates, 3-point circumradius thickness reduction, and explicit
+        R^3 ambient isotopy to stdTorusKnot (4880*n + 3).
+
+related_formalizations: []
+
+fidelity:
+  divergences: >-
+    The Lean statement formalizes the full 3D geometry and topology of the
+    embedded curves: exact L-periodicity, 1-Lipschitz speed bound, injectivity
+    on [0, L), Cantarella-Kusner-Sullivan 3-point circumradius thickness
+    Delta(gamma) >= 1, explicit contour-length bound L_n <= (706780/100000) *
+    (4880*n + 3) + 1352/10, and an explicit global ambient isotopy in R^3 to
+    stdTorusKnot (4880*n + 3). The classical knot-theoretic identification of
+    the minimal crossing number cr(T(2, c)) = c for odd c >= 3 (Murasugi 1987,
+    Theorems A and B) is taken from standard literature rather than
+    re-formalized in Lean. Limitation: the
+    proved upper bound C_22b <= 7.06780 does not determine the exact value of
+    C_22b.
+
+review:
+  status: "unreviewed"
+  notes: >-
+    Machine-checked in Lean 4.36.0 under standard axioms only; no independent
+    human or third-party referee report accompanies this formalization.
