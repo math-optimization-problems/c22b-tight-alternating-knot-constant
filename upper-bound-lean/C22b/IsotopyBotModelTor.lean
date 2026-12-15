@@ -12,7 +12,7 @@ namespace TightKnotC22b
 
 private lemma bot_outer_enclosure :
     (-(20 : Int) * SCALE < (capY_iv true).lo) ∧ ((capD_iv true).hi < 20 * SCALE) := by
-  decide
+  decide +kernel
 
 lemma capY_out_gt_neg20 : -(20 : ℝ) < capY true :=
   ((lt_div_iff₀ scaleR_pos).mpr (by unfold scaleR; exact_mod_cast bot_outer_enclosure.1)).trans_le (mem_capY true).1

@@ -203,7 +203,7 @@ private lemma mem_evalBTFast (k : ℕ) (cs : List (Iv × Iv)) (bs ts : List Int)
     r.2.1.Mem (vddB - ∑ j ∈ Finset.range bs.length, ((k + j : ℕ) : ℝ) ^ 2 * ((bs.getD j 0 : ℝ) / (D11 : ℝ)) * Real.sin (((k + j : ℕ) : ℝ) * u)) ∧
     r.2.2.1.Mem (vdT + ∑ j ∈ Finset.range ts.length, ((k + j : ℕ) : ℝ) * ((ts.getD j 0 : ℝ) / (D11 : ℝ)) * Real.cos (((k + j : ℕ) : ℝ) * u)) ∧
     r.2.2.2.Mem (vddT - ∑ j ∈ Finset.range ts.length, ((k + j : ℕ) : ℝ) ^ 2 * ((ts.getD j 0 : ℝ) / (D11 : ℝ)) * Real.sin (((k + j : ℕ) : ℝ) * u)) := by
-  have hD : 0 < D11 := by decide
+  have hD : 0 < D11 := by decide +kernel
   induction bs generalizing k cs ts dB ddB dT ddT vdB vddB vdT vddT with
   | nil =>
     cases cs <;> cases ts <;> simp_all [evalBTFast]
@@ -277,7 +277,7 @@ private lemma mem_evalBTFast (k : ℕ) (cs : List (Iv × Iv)) (bs ts : List Int)
             rw [hshift ts t0 (fun m c => ((m : ℝ) ^ 2) * ((c : ℝ) / (D11 : ℝ)) * Real.sin ((m : ℝ) * u))]; ring
           exact he.symm ▸ i4
 
-def evalVzAz (U : Iv) : Iv × Iv :=
+def evalVzAzExact (U : Iv) : Iv × Iv :=
   let z0 : Iv := ⟨0, 0⟩
   match evalBTFast 1 (evalCosSin24 U) bOutIvLit tOutIvLit z0 z0 z0 z0 with
   | (hdB, hddB, hdT, hddT) =>
@@ -286,11 +286,11 @@ def evalVzAz (U : Iv) : Iv × Iv :=
     let az := fmul lam_iv_lit (fadd (fmul Rs_iv_lit hddB) (fmul hs_iv_lit hddT))
     (vz, az)
 
-private lemma mem_evalVzAz {u : ℝ} {U : Iv} (hU : U.Mem u) :
-    (evalVzAz U).1.Mem (strandVZ true u) ∧ (evalVzAz U).2.Mem (strandAZ true u) := by
+private lemma mem_evalVzAzExact {u : ℝ} {U : Iv} (hU : U.Mem u) :
+    (evalVzAzExact U).1.Mem (strandVZ true u) ∧ (evalVzAzExact U).2.Mem (strandAZ true u) := by
   have hcs24 := mem_evalCosSin24 hU
-  have hlenB : (strandBs true).length = 24 := by decide
-  have hlenBT : (strandBs true).length = (strandTs true).length := by decide
+  have hlenB : (strandBs true).length = 24 := by decide +kernel
+  have hlenBT : (strandBs true).length = (strandTs true).length := by decide +kernel
   have hz0 : (⟨0, 0⟩ : Iv).Mem (0 : ℝ) := ⟨by simp, by simp⟩
   have hcs_m : ∀ j < (evalCosSin24 U).length,
       ((evalCosSin24 U).getD j (⟨0, 0⟩, ⟨0, 0⟩)).1.Mem (Real.cos (((1 + j : ℕ) : ℝ) * u)) ∧
@@ -305,7 +305,7 @@ private lemma mem_evalVzAz {u : ℝ} {U : Iv} (hU : U.Mem u) :
   have hhs : hs_iv_lit.Mem chs := by rw [scalar_iv_lit_eq.2.2.2.1]; exact mem_hs_iv
   have hRs : Rs_iv_lit.Mem cRs := by rw [scalar_iv_lit_eq.2.2.2.2.1]; exact mem_Rs_iv
   have hinv : invN_iv_lit.Mem cinvN := by rw [scalar_iv_lit_eq.2.2.2.2.2.1]; exact mem_invN_iv
-  unfold evalVzAz
+  unfold evalVzAzExact
   rw [list_iv_lit_eq.2.1, list_iv_lit_eq.2.2.1]
   dsimp only [bOutIv, tOutIv]
   simp only [strandBs, strandTs, ↓reduceIte] at hbt
@@ -327,14 +327,46 @@ private lemma mem_evalVzAz {u : ℝ} {U : Iv} (hU : U.Mem u) :
   exact ⟨Iv.mem_mul hlam (Iv.mem_add (Iv.mem_add (Iv.mem_mul hhi hinv) (Iv.mem_mul hRs hbt.1)) (Iv.mem_mul hhs hbt.2.2.1)),
          Iv.mem_mul hlam (Iv.mem_add (Iv.mem_mul hRs hbt.2.1) (Iv.mem_mul hhs hbt.2.2.2))⟩
 
-def checkVzLeaf (lo hi : Int) : Bool :=
+
+def evalVzAz (U : Iv) : Iv × Iv :=
+  match evalHarmTable true U with
+  | ⟨_, _, _, _, hdB, hddB, _, hdT, hddT⟩ =>
+    let vz := fmulSign lam_iv_lit (fadd (fadd (fmulSign h_iv_lit invN_iv_lit)
+      (fmulSign Rs_iv_lit hdB)) (fmulSign hs_iv_lit hdT))
+    let az := fmulSign lam_iv_lit (fadd (fmulSign Rs_iv_lit hddB) (fmulSign hs_iv_lit hddT))
+    (vz, az)
+
+private lemma mem_evalVzAz {u : ℝ} {U : Iv} (hU : U.Mem u) :
+    (evalVzAz U).1.Mem (strandVZ true u) ∧ (evalVzAz U).2.Mem (strandAZ true u) := by
+  have hharm := mem_evalHarmTable true hU
+  have hlam : lam_iv_lit.Mem clam := by rw [scalar_iv_lit_eq.2.1]; exact mem_lam_iv
+  have hhi : h_iv_lit.Mem ch := by rw [scalar_iv_lit_eq.2.2.1]; exact mem_h_iv
+  have hhs : hs_iv_lit.Mem chs := by rw [scalar_iv_lit_eq.2.2.2.1]; exact mem_hs_iv
+  have hRs : Rs_iv_lit.Mem cRs := by rw [scalar_iv_lit_eq.2.2.2.2.1]; exact mem_Rs_iv
+  have hinv : invN_iv_lit.Mem cinvN := by rw [scalar_iv_lit_eq.2.2.2.2.2.1]; exact mem_invN_iv
+  unfold evalVzAz
+  rcases hharm with ⟨_, _, _, _, hdB', hddB', _, hdT', hddT'⟩
+  cases hE : evalHarmTable true U with | mk hA hdA hddA hB hdB hddB hT hdT hddT =>
+  rw [hE] at hdB' hddB' hdT' hddT'; dsimp only at hdB' hddB' hdT' hddT' ⊢
+  unfold strandVZ strandAZ
+  refine ⟨mem_fmulSign hlam ?_, mem_fmulSign hlam ?_⟩
+  · rw [fadd_eq, fadd_eq]
+    exact Iv.mem_add (Iv.mem_add (mem_fmulSign hhi hinv) (mem_fmulSign hRs hdB')) (mem_fmulSign hhs hdT')
+  · rw [fadd_eq]
+    exact Iv.mem_add (mem_fmulSign hRs hddB') (mem_fmulSign hhs hddT')
+
+def checkVzLeafWith (ev : Iv → Iv × Iv) (lo hi : Int) : Bool :=
   let m := (lo + hi) / 2
   let du := imax (m - lo) (hi - m)
-  let (vzIv, azIv) := evalVzAz ⟨m, m⟩
+  let (vzIv, azIv) := ev ⟨m, m⟩
   let absAz := imax (-azIv.lo) azIv.hi
   let duIv : Iv := ⟨0, du⟩
   let err := fadd (fmul ⟨0, absAz⟩ duIv) (fdivNat (fscale 6 (fsq duIv)) 2)
   ilt 0 (fsub vzIv err).lo
+
+def checkVzLeaf (lo hi : Int) : Bool :=
+  checkVzLeafWith evalVzAz lo hi || checkVzLeafWith evalVzAzExact lo hi
+
 
 
 def pi2Step32 : Int := (2 * piIv.hi + 31) / 32
@@ -376,18 +408,61 @@ def checkUnwound32 : Bool :=
     ilt SCALE dotv.lo &&
     ilt (4 * SCALE) (xo.lo * 5)
 
-private lemma vz_page_0_decide : checkChain1D checkVzLeaf 0 37996394175933 vzGridPage0 = true := by decide
-private lemma vz_page_1_decide : checkChain1D checkVzLeaf 37996394175933 75992788351867 vzGridPage1 = true := by decide
-private lemma vz_page_2_decide : checkChain1D checkVzLeaf 75992788351867 117443400180159 vzGridPage2 = true := by decide
-private lemma vz_page_3_decide : checkChain1D checkVzLeaf 117443400180159 155439794356092 vzGridPage3 = true := by decide
-private lemma vz_page_4_decide : checkChain1D checkVzLeaf 155439794356092 193436188532027 vzGridPage4 = true := by decide
-private lemma vz_page_5_decide : checkChain1D checkVzLeaf 193436188532027 234886800360319 vzGridPage5 = true := by decide
-private lemma vz_page_6_decide : checkChain1D checkVzLeaf 234886800360319 272883194536253 vzGridPage6 = true := by decide
-private lemma vz_page_7_decide : checkChain1D checkVzLeaf 272883194536253 884279719003556 vzGridPage7 = true := by decide
+@[inline] def forceStrand {α : Type} (s : StrandIv) (k : StrandIv → α) : α :=
+  match s with
+  | ⟨a, b, c, d, e, f, g, h, i, j⟩ => k ⟨a, b, c, d, e, f, g, h, i, j⟩
 
-private lemma vz_in_decide : checkVzIn32 = true := by decide
-private lemma jbound_decide : jBoundOutIv.hi < 6 * SCALE := by decide
-private lemma unwound_decide : checkUnwound32 = true := by decide
+private lemma forceStrand_eq {α : Type} (s : StrandIv) (k : StrandIv → α) : forceStrand s k = k s := by
+  cases s; rfl
+
+@[inline] def forceIvPair {α : Type} (p : Iv × Iv) (k : Iv → Iv → α) : α :=
+  match p with
+  | (a, b) => k a b
+
+private lemma forceIvPair_eq {α : Type} (p : Iv × Iv) (k : Iv → Iv → α) : forceIvPair p k = k p.1 p.2 := by
+  cases p; rfl
+
+def checkUnwound32Strict : Bool :=
+  (List.range 32).all fun k =>
+    forceInt ((k : Int) * pi2Step32) fun u0 =>
+    forceInt (((k + 1 : ℕ) : Int) * pi2Step32) fun u1 =>
+    let U : Iv := ⟨u0, u1⟩
+    forceStrand (fevalStrandFast false 1 U) fun ei =>
+    forceStrand (fevalStrandFast true 1 U) fun eo =>
+    forceIvPair (fcosSinIv U) fun csu1 csu2 =>
+    forceIvPair (fcosSinIv (fmul ei.pz cAlphaIv)) fun csi1 csi2 =>
+    forceIvPair (fcosSinIv (fmul eo.pz cAlphaIv)) fun cso1 cso2 =>
+    forceIv (fsub (fmul ei.px csi1) (fmul ei.py csi2)) fun xi =>
+    forceIv (fsub (fneg (fmul ei.px csi2)) (fmul ei.py csi1)) fun yi =>
+    forceIv (fsub (fmul eo.px cso1) (fmul eo.py cso2)) fun xo =>
+    forceIv (fsub (fneg (fmul eo.px cso2)) (fmul eo.py cso1)) fun yo =>
+    forceIv (fsub xo cCenterIv) fun xoc =>
+    forceIv (fadd (fsq (fsub xi cCenterIv)) (fsq yi)) fun rin2 =>
+    forceIv (fadd (fsq xoc) (fsq yo)) fun rout2 =>
+    forceIv (fadd (fmul (fneg xoc) csu1) (fmul yo csu2)) fun dotv =>
+      ilt (rin2.hi * 25) SCALE &&
+      ilt (5 * SCALE) (rout2.lo * 2) &&
+      ilt (rout2.hi * 2) (11 * SCALE) &&
+      ilt SCALE dotv.lo &&
+      ilt (4 * SCALE) (xo.lo * 5)
+
+private lemma checkUnwound32Strict_eq : checkUnwound32Strict = checkUnwound32 := by
+  unfold checkUnwound32Strict checkUnwound32
+  refine congrArg (List.all (List.range 32)) (funext fun k => ?_)
+  simp only [forceInt_eq, forceStrand_eq, forceIvPair_eq, forceIv_eq]
+
+private lemma vz_page_0_decide : checkChain1D checkVzLeaf 0 37996394175933 vzGridPage0 = true := by decide +kernel
+private lemma vz_page_1_decide : checkChain1D checkVzLeaf 37996394175933 75992788351867 vzGridPage1 = true := by decide +kernel
+private lemma vz_page_2_decide : checkChain1D checkVzLeaf 75992788351867 117443400180159 vzGridPage2 = true := by decide +kernel
+private lemma vz_page_3_decide : checkChain1D checkVzLeaf 117443400180159 155439794356092 vzGridPage3 = true := by decide +kernel
+private lemma vz_page_4_decide : checkChain1D checkVzLeaf 155439794356092 193436188532027 vzGridPage4 = true := by decide +kernel
+private lemma vz_page_5_decide : checkChain1D checkVzLeaf 193436188532027 234886800360319 vzGridPage5 = true := by decide +kernel
+private lemma vz_page_6_decide : checkChain1D checkVzLeaf 234886800360319 272883194536253 vzGridPage6 = true := by decide +kernel
+private lemma vz_page_7_decide : checkChain1D checkVzLeaf 272883194536253 884279719003556 vzGridPage7 = true := by decide +kernel
+
+private lemma vz_in_decide : checkVzIn32 = true := by decide +kernel
+private lemma jbound_decide : jBoundOutIv.hi < 6 * SCALE := by decide +kernel
+private lemma unwound_decide : checkUnwound32 = true := by rw [← checkUnwound32Strict_eq]; decide +kernel
 private lemma scalars_pos_decide :
     0 < (fmul lam_iv_lit h_iv_lit).lo ∧ 0 < lam_iv_lit.lo ∧ 0 < Rs_iv_lit.lo ∧ 0 < hs_iv_lit.lo := by
   decide
@@ -438,10 +513,12 @@ private lemma abs_strandJZ_out_le (u : ℝ) : |strandJZ true u| ≤ 6 := by
       (mul_le_mul_of_nonneg_left hB hRs0.le) (mul_le_mul_of_nonneg_left hT hhs0.le)) hlam0.le
   linarith [hjm.2]
 
-private lemma strandVZ_out_pos_of_leaf {lo hi : Int} {u : ℝ}
-    (hchk : checkVzLeaf lo hi = true) (hu : (⟨lo, hi⟩ : Iv).Mem u) :
+private lemma strandVZ_out_pos_of_leaf_with {ev : Iv → Iv × Iv}
+    (hev_m : ∀ {x : ℝ} {U : Iv}, U.Mem x → (ev U).1.Mem (strandVZ true x) ∧ (ev U).2.Mem (strandAZ true x))
+    {lo hi : Int} {u : ℝ}
+    (hchk : checkVzLeafWith ev lo hi = true) (hu : (⟨lo, hi⟩ : Iv).Mem u) :
     0 < strandVZ true u := by
-  unfold checkVzLeaf at hchk
+  unfold checkVzLeafWith at hchk
   dsimp only at hchk
   rw [ilt_eq_true_iff] at hchk
   have hS : 0 < scaleR := scaleR_pos
@@ -451,7 +528,7 @@ private lemma strandVZ_out_pos_of_leaf {lo hi : Int} {u : ℝ}
   set du : Int := imax (m - lo) (hi - m)
   have hdu_eq : du = max (m - lo) (hi - m) := imax_eq _ _
   have hm_mem : (⟨m, m⟩ : Iv).Mem ((m : ℝ) / scaleR) := ⟨le_rfl, le_rfl⟩
-  have hev := mem_evalVzAz hm_mem
+  have hev := hev_m hm_mem
   have habs_du : |u - (m : ℝ) / scaleR| ≤ (du : ℝ) / scaleR := by
     have h1 : m - lo ≤ du := by rw [hdu_eq]; exact le_max_left _ _
     have h2 : hi - m ≤ du := by rw [hdu_eq]; exact le_max_right _ _
@@ -469,22 +546,22 @@ private lemma strandVZ_out_pos_of_leaf {lo hi : Int} {u : ℝ}
     exact ⟨h1R.trans hlo, hhi.trans h2R⟩
   have hdu_mem : (⟨0, du⟩ : Iv).Mem |u - (m : ℝ) / scaleR| :=
     ⟨by simp, habs_du⟩
-  have haz_mem : (⟨0, imax (-(evalVzAz ⟨m, m⟩).2.lo) (evalVzAz ⟨m, m⟩).2.hi⟩ : Iv).Mem
+  have haz_mem : (⟨0, imax (-(ev ⟨m, m⟩).2.lo) (ev ⟨m, m⟩).2.hi⟩ : Iv).Mem
       |strandAZ true ((m : ℝ) / scaleR)| := by
     refine ⟨by simp, ?_⟩
     dsimp only
     rw [imax_eq, abs_le]
-    have h1 : -((evalVzAz ⟨m, m⟩).2.lo : ℝ) ≤ ((max (-(evalVzAz ⟨m, m⟩).2.lo) (evalVzAz ⟨m, m⟩).2.hi : Int) : ℝ) := by
-      exact_mod_cast le_max_left (-(evalVzAz ⟨m, m⟩).2.lo) (evalVzAz ⟨m, m⟩).2.hi
-    have h2 : ((evalVzAz ⟨m, m⟩).2.hi : ℝ) ≤ ((max (-(evalVzAz ⟨m, m⟩).2.lo) (evalVzAz ⟨m, m⟩).2.hi : Int) : ℝ) := by
-      exact_mod_cast le_max_right (-(evalVzAz ⟨m, m⟩).2.lo) (evalVzAz ⟨m, m⟩).2.hi
+    have h1 : -((ev ⟨m, m⟩).2.lo : ℝ) ≤ ((max (-(ev ⟨m, m⟩).2.lo) (ev ⟨m, m⟩).2.hi : Int) : ℝ) := by
+      exact_mod_cast le_max_left (-(ev ⟨m, m⟩).2.lo) (ev ⟨m, m⟩).2.hi
+    have h2 : ((ev ⟨m, m⟩).2.hi : ℝ) ≤ ((max (-(ev ⟨m, m⟩).2.lo) (ev ⟨m, m⟩).2.hi : Int) : ℝ) := by
+      exact_mod_cast le_max_right (-(ev ⟨m, m⟩).2.lo) (ev ⟨m, m⟩).2.hi
     constructor
-    · have : -(((max (-(evalVzAz ⟨m, m⟩).2.lo) (evalVzAz ⟨m, m⟩).2.hi : Int) : ℝ) / scaleR) ≤
-          ((evalVzAz ⟨m, m⟩).2.lo : ℝ) / scaleR := by
+    · have : -(((max (-(ev ⟨m, m⟩).2.lo) (ev ⟨m, m⟩).2.hi : Int) : ℝ) / scaleR) ≤
+          ((ev ⟨m, m⟩).2.lo : ℝ) / scaleR := by
         rw [← neg_div, div_le_div_iff_of_pos_right hS]; linarith
       exact this.trans hev.2.1
     · exact hev.2.2.trans ((div_le_div_iff_of_pos_right hS).mpr h2)
-  have herr_mem : (fadd (fmul ⟨0, imax (-(evalVzAz ⟨m, m⟩).2.lo) (evalVzAz ⟨m, m⟩).2.hi⟩ ⟨0, du⟩)
+  have herr_mem : (fadd (fmul ⟨0, imax (-(ev ⟨m, m⟩).2.lo) (ev ⟨m, m⟩).2.hi⟩ ⟨0, du⟩)
       (fdivNat (fscale 6 (fsq ⟨0, du⟩)) 2)).Mem
       (|strandAZ true ((m : ℝ) / scaleR)| * |u - (m : ℝ) / scaleR| +
         (6 / 2 : ℝ) * (u - (m : ℝ) / scaleR) ^ 2) := by
@@ -493,8 +570,8 @@ private lemma strandVZ_out_pos_of_leaf {lo hi : Int} {u : ℝ}
       simpa [sq, sq_abs] using Iv.mem_sq hdu_mem
     have hq := Iv.mem_divNat (Iv.mem_scaleInt 6 hsq) (by decide : 0 < 2)
     convert Iv.mem_add (Iv.mem_mul haz_mem hdu_mem) hq using 1; push_cast; ring
-  have hsub_mem : (fsub (evalVzAz ⟨m, m⟩).1
-      (fadd (fmul ⟨0, imax (-(evalVzAz ⟨m, m⟩).2.lo) (evalVzAz ⟨m, m⟩).2.hi⟩ ⟨0, du⟩)
+  have hsub_mem : (fsub (ev ⟨m, m⟩).1
+      (fadd (fmul ⟨0, imax (-(ev ⟨m, m⟩).2.lo) (ev ⟨m, m⟩).2.hi⟩ ⟨0, du⟩)
         (fdivNat (fscale 6 (fsq ⟨0, du⟩)) 2))).Mem
       (strandVZ true ((m : ℝ) / scaleR) -
         (|strandAZ true ((m : ℝ) / scaleR)| * |u - (m : ℝ) / scaleR| +
@@ -507,6 +584,16 @@ private lemma strandVZ_out_pos_of_leaf {lo hi : Int} {u : ℝ}
   have htay := taylor2_point_lb (hasDerivAt_strandVZ true) (hasDerivAt_strandAZ true)
     (continuous_strandJZ true) abs_strandJZ_out_le ((m : ℝ) / scaleR) u
   linarith
+
+
+private lemma strandVZ_out_pos_of_leaf {lo hi : Int} {u : ℝ}
+    (hchk : checkVzLeaf lo hi = true) (hu : (⟨lo, hi⟩ : Iv).Mem u) :
+    0 < strandVZ true u := by
+  unfold checkVzLeaf at hchk
+  simp only [Bool.or_eq_true] at hchk
+  rcases hchk with h1 | h2
+  · exact strandVZ_out_pos_of_leaf_with mem_evalVzAz h1 hu
+  · exact strandVZ_out_pos_of_leaf_with mem_evalVzAzExact h2 hu
 
 private lemma strandVZ_out_pos_of_chain {lo hi : Int} {segs : List (Int × Int)}
     (hchk : checkChain1D checkVzLeaf lo hi segs = true) :

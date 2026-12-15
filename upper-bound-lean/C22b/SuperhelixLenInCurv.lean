@@ -11,10 +11,10 @@ open Real MeasureTheory
 namespace TightKnotC22b
 
 lemma strandLen_in_le :
-    ∫ u in (0 : ℝ)..(2 * Real.pi), ‖strandVel false 1 u‖ ≤ (594769423758621 : ℝ) / scaleR := by
+    ∫ u in (0 : ℝ)..(2 * Real.pi), ‖strandVel false 1 u‖ ≤ (594708178433126 : ℝ) / scaleR := by
   have h := combine_int_le (continuous_norm_strandVel false 1) strandLen_in_partA strandLen_in_partB
-  have h0 : (2 * (0 : ℝ)) * Real.pi / (320 : ℝ) = 0 := by norm_num
-  have h1 : (2 * ((320 : ℕ) : ℝ)) * Real.pi / (320 : ℝ) = 2 * Real.pi := by push_cast; ring
+  have h0 : (2 * (0 : ℝ)) * Real.pi / (512 : ℝ) = 0 := by norm_num
+  have h1 : (2 * ((512 : ℕ) : ℝ)) * Real.pi / (512 : ℝ) = 2 * Real.pi := by push_cast; ring
   rw [h0, h1] at h
   convert h using 1; ring
 
@@ -24,202 +24,61 @@ def Curv1DProp (isOuter : Bool) (v2Max : Int) (u : ℝ) : Prop :=
   ‖cross3 (strandVel isOuter 1 u) (strandAcc isOuter 1 u)‖ < ‖strandVel isOuter 1 u‖ ^ 3 ∧
   1 < clam * strandRad isOuter u
 
-lemma curv1d_of_chain {isOuter : Bool} {v2Max lo hi : Int} {segs : List (Int × Int)}
-    (hchk : checkChain1D (fun a b => fcheckCurv1DFast isOuter v2Max ⟨a, b⟩) lo hi segs = true) :
-    ∀ u : ℝ, (⟨lo, hi⟩ : Iv).Mem u → Curv1DProp isOuter v2Max u := fun _ hu => by
-  obtain ⟨a, b, hP, hab⟩ := chain1D_sound segs lo hi hchk hu.1 hu.2
-  exact speed_curv_rad_of_fcheckCurv1DFast hP hab
-
 def v2MaxOut : Int := 1277023821838575
 def v2MaxIn : Int := 34480684647055
 
-private lemma curvOut_chk_0 : checkChain1D (fun a b => fcheckCurv1DFast true v2MaxOut ⟨a, b⟩) 0 663209789252667 [(0, 110534964875444), (110534964875444, 165802447313166), (165802447313166, 193436188532027), (193436188532027, 221069929750889), (221069929750889, 248703670969750), (248703670969750, 276337412188611), (276337412188611, 303971153407472), (303971153407472, 331604894626333), (331604894626333, 386872377064055), (386872377064055, 442139859501778), (442139859501778, 497407341939500), (497407341939500, 552674824377222), (552674824377222, 580308565596083), (580308565596083, 607942306814944), (607942306814944, 635576048033805), (635576048033805, 663209789252667)] = true := by decide
-private lemma curvOut_pg_0 : ∀ u : ℝ, (⟨0, 663209789252667⟩ : Iv).Mem u → Curv1DProp true v2MaxOut u :=
-  curv1d_of_chain curvOut_chk_0
-private lemma curvOut_chk_1 : checkChain1D (fun a b => fcheckCurv1DFast true v2MaxOut ⟨a, b⟩) 663209789252667 1215884613629889 [(663209789252667, 690843530471528), (690843530471528, 718477271690389), (718477271690389, 746111012909250), (746111012909250, 773744754128111), (773744754128111, 829012236565833), (829012236565833, 884279719003556), (884279719003556, 939547201441278), (939547201441278, 994814683879000), (994814683879000, 1022448425097861), (1022448425097861, 1050082166316722), (1050082166316722, 1077715907535583), (1077715907535583, 1105349648754445), (1105349648754445, 1132983389973306), (1132983389973306, 1160617131192167), (1160617131192167, 1188250872411028), (1188250872411028, 1215884613629889)] = true := by decide
-private lemma curvOut_pg_1 : ∀ u : ℝ, (⟨663209789252667, 1215884613629889⟩ : Iv).Mem u → Curv1DProp true v2MaxOut u :=
-  curv1d_of_chain curvOut_chk_1
-private lemma curvOut_chk_2 : checkChain1D (fun a b => fcheckCurv1DFast true v2MaxOut ⟨a, b⟩) 1215884613629889 1768559438007112 [(1215884613629889, 1271152096067611), (1271152096067611, 1326419578505334), (1326419578505334, 1381687060943056), (1381687060943056, 1436954543380778), (1436954543380778, 1464588284599639), (1464588284599639, 1492222025818500), (1492222025818500, 1519855767037361), (1519855767037361, 1547489508256223), (1547489508256223, 1575123249475084), (1575123249475084, 1602756990693945), (1602756990693945, 1630390731912806), (1630390731912806, 1658024473131667), (1658024473131667, 1713291955569389), (1713291955569389, 1768559438007112)] = true := by decide
-private lemma curvOut_pg_2 : ∀ u : ℝ, (⟨1215884613629889, 1768559438007112⟩ : Iv).Mem u → Curv1DProp true v2MaxOut u :=
-  curv1d_of_chain curvOut_chk_2
-private lemma curvOut_join_1 : ∀ u : ℝ, (⟨0, 1215884613629889⟩ : Iv).Mem u → Curv1DProp true v2MaxOut u :=
-  cover1D_join curvOut_pg_0 curvOut_pg_1
-private lemma curvOut_join_2 : ∀ u : ℝ, (⟨0, 1768559438007112⟩ : Iv).Mem u → Curv1DProp true v2MaxOut u :=
-  cover1D_join curvOut_join_1 curvOut_pg_2
+private lemma curvOut_512_0 : checkCurv512Range true v2MaxOut 0 128 = true := by decide +kernel
+private lemma curvOut_512_1 : checkCurv512Range true v2MaxOut 128 128 = true := by decide +kernel
+private lemma curvOut_512_2 : checkCurv512Range true v2MaxOut 256 128 = true := by decide +kernel
+private lemma curvOut_512_3 : checkCurv512Range true v2MaxOut 384 128 = true := by decide +kernel
 
-private lemma curvIn_chk_0 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 0 193436188532027 [(0, 27633741218861), (27633741218861, 55267482437722), (55267482437722, 69084353047152), (69084353047152, 82901223656583), (82901223656583, 96718094266013), (96718094266013, 110534964875444), (110534964875444, 124351835484874), (124351835484874, 138168706094305), (138168706094305, 151985576703735), (151985576703735, 165802447313166), (165802447313166, 179619317922596), (179619317922596, 193436188532027)] = true := by decide
-private lemma curvIn_pg_0 : ∀ u : ℝ, (⟨0, 193436188532027⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_0
-private lemma curvIn_chk_1 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 193436188532027 359238635845194 [(193436188532027, 207253059141458), (207253059141458, 221069929750889), (221069929750889, 234886800360319), (234886800360319, 248703670969750), (248703670969750, 262520541579180), (262520541579180, 276337412188611), (276337412188611, 290154282798041), (290154282798041, 303971153407472), (303971153407472, 317788024016902), (317788024016902, 331604894626333), (331604894626333, 345421765235763), (345421765235763, 359238635845194)] = true := by decide
-private lemma curvIn_pg_1 : ∀ u : ℝ, (⟨193436188532027, 359238635845194⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_1
-private lemma curvIn_chk_2 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 359238635845194 483590471330069 [(359238635845194, 366147071149909), (366147071149909, 373055506454624), (373055506454624, 386872377064055), (386872377064055, 400689247673485), (400689247673485, 407597682978200), (407597682978200, 414506118282916), (414506118282916, 428322988892347), (428322988892347, 442139859501778), (442139859501778, 455956730111208), (455956730111208, 469773600720639), (469773600720639, 476682036025354), (476682036025354, 483590471330069)] = true := by decide
-private lemma curvIn_pg_2 : ∀ u : ℝ, (⟨359238635845194, 483590471330069⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_2
-private lemma curvIn_chk_3 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 483590471330069 580308565596083 [(483590471330069, 497407341939500), (497407341939500, 511224212548930), (511224212548930, 518132647853645), (518132647853645, 525041083158361), (525041083158361, 531949518463076), (531949518463076, 538857953767791), (538857953767791, 545766389072506), (545766389072506, 552674824377222), (552674824377222, 559583259681937), (559583259681937, 566491694986652), (566491694986652, 573400130291367), (573400130291367, 580308565596083)] = true := by decide
-private lemma curvIn_pg_3 : ∀ u : ℝ, (⟨483590471330069, 580308565596083⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_3
-private lemma curvIn_chk_4 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 580308565596083 625213395076731 [(580308565596083, 587217000900798), (587217000900798, 594125436205513), (594125436205513, 601033871510228), (601033871510228, 604488089162586), (604488089162586, 607942306814944), (607942306814944, 611396524467301), (611396524467301, 614850742119659), (614850742119659, 618304959772016), (618304959772016, 620032068598195), (620032068598195, 621759177424374), (621759177424374, 623486286250552), (623486286250552, 625213395076731)] = true := by decide
-private lemma curvIn_pg_4 : ∀ u : ℝ, (⟨580308565596083, 625213395076731⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_4
-private lemma curvIn_chk_5 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 625213395076731 645938700990878 [(625213395076731, 626940503902910), (626940503902910, 628667612729089), (628667612729089, 630394721555268), (630394721555268, 632121830381447), (632121830381447, 633848939207626), (633848939207626, 635576048033805), (635576048033805, 637303156859983), (637303156859983, 639030265686162), (639030265686162, 640757374512341), (640757374512341, 642484483338520), (642484483338520, 644211592164699), (644211592164699, 645938700990878)] = true := by decide
-private lemma curvIn_pg_5 : ∀ u : ℝ, (⟨625213395076731, 645938700990878⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_5
-private lemma curvIn_chk_6 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 645938700990878 683935095166812 [(645938700990878, 647665809817057), (647665809817057, 649392918643236), (649392918643236, 652847136295593), (652847136295593, 656301353947951), (656301353947951, 659755571600309), (659755571600309, 663209789252667), (663209789252667, 666664006905024), (666664006905024, 670118224557382), (670118224557382, 673572442209739), (673572442209739, 677026659862097), (677026659862097, 680480877514454), (680480877514454, 683935095166812)] = true := by decide
-private lemma curvIn_pg_6 : ∀ u : ℝ, (⟨645938700990878, 683935095166812⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_6
-private lemma curvIn_chk_7 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 683935095166812 704660401080958 [(683935095166812, 685662203992991), (685662203992991, 687389312819170), (687389312819170, 689116421645349), (689116421645349, 690843530471528), (690843530471528, 692570639297706), (692570639297706, 694297748123885), (694297748123885, 696024856950064), (696024856950064, 697751965776243), (697751965776243, 699479074602421), (699479074602421, 701206183428600), (701206183428600, 702933292254779), (702933292254779, 704660401080958)] = true := by decide
-private lemma curvIn_pg_7 : ∀ u : ℝ, (⟨683935095166812, 704660401080958⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_7
-private lemma curvIn_chk_8 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 704660401080958 734021251125997 [(704660401080958, 706387509907136), (706387509907136, 708114618733315), (708114618733315, 709841727559494), (709841727559494, 711568836385673), (711568836385673, 713295945211852), (713295945211852, 715023054038031), (715023054038031, 718477271690389), (718477271690389, 721931489342746), (721931489342746, 725385706995104), (725385706995104, 728839924647461), (728839924647461, 732294142299819), (732294142299819, 734021251125997)] = true := by decide
-private lemma curvIn_pg_8 : ∀ u : ℝ, (⟨704660401080958, 734021251125997⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_8
-private lemma curvIn_chk_9 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 734021251125997 751292339387786 [(734021251125997, 735748359952176), (735748359952176, 737475468778355), (737475468778355, 739202577604534), (739202577604534, 740929686430713), (740929686430713, 742656795256892), (742656795256892, 744383904083071), (744383904083071, 746111012909250), (746111012909250, 747838121735428), (747838121735428, 748701676148517), (748701676148517, 749565230561607), (749565230561607, 750428784974696), (750428784974696, 751292339387786)] = true := by decide
-private lemma curvIn_pg_9 : ∀ u : ℝ, (⟨734021251125997, 751292339387786⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_9
-private lemma curvIn_chk_10 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 751292339387786 758632551899045 [(751292339387786, 752155893800875), (752155893800875, 753019448213965), (753019448213965, 753883002627054), (753883002627054, 754746557040143), (754746557040143, 755610111453232), (755610111453232, 756041888659777), (756041888659777, 756473665866322), (756473665866322, 756905443072866), (756905443072866, 757337220279411), (757337220279411, 757768997485956), (757768997485956, 758200774692501), (758200774692501, 758632551899045)] = true := by decide
-private lemma curvIn_pg_10 : ∀ u : ℝ, (⟨751292339387786, 758632551899045⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_10
-private lemma curvIn_chk_11 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 758632551899045 763813878377581 [(758632551899045, 759064329105590), (759064329105590, 759496106312135), (759496106312135, 759927883518680), (759927883518680, 760359660725224), (760359660725224, 760791437931769), (760791437931769, 761223215138313), (761223215138313, 761654992344858), (761654992344858, 762086769551402), (762086769551402, 762518546757947), (762518546757947, 762950323964492), (762950323964492, 763382101171037), (763382101171037, 763813878377581)] = true := by decide
-private lemma curvIn_pg_11 : ∀ u : ℝ, (⟨758632551899045, 763813878377581⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_11
-private lemma curvIn_chk_12 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 763813878377581 777198971780468 [(763813878377581, 764245655584126), (764245655584126, 764677432790671), (764677432790671, 765109209997216), (765109209997216, 765972764410305), (765972764410305, 766836318823395), (766836318823395, 767699873236484), (767699873236484, 768563427649574), (768563427649574, 769426982062663), (769426982062663, 770290536475753), (770290536475753, 772017645301932), (772017645301932, 773744754128111), (773744754128111, 777198971780468)] = true := by decide
-private lemma curvIn_pg_12 : ∀ u : ℝ, (⟨763813878377581, 777198971780468⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_12
-private lemma curvIn_chk_13 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 777198971780468 967180942660139 [(777198971780468, 780653189432826), (780653189432826, 787561624737541), (787561624737541, 794470060042256), (794470060042256, 801378495346972), (801378495346972, 815195365956402), (815195365956402, 829012236565833), (829012236565833, 856645977784694), (856645977784694, 884279719003556), (884279719003556, 911913460222417), (911913460222417, 939547201441278), (939547201441278, 953364072050708), (953364072050708, 967180942660139)] = true := by decide
-private lemma curvIn_pg_13 : ∀ u : ℝ, (⟨777198971780468, 967180942660139⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_13
-private lemma curvIn_chk_14 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 967180942660139 1004313782422982 [(967180942660139, 980997813269569), (980997813269569, 987906248574284), (987906248574284, 991360466226642), (991360466226642, 994814683879000), (994814683879000, 996541792705178), (996541792705178, 998268901531357), (998268901531357, 999996010357536), (999996010357536, 1000859564770625), (1000859564770625, 1001723119183715), (1001723119183715, 1002586673596804), (1002586673596804, 1003450228009893), (1003450228009893, 1004313782422982)] = true := by decide
-private lemma curvIn_pg_14 : ∀ u : ℝ, (⟨967180942660139, 1004313782422982⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_14
-private lemma curvIn_chk_15 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 1004313782422982 1009495108901519 [(1004313782422982, 1004745559629527), (1004745559629527, 1005177336836072), (1005177336836072, 1005609114042616), (1005609114042616, 1006040891249161), (1006040891249161, 1006472668455706), (1006472668455706, 1006904445662251), (1006904445662251, 1007336222868795), (1007336222868795, 1007768000075340), (1007768000075340, 1008199777281885), (1008199777281885, 1008631554488430), (1008631554488430, 1009063331694974), (1009063331694974, 1009495108901519)] = true := by decide
-private lemma curvIn_pg_15 : ∀ u : ℝ, (⟨1004313782422982, 1009495108901519⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_15
-private lemma curvIn_chk_16 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 1009495108901519 1018130653032413 [(1009495108901519, 1009926886108063), (1009926886108063, 1010358663314608), (1010358663314608, 1010790440521152), (1010790440521152, 1011222217727697), (1011222217727697, 1012085772140787), (1012085772140787, 1012949326553876), (1012949326553876, 1013812880966966), (1013812880966966, 1014676435380055), (1014676435380055, 1015539989793145), (1015539989793145, 1016403544206234), (1016403544206234, 1017267098619324), (1017267098619324, 1018130653032413)] = true := by decide
-private lemma curvIn_pg_16 : ∀ u : ℝ, (⟨1009495108901519, 1018130653032413⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_16
-private lemma curvIn_chk_17 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 1018130653032413 1043173731012006 [(1018130653032413, 1018994207445503), (1018994207445503, 1020721316271682), (1020721316271682, 1022448425097861), (1022448425097861, 1024175533924039), (1024175533924039, 1025902642750218), (1025902642750218, 1027629751576397), (1027629751576397, 1029356860402576), (1029356860402576, 1031083969228754), (1031083969228754, 1032811078054933), (1032811078054933, 1036265295707291), (1036265295707291, 1039719513359648), (1039719513359648, 1043173731012006)] = true := by decide
-private lemma curvIn_pg_17 : ∀ u : ℝ, (⟨1018130653032413, 1043173731012006⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_17
-private lemma curvIn_chk_18 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 1043173731012006 1070807472230867 [(1043173731012006, 1046627948664364), (1046627948664364, 1050082166316722), (1050082166316722, 1053536383969079), (1053536383969079, 1056990601621437), (1056990601621437, 1058717710447615), (1058717710447615, 1060444819273794), (1060444819273794, 1062171928099973), (1062171928099973, 1063899036926152), (1063899036926152, 1065626145752330), (1065626145752330, 1067353254578509), (1067353254578509, 1069080363404688), (1069080363404688, 1070807472230867)] = true := by decide
-private lemma curvIn_pg_18 : ∀ u : ℝ, (⟨1043173731012006, 1070807472230867⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_18
-private lemma curvIn_chk_19 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 1070807472230867 1098441213449729 [(1070807472230867, 1072534581057046), (1072534581057046, 1074261689883225), (1074261689883225, 1075988798709404), (1075988798709404, 1077715907535583), (1077715907535583, 1079443016361761), (1079443016361761, 1081170125187940), (1081170125187940, 1082897234014119), (1082897234014119, 1084624342840298), (1084624342840298, 1088078560492656), (1088078560492656, 1091532778145014), (1091532778145014, 1094986995797371), (1094986995797371, 1098441213449729)] = true := by decide
-private lemma curvIn_pg_19 : ∀ u : ℝ, (⟨1070807472230867, 1098441213449729⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_19
-private lemma curvIn_chk_20 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 1098441213449729 1129529172320948 [(1098441213449729, 1101895431102087), (1101895431102087, 1105349648754445), (1105349648754445, 1108803866406802), (1108803866406802, 1112258084059160), (1112258084059160, 1115712301711517), (1115712301711517, 1119166519363875), (1119166519363875, 1120893628190053), (1120893628190053, 1122620737016232), (1122620737016232, 1124347845842411), (1124347845842411, 1126074954668590), (1126074954668590, 1127802063494769), (1127802063494769, 1129529172320948)] = true := by decide
-private lemma curvIn_pg_20 : ∀ u : ℝ, (⟨1098441213449729, 1129529172320948⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_20
-private lemma curvIn_chk_21 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 1129529172320948 1150254478235093 [(1129529172320948, 1131256281147127), (1131256281147127, 1132983389973306), (1132983389973306, 1134710498799484), (1134710498799484, 1136437607625663), (1136437607625663, 1138164716451842), (1138164716451842, 1139891825278021), (1139891825278021, 1141618934104199), (1141618934104199, 1143346042930378), (1143346042930378, 1145073151756557), (1145073151756557, 1146800260582736), (1146800260582736, 1148527369408914), (1148527369408914, 1150254478235093)] = true := by decide
-private lemma curvIn_pg_21 : ∀ u : ℝ, (⟨1129529172320948, 1150254478235093⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_21
-private lemma curvIn_chk_22 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 1150254478235093 1195159307715743 [(1150254478235093, 1153708695887451), (1153708695887451, 1157162913539809), (1157162913539809, 1160617131192167), (1160617131192167, 1164071348844524), (1164071348844524, 1167525566496882), (1167525566496882, 1170979784149239), (1170979784149239, 1174434001801597), (1174434001801597, 1177888219453954), (1177888219453954, 1181342437106312), (1181342437106312, 1184796654758670), (1184796654758670, 1188250872411028), (1188250872411028, 1195159307715743)] = true := by decide
-private lemma curvIn_pg_22 : ∀ u : ℝ, (⟨1150254478235093, 1195159307715743⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_22
-private lemma curvIn_chk_23 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 1195159307715743 1298785837286472 [(1195159307715743, 1202067743020458), (1202067743020458, 1208976178325173), (1208976178325173, 1215884613629889), (1215884613629889, 1222793048934604), (1222793048934604, 1229701484239319), (1229701484239319, 1236609919544034), (1236609919544034, 1243518354848750), (1243518354848750, 1250426790153465), (1250426790153465, 1257335225458180), (1257335225458180, 1271152096067611), (1271152096067611, 1284968966677041), (1284968966677041, 1298785837286472)] = true := by decide
-private lemma curvIn_pg_23 : ∀ u : ℝ, (⟨1195159307715743, 1298785837286472⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_23
-private lemma curvIn_chk_24 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 1298785837286472 1436954543380778 [(1298785837286472, 1312602707895903), (1312602707895903, 1326419578505334), (1326419578505334, 1340236449114764), (1340236449114764, 1354053319724195), (1354053319724195, 1360961755028910), (1360961755028910, 1367870190333625), (1367870190333625, 1381687060943056), (1381687060943056, 1395503931552486), (1395503931552486, 1402412366857201), (1402412366857201, 1409320802161917), (1409320802161917, 1423137672771347), (1423137672771347, 1436954543380778)] = true := by decide
-private lemma curvIn_pg_24 : ∀ u : ℝ, (⟨1298785837286472, 1436954543380778⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_24
-private lemma curvIn_chk_25 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 1436954543380778 1588940120084514 [(1436954543380778, 1450771413990208), (1450771413990208, 1464588284599639), (1464588284599639, 1478405155209069), (1478405155209069, 1492222025818500), (1492222025818500, 1506038896427930), (1506038896427930, 1512947331732645), (1512947331732645, 1519855767037361), (1519855767037361, 1533672637646792), (1533672637646792, 1547489508256223), (1547489508256223, 1561306378865653), (1561306378865653, 1575123249475084), (1575123249475084, 1588940120084514)] = true := by decide
-private lemma curvIn_pg_25 : ∀ u : ℝ, (⟨1436954543380778, 1588940120084514⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_25
-private lemma curvIn_chk_26 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 1588940120084514 1740925696788250 [(1588940120084514, 1602756990693945), (1602756990693945, 1616573861303375), (1616573861303375, 1623482296608090), (1623482296608090, 1630390731912806), (1630390731912806, 1644207602522236), (1644207602522236, 1658024473131667), (1658024473131667, 1671841343741097), (1671841343741097, 1685658214350528), (1685658214350528, 1699475084959958), (1699475084959958, 1713291955569389), (1713291955569389, 1727108826178819), (1727108826178819, 1740925696788250)] = true := by decide
-private lemma curvIn_pg_26 : ∀ u : ℝ, (⟨1588940120084514, 1740925696788250⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_26
-private lemma curvIn_chk_27 : checkChain1D (fun a b => fcheckCurv1DFast false v2MaxIn ⟨a, b⟩) 1740925696788250 1768559438007112 [(1740925696788250, 1768559438007112)] = true := by decide
-private lemma curvIn_pg_27 : ∀ u : ℝ, (⟨1740925696788250, 1768559438007112⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  curv1d_of_chain curvIn_chk_27
-private lemma curvIn_join_1 : ∀ u : ℝ, (⟨0, 359238635845194⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_pg_0 curvIn_pg_1
-private lemma curvIn_join_2 : ∀ u : ℝ, (⟨0, 483590471330069⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_1 curvIn_pg_2
-private lemma curvIn_join_3 : ∀ u : ℝ, (⟨0, 580308565596083⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_2 curvIn_pg_3
-private lemma curvIn_join_4 : ∀ u : ℝ, (⟨0, 625213395076731⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_3 curvIn_pg_4
-private lemma curvIn_join_5 : ∀ u : ℝ, (⟨0, 645938700990878⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_4 curvIn_pg_5
-private lemma curvIn_join_6 : ∀ u : ℝ, (⟨0, 683935095166812⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_5 curvIn_pg_6
-private lemma curvIn_join_7 : ∀ u : ℝ, (⟨0, 704660401080958⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_6 curvIn_pg_7
-private lemma curvIn_join_8 : ∀ u : ℝ, (⟨0, 734021251125997⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_7 curvIn_pg_8
-private lemma curvIn_join_9 : ∀ u : ℝ, (⟨0, 751292339387786⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_8 curvIn_pg_9
-private lemma curvIn_join_10 : ∀ u : ℝ, (⟨0, 758632551899045⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_9 curvIn_pg_10
-private lemma curvIn_join_11 : ∀ u : ℝ, (⟨0, 763813878377581⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_10 curvIn_pg_11
-private lemma curvIn_join_12 : ∀ u : ℝ, (⟨0, 777198971780468⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_11 curvIn_pg_12
-private lemma curvIn_join_13 : ∀ u : ℝ, (⟨0, 967180942660139⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_12 curvIn_pg_13
-private lemma curvIn_join_14 : ∀ u : ℝ, (⟨0, 1004313782422982⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_13 curvIn_pg_14
-private lemma curvIn_join_15 : ∀ u : ℝ, (⟨0, 1009495108901519⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_14 curvIn_pg_15
-private lemma curvIn_join_16 : ∀ u : ℝ, (⟨0, 1018130653032413⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_15 curvIn_pg_16
-private lemma curvIn_join_17 : ∀ u : ℝ, (⟨0, 1043173731012006⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_16 curvIn_pg_17
-private lemma curvIn_join_18 : ∀ u : ℝ, (⟨0, 1070807472230867⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_17 curvIn_pg_18
-private lemma curvIn_join_19 : ∀ u : ℝ, (⟨0, 1098441213449729⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_18 curvIn_pg_19
-private lemma curvIn_join_20 : ∀ u : ℝ, (⟨0, 1129529172320948⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_19 curvIn_pg_20
-private lemma curvIn_join_21 : ∀ u : ℝ, (⟨0, 1150254478235093⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_20 curvIn_pg_21
-private lemma curvIn_join_22 : ∀ u : ℝ, (⟨0, 1195159307715743⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_21 curvIn_pg_22
-private lemma curvIn_join_23 : ∀ u : ℝ, (⟨0, 1298785837286472⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_22 curvIn_pg_23
-private lemma curvIn_join_24 : ∀ u : ℝ, (⟨0, 1436954543380778⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_23 curvIn_pg_24
-private lemma curvIn_join_25 : ∀ u : ℝ, (⟨0, 1588940120084514⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_24 curvIn_pg_25
-private lemma curvIn_join_26 : ∀ u : ℝ, (⟨0, 1740925696788250⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_25 curvIn_pg_26
-private lemma curvIn_join_27 : ∀ u : ℝ, (⟨0, 1768559438007112⟩ : Iv).Mem u → Curv1DProp false v2MaxIn u :=
-  cover1D_join curvIn_join_26 curvIn_pg_27
+private lemma curvIn_512_0 : checkCurv512Range false v2MaxIn 0 128 = true := by decide +kernel
+private lemma curvIn_512_1 : checkCurv512Range false v2MaxIn 128 128 = true := by decide +kernel
+private lemma curvIn_512_2 : checkCurv512Range false v2MaxIn 256 128 = true := by decide +kernel
+private lemma curvIn_512_3 : checkCurv512Range false v2MaxIn 384 128 = true := by decide +kernel
 
-private lemma mem_two_pi_box (u : ℝ) (h0 : 0 ≤ u) (h1 : u ≤ 2 * Real.pi) :
-    (⟨0, 1768559438007112⟩ : Iv).Mem u := by
-  unfold Iv.Mem; dsimp only
-  have hpi := mem_piIv.2
-  have hhi : 2 * Real.pi ≤ ((1768559438007112 : Int) : ℝ) / scaleR := by
-    have heq : ((1768559438007112 : Int) : ℝ) / scaleR = 2 * ((piIv.hi : ℝ) / scaleR) := by
-      unfold piIv; push_cast; ring
-    rw [heq]; linarith
-  exact ⟨by simp [h0], h1.trans hhi⟩
-
-private lemma reduce_mod_two_pi (u : ℝ) :
-    ∃ k : Int, 0 ≤ u + (k : ℝ) * (2 * Real.pi) ∧ u + (k : ℝ) * (2 * Real.pi) ≤ 2 * Real.pi := by
-  have h2p : 0 < 2 * Real.pi := by positivity
-  let m : Int := Int.floor (u / (2 * Real.pi))
-  refine ⟨-m, ?_, ?_⟩
-  · have hle : (m : ℝ) ≤ u / (2 * Real.pi) := Int.floor_le _
-    have hmul : (m : ℝ) * (2 * Real.pi) ≤ u := (le_div_iff₀ h2p).mp hle
+private lemma curv1d_all_of_512 (isOuter : Bool) (v2Max : Int)
+    (h0 : checkCurv512Range isOuter v2Max 0 128 = true)
+    (h1 : checkCurv512Range isOuter v2Max 128 128 = true)
+    (h2 : checkCurv512Range isOuter v2Max 256 128 = true)
+    (h3 : checkCurv512Range isOuter v2Max 384 128 = true)
+    (u : ℝ) : Curv1DProp isOuter v2Max u := by
+  have h2pi : 0 < 2 * Real.pi := by positivity
+  set m : ℤ := ⌊u / (2 * Real.pi)⌋
+  set u' : ℝ := u - (m : ℝ) * (2 * Real.pi)
+  have hu'_lo : 0 ≤ u' := by
+    have hfl := Int.floor_le (u / (2 * Real.pi))
+    have hmul := (le_div_iff₀ h2pi).mp hfl
+    dsimp only [u', m]; linarith
+  have hu'_hi : u' < 2 * Real.pi := by
+    have hfl := Int.lt_floor_add_one (u / (2 * Real.pi))
+    have hmul := (div_lt_iff₀ h2pi).mp hfl
+    dsimp only [u', m]; linarith
+  have hstep : 0 < 2 * Real.pi / 512 := by positivity
+  set k : ℕ := ⌊u' / (2 * Real.pi / 512)⌋₊
+  have hk_lt : k < 512 := by
+    have hq : u' / (2 * Real.pi / 512) < 512 := by
+      rw [div_lt_iff₀ hstep]; linarith
+    exact (Nat.floor_lt (div_nonneg hu'_lo hstep.le)).mpr (by simpa using hq)
+  have hlo_k : (k : ℝ) * (2 * Real.pi / 512) ≤ u' := by
+    have hfl := Nat.floor_le (div_nonneg hu'_lo hstep.le)
+    exact (le_div_iff₀ hstep).mp hfl
+  have hhi_k : u' ≤ ((k + 1 : ℕ) : ℝ) * (2 * Real.pi / 512) := by
+    have hfl := Nat.lt_floor_add_one (u' / (2 * Real.pi / 512))
+    have hmul : u' < ((k : ℝ) + 1) * (2 * Real.pi / 512) := (div_lt_iff₀ hstep).mp hfl
     push_cast; linarith
-  · have hlt : u / (2 * Real.pi) < (m : ℝ) + 1 := Int.lt_floor_add_one _
-    have hmul : u < ((m : ℝ) + 1) * (2 * Real.pi) := (div_lt_iff₀ h2p).mp hlt
-    push_cast; linarith
-
-lemma curv1d_all_out (u : ℝ) : Curv1DProp true v2MaxOut u := by
-  obtain ⟨k, h0, h1⟩ := reduce_mod_two_pi u
-  have hp := curvOut_join_2 (u + (k : ℝ) * (2 * Real.pi)) (mem_two_pi_box _ h0 h1)
-  unfold Curv1DProp at hp ⊢
-  rw [norm_strandVel_shift, norm_cross3_strandVel_Acc_shift, strandRad_add_int_two_pi] at hp
-  exact hp
-
-lemma curv1d_all_in (u : ℝ) : Curv1DProp false v2MaxIn u := by
-  obtain ⟨k, h0, h1⟩ := reduce_mod_two_pi u
-  have hp := curvIn_join_27 (u + (k : ℝ) * (2 * Real.pi)) (mem_two_pi_box _ h0 h1)
-  unfold Curv1DProp at hp ⊢
-  rw [norm_strandVel_shift, norm_cross3_strandVel_Acc_shift, strandRad_add_int_two_pi] at hp
+  have hchk : checkCurvLeaf512 isOuter v2Max k = true := by
+    by_cases c1 : k < 128
+    · exact checkCurv512Range_sound isOuter v2Max 128 0 k h0 (by omega) (by omega)
+    · by_cases c2 : k < 256
+      · exact checkCurv512Range_sound isOuter v2Max 128 128 k h1 (by omega) (by omega)
+      · by_cases c3 : k < 384
+        · exact checkCurv512Range_sound isOuter v2Max 128 256 k h2 (by omega) (by omega)
+        · exact checkCurv512Range_sound isOuter v2Max 128 384 k h3 (by omega) (by omega)
+  have hp := checkCurvLeaf512_sound isOuter k hk_lt hchk hlo_k hhi_k
+  have hu_eq : u = u' + (m : ℝ) * (2 * Real.pi) := by dsimp only [u']; ring
+  unfold Curv1DProp
+  rw [hu_eq, norm_strandVel_shift, norm_cross3_strandVel_Acc_shift, strandRad_add_int_two_pi]
   exact hp
 
 theorem strand_curv_speed_rad (isOuter : Bool) {cs : Int} (hcs : cs = 1 ∨ cs = -1) (u : ℝ) :
@@ -238,14 +97,14 @@ theorem strand_curv_speed_rad (isOuter : Bool) {cs : Int} (hcs : cs = 1 ∨ cs =
     · exact norm_cross3_strandVel_Acc_neg_cs isOuter u
   rw [hv_eq, hc_eq]
   cases isOuter
-  · obtain ⟨hp, hv2, hcu, hrad⟩ := curv1d_all_in u
+  · obtain ⟨hp, hv2, hcu, hrad⟩ := curv1d_all_of_512 false v2MaxIn curvIn_512_0 curvIn_512_1 curvIn_512_2 curvIn_512_3 u
     have hsq : ‖strandVel false 1 u‖ ^ 2 ≤ (35 / 100 : ℝ) ^ 2 := by
       have hnum : (v2MaxIn : ℝ) / scaleR ≤ (35 / 100 : ℝ) ^ 2 := by
         unfold v2MaxIn scaleR SCALE; norm_num
       exact hv2.trans hnum
     refine ⟨hp, ?_, hcu, hrad⟩
     simp only [Bool.false_eq_true, ↓reduceIte]; nlinarith [norm_nonneg (strandVel false 1 u)]
-  · obtain ⟨hp, hv2, hcu, hrad⟩ := curv1d_all_out u
+  · obtain ⟨hp, hv2, hcu, hrad⟩ := curv1d_all_of_512 true v2MaxOut curvOut_512_0 curvOut_512_1 curvOut_512_2 curvOut_512_3 u
     have hsq : ‖strandVel true 1 u‖ ^ 2 ≤ (213 / 100 : ℝ) ^ 2 := by
       have hnum : (v2MaxOut : ℝ) / scaleR ≤ (213 / 100 : ℝ) ^ 2 := by
         unfold v2MaxOut scaleR SCALE; norm_num

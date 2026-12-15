@@ -21,7 +21,7 @@ private lemma mem_capSinθ (o : Bool) : (capSinθ_iv o).Mem (Real.sin (capΘ o))
 
 def evCapPhiFast (xbf qbf czbf sinbf : Iv) (o : Bool) (Φ : Iv) :
     Iv × Iv × Iv × Iv × Iv × Iv :=
-  match fcosSinIv Φ with
+  match fcosSinTab Φ with
   | (cIv, sIv) =>
     let py := if o then fneg (fmul qbf (fsub czbf cIv)) else fmul qbf (fsub czbf cIv)
     let pz := fneg (fmul qbf (fsub sinbf sIv))
@@ -35,10 +35,9 @@ private lemma mem_evCapPhiFast (o : Bool) {φ : ℝ} {Φ : Iv} (hΦ : Φ.Mem φ)
     e.2.2.2.1.Mem (capQ o * bfUnitVel o 1 φ 0) ∧
     e.2.2.2.2.1.Mem (capQ o * bfUnitVel o 1 φ 1) ∧
     e.2.2.2.2.2.Mem (capQ o * bfUnitVel o 1 φ 2) := by
-  have hcst := mem_cosSinIv hΦ
+  have hcst := mem_fcosSinTab hΦ
   unfold evCapPhiFast
-  rw [fcosSinIv_eq]
-  cases hcs : cosSinIv Φ with | mk cIv sIv =>
+  cases hcs : fcosSinTab Φ with | mk cIv sIv =>
   rw [hcs] at hcst
   dsimp only
   have hx := mem_capX o
@@ -97,10 +96,11 @@ def checkArcLtPi (qbf : Iv) (pMaxInt pLo uHi : Int) (vMaxIv : Iv) : Bool :=
   let tot := fadd arcP arcU
   iltCap tot.hi piIv.lo
 
-def checkCapLeaf2D (xbf qbf czbf sinbf : Iv) (o_bf o_st : Bool) (cs_st : Int)
+def checkCapLeaf2DWith (ev : Bool → Int → Iv → StrandIv)
+    (xbf qbf czbf sinbf : Iv) (o_bf o_st : Bool) (cs_st : Int)
     (pLo pHi uLo uHi : Int) : Bool :=
   let e1 := evCapPhiFast xbf qbf czbf sinbf o_bf ⟨pLo, pHi⟩
-  let e2 := fevalStrandFast o_st cs_st ⟨uLo, uHi⟩
+  let e2 := ev o_st cs_st ⟨uLo, uHi⟩
   let dx := fsub e1.1 e2.px
   let dy := fsub e1.2.1 e2.py
   let dz := fsub e1.2.2.1 e2.pz
@@ -110,7 +110,7 @@ def checkCapLeaf2D (xbf qbf czbf sinbf : Iv) (o_bf o_st : Bool) (cs_st : Int)
     let pm := (pLo + pHi) / 2
     let um := (uLo + uHi) / 2
     let m1 := evCapPhiFast xbf qbf czbf sinbf o_bf ⟨pm, pm⟩
-    let m2 := fevalStrandFast o_st cs_st ⟨um, um⟩
+    let m2 := ev o_st cs_st ⟨um, um⟩
     let dmx := fsub m1.1 m2.px
     let dmy := fsub m1.2.1 m2.py
     let dmz := fsub m1.2.2.1 m2.pz
@@ -120,10 +120,74 @@ def checkCapLeaf2D (xbf qbf czbf sinbf : Iv) (o_bf o_st : Bool) (cs_st : Int)
     let d2mv := fadd f0 (fadd (fmul dfp ⟨pLo - pm, pHi - pm⟩) (fmul dfu ⟨uLo - um, uHi - um⟩))
     iltCap (4 * SCALE) d2mv.lo
 
+def checkCapLeaf2DStrictWith (ev : Bool → Int → Iv → StrandIv)
+    (xbf qbf czbf sinbf : Iv) (o_bf o_st : Bool) (cs_st : Int)
+    (pLo pHi uLo uHi : Int) : Bool :=
+  match evCapPhiFast xbf qbf czbf sinbf o_bf ⟨pLo, pHi⟩ with
+  | (e1x, e1y, e1z, e1vx, e1vy, e1vz) =>
+    match ev o_st cs_st ⟨uLo, uHi⟩ with
+    | ⟨e2px, e2py, e2pz, e2vx, e2vy, e2vz, _, _, _, _⟩ =>
+      match fsub e1x e2px with
+      | ⟨dxlo, dxhi⟩ =>
+        match fsub e1y e2py with
+        | ⟨dylo, dyhi⟩ =>
+          match fsub e1z e2pz with
+          | ⟨dzlo, dzhi⟩ =>
+            let dx : Iv := ⟨dxlo, dxhi⟩
+            let dy : Iv := ⟨dylo, dyhi⟩
+            let dz : Iv := ⟨dzlo, dzhi⟩
+            let d2 := fdot3Iv dx dy dz dx dy dz
+            if iltCap (4 * SCALE) d2.lo then true
+            else
+              let pm := (pLo + pHi) / 2
+              let um := (uLo + uHi) / 2
+              match evCapPhiFast xbf qbf czbf sinbf o_bf ⟨pm, pm⟩ with
+              | (m1x, m1y, m1z, _, _, _) =>
+                match ev o_st cs_st ⟨um, um⟩ with
+                | ⟨m2px, m2py, m2pz, _, _, _, _, _, _, _⟩ =>
+                  match fsub m1x m2px with
+                  | ⟨dmxlo, dmxhi⟩ =>
+                    match fsub m1y m2py with
+                    | ⟨dmylo, dmyhi⟩ =>
+                      match fsub m1z m2pz with
+                      | ⟨dmzlo, dmzhi⟩ =>
+                        let dmx : Iv := ⟨dmxlo, dmxhi⟩
+                        let dmy : Iv := ⟨dmylo, dmyhi⟩
+                        let dmz : Iv := ⟨dmzlo, dmzhi⟩
+                        let f0 := fdot3Iv dmx dmy dmz dmx dmy dmz
+                        let dfp := fscale 2 (fdot3Iv dx dy dz e1vx e1vy e1vz)
+                        let dfu := fscale (-2) (fdot3Iv dx dy dz e2vx e2vy e2vz)
+                        let d2mv := fadd f0 (fadd (fmul dfp ⟨pLo - pm, pHi - pm⟩) (fmul dfu ⟨uLo - um, uHi - um⟩))
+                        iltCap (4 * SCALE) d2mv.lo
+
+private lemma checkCapLeaf2DStrictWith_eq (ev : Bool → Int → Iv → StrandIv)
+    (xbf qbf czbf sinbf : Iv) (o_bf o_st : Bool) (cs_st : Int)
+    (pLo pHi uLo uHi : Int) :
+    checkCapLeaf2DStrictWith ev xbf qbf czbf sinbf o_bf o_st cs_st pLo pHi uLo uHi =
+    checkCapLeaf2DWith ev xbf qbf czbf sinbf o_bf o_st cs_st pLo pHi uLo uHi := by
+  unfold checkCapLeaf2DStrictWith checkCapLeaf2DWith
+  have hilt : ∀ x : Int, iltCap (4 * SCALE) x = decide (4 * SCALE < x) := fun x => by
+    unfold iltCap; rw [ile_eq_decide]
+    by_cases h : 4 * SCALE < x
+    · rw [decide_eq_true (by omega), decide_eq_true h]
+    · rw [decide_eq_false (by omega), decide_eq_false h]
+  rcases evCapPhiFast xbf qbf czbf sinbf o_bf ⟨pLo, pHi⟩ with ⟨e1x, e1y, e1z, e1vx, e1vy, e1vz⟩
+  rcases ev o_st cs_st ⟨uLo, uHi⟩ with ⟨e2px, e2py, e2pz, e2vx, e2vy, e2vz, _, _, _, _⟩
+  dsimp only
+  rcases fsub e1x e2px with ⟨dxlo, dxhi⟩
+  rcases fsub e1y e2py with ⟨dylo, dyhi⟩
+  rcases fsub e1z e2pz with ⟨dzlo, dzhi⟩
+  dsimp only
+  rw [hilt]
+  by_cases h : 4 * SCALE < (fdot3Iv ⟨dxlo, dxhi⟩ ⟨dylo, dyhi⟩ ⟨dzlo, dzhi⟩ ⟨dxlo, dxhi⟩ ⟨dylo, dyhi⟩ ⟨dzlo, dzhi⟩).lo
+  · simp only [h, decide_true, ↓reduceIte]
+  · simp only [h, decide_false, Bool.false_eq_true, ↓reduceIte]
+
 def checkCapCell (xbf qbf czbf sinbf : Iv) (o_bf o_st : Bool) (cs_st : Int)
     (pMaxInt : Int) (vMaxIv : Iv) (skipArc : Bool) (c : RectCell) : Bool :=
   if c.flag then skipArc && checkArcLtPi qbf pMaxInt c.xLo c.yHi vMaxIv
-  else checkCapLeaf2D xbf qbf czbf sinbf o_bf o_st cs_st c.xLo c.xHi c.yLo c.yHi
+  else checkCapLeaf2DStrictWith fevalStrandFast xbf qbf czbf sinbf o_bf o_st cs_st c.xLo c.xHi c.yLo c.yHi ||
+       checkCapLeaf2DStrictWith fevalStrandFastExact xbf qbf czbf sinbf o_bf o_st cs_st c.xLo c.xHi c.yLo c.yHi
 
 noncomputable def vMaxReal (o : Bool) : ℝ := if o then (213 : ℝ) / 100 else (35 : ℝ) / 100
 
@@ -248,18 +312,19 @@ private lemma capStrandDistSq_hasDeriv_and_cont (o_bf o_st : Bool) (cs_st : Int)
       (continuous_const.mul (continuous_const.mul hv1z)).sub (continuous_const.mul hv2z)
     exact (continuous_const.mul (((hDx_c.mul hDx'_c).add (hDy_c.mul hDy'_c)).add (hDz_c.mul hDz'_c))).continuousOn
 
-lemma dist_sq_gt_four_of_checkCapLeaf2D
+private lemma dist_sq_gt_four_of_checkCapLeaf2DWith {ev : Bool → Int → Iv → StrandIv}
+    (hev : ∀ (o : Bool) (c : Int) {u : ℝ} {U : Iv}, U.Mem u → (ev o c U).Mem u o c)
     {o_bf o_st : Bool} {cs_st pLo pHi uLo uHi : Int} {φ u : ℝ}
-    (hcheck : checkCapLeaf2D (evCap0 o_bf).px (capQ_iv o_bf) (capCz_iv o_bf) (capSinθ_iv o_bf)
+    (hcheck : checkCapLeaf2DWith ev (evCap0 o_bf).px (capQ_iv o_bf) (capCz_iv o_bf) (capSinθ_iv o_bf)
       o_bf o_st cs_st pLo pHi uLo uHi = true)
     (hφ : (⟨pLo, pHi⟩ : Iv).Mem φ) (hu : (⟨uLo, uHi⟩ : Iv).Mem u) :
     4 < ‖bfPos o_bf 1 φ - strandPos o_st cs_st u‖ ^ 2 := by
   have hS : 0 < scaleR := scaleR_pos
-  unfold checkCapLeaf2D at hcheck
+  unfold checkCapLeaf2DWith at hcheck
   dsimp only at hcheck
   split_ifs at hcheck with hfast
   · have e1 := mem_evCapPhiFast o_bf hφ
-    have e2 := mem_fevalStrandFast o_st cs_st hu
+    have e2 := hev o_st cs_st hu
     rw [fsub_eq, fsub_eq, fsub_eq] at hfast
     have dx := Iv.mem_sub e1.1 e2.1
     have dy := Iv.mem_sub e1.2.1 e2.2.1
@@ -324,7 +389,7 @@ lemma dist_sq_gt_four_of_checkCapLeaf2D
     let f' : ℝ → ℝ := fun t => 2 * (Dx t * Dx' t + Dy t * Dy' t + Dz t * Dz' t)
     obtain ⟨hf, hf'_cont⟩ := capStrandDistSq_hasDeriv_and_cont o_bf o_st cs_st pmR dφ umR du
     have hm1 := mem_evCapPhiFast o_bf hpm_mem
-    have hm2 := mem_fevalStrandFast o_st cs_st hum_mem
+    have hm2 := hev o_st cs_st hum_mem
     repeat rw [fsub_eq] at hcheck
     rw [fadd_fmul_lo] at hcheck
     have hf0_m := dot3Iv_mem (Iv.mem_sub hm1.1 hm2.1) (Iv.mem_sub hm1.2.1 hm2.2.1)
@@ -332,29 +397,29 @@ lemma dist_sq_gt_four_of_checkCapLeaf2D
       (Iv.mem_sub hm1.2.1 hm2.2.1) (Iv.mem_sub hm1.2.2.1 hm2.2.2.1)
     let dfpIv := fscale 2 (fdot3Iv
       ((evCapPhiFast (evCap0 o_bf).px (capQ_iv o_bf) (capCz_iv o_bf) (capSinθ_iv o_bf) o_bf ⟨pLo, pHi⟩).1.sub
-       (fevalStrandFast o_st cs_st ⟨uLo, uHi⟩).px)
+       (ev o_st cs_st ⟨uLo, uHi⟩).px)
       ((evCapPhiFast (evCap0 o_bf).px (capQ_iv o_bf) (capCz_iv o_bf) (capSinθ_iv o_bf) o_bf ⟨pLo, pHi⟩).2.1.sub
-       (fevalStrandFast o_st cs_st ⟨uLo, uHi⟩).py)
+       (ev o_st cs_st ⟨uLo, uHi⟩).py)
       ((evCapPhiFast (evCap0 o_bf).px (capQ_iv o_bf) (capCz_iv o_bf) (capSinθ_iv o_bf) o_bf ⟨pLo, pHi⟩).2.2.1.sub
-       (fevalStrandFast o_st cs_st ⟨uLo, uHi⟩).pz)
+       (ev o_st cs_st ⟨uLo, uHi⟩).pz)
       (evCapPhiFast (evCap0 o_bf).px (capQ_iv o_bf) (capCz_iv o_bf) (capSinθ_iv o_bf) o_bf ⟨pLo, pHi⟩).2.2.2.1
       (evCapPhiFast (evCap0 o_bf).px (capQ_iv o_bf) (capCz_iv o_bf) (capSinθ_iv o_bf) o_bf ⟨pLo, pHi⟩).2.2.2.2.1
       (evCapPhiFast (evCap0 o_bf).px (capQ_iv o_bf) (capCz_iv o_bf) (capSinθ_iv o_bf) o_bf ⟨pLo, pHi⟩).2.2.2.2.2)
     let dfuIv := fscale (-2) (fdot3Iv
       ((evCapPhiFast (evCap0 o_bf).px (capQ_iv o_bf) (capCz_iv o_bf) (capSinθ_iv o_bf) o_bf ⟨pLo, pHi⟩).1.sub
-       (fevalStrandFast o_st cs_st ⟨uLo, uHi⟩).px)
+       (ev o_st cs_st ⟨uLo, uHi⟩).px)
       ((evCapPhiFast (evCap0 o_bf).px (capQ_iv o_bf) (capCz_iv o_bf) (capSinθ_iv o_bf) o_bf ⟨pLo, pHi⟩).2.1.sub
-       (fevalStrandFast o_st cs_st ⟨uLo, uHi⟩).py)
+       (ev o_st cs_st ⟨uLo, uHi⟩).py)
       ((evCapPhiFast (evCap0 o_bf).px (capQ_iv o_bf) (capCz_iv o_bf) (capSinθ_iv o_bf) o_bf ⟨pLo, pHi⟩).2.2.1.sub
-       (fevalStrandFast o_st cs_st ⟨uLo, uHi⟩).pz)
-      (fevalStrandFast o_st cs_st ⟨uLo, uHi⟩).vx
-      (fevalStrandFast o_st cs_st ⟨uLo, uHi⟩).vy
-      (fevalStrandFast o_st cs_st ⟨uLo, uHi⟩).vz)
+       (ev o_st cs_st ⟨uLo, uHi⟩).pz)
+      (ev o_st cs_st ⟨uLo, uHi⟩).vx
+      (ev o_st cs_st ⟨uLo, uHi⟩).vy
+      (ev o_st cs_st ⟨uLo, uHi⟩).vz)
     let tailIv := (dfpIv.mul ⟨pLo - pm, pHi - pm⟩).add (dfuIv.mul ⟨uLo - um, uHi - um⟩)
     have htail_mem : ∀ t ∈ Set.Icc (0 : ℝ) 1, tailIv.Mem (f' t) := by
       intro t ht
       have he1 := mem_evCapPhiFast o_bf (hφ_seg t ht)
-      have he2 := mem_fevalStrandFast o_st cs_st (hu_seg t ht)
+      have he2 := hev o_st cs_st (hu_seg t ht)
       have hdx := Iv.mem_sub he1.1 he2.1
       have hdy := Iv.mem_sub he1.2.1 he2.2.1
       have hdz := Iv.mem_sub he1.2.2.1 he2.2.2.1
@@ -377,7 +442,7 @@ lemma dist_sq_gt_four_of_checkCapLeaf2D
     have hmvt := mvt1_lower_bound hf hf'_cont hm_le
     have htot_lo : (4 : ℝ) < f 0 + (tailIv.lo : ℝ) / scaleR := by
       let m1Iv := evCapPhiFast (evCap0 o_bf).px (capQ_iv o_bf) (capCz_iv o_bf) (capSinθ_iv o_bf) o_bf ⟨pm, pm⟩
-      let m2Iv := fevalStrandFast o_st cs_st ⟨um, um⟩
+      let m2Iv := ev o_st cs_st ⟨um, um⟩
       let f0Iv := fdot3Iv (m1Iv.1.sub m2Iv.px) (m1Iv.2.1.sub m2Iv.py) (m1Iv.2.2.1.sub m2Iv.pz)
         (m1Iv.1.sub m2Iv.px) (m1Iv.2.1.sub m2Iv.py) (m1Iv.2.2.1.sub m2Iv.pz)
       have hf0_lo : (f0Iv.lo : ℝ) / scaleR ≤ f 0 := by
@@ -403,6 +468,7 @@ lemma dist_sq_gt_four_of_checkCapLeaf2D
       ring
     linarith
 
+
 lemma dist_sq_gt_four_of_capCover
     {o_bf o_st : Bool} {cs_st pLo pHi uLo uHi : Int} {skipArc : Bool}
     {xSlabs : List (Int × Int)} {cells : List RectCell}
@@ -419,8 +485,10 @@ lemma dist_sq_gt_four_of_capCover
   obtain ⟨c, _, hPc, hφc, huc⟩ := rectCover_sound hcheck hφ hu
   unfold checkCapCell at hPc
   cases hcflag : c.flag
-  · simp only [hcflag, Bool.false_eq_true, ↓reduceIte] at hPc
-    exact dist_sq_gt_four_of_checkCapLeaf2D hPc hφc huc
+  · simp only [hcflag, Bool.false_eq_true, ↓reduceIte, Bool.or_eq_true, checkCapLeaf2DStrictWith_eq] at hPc
+    rcases hPc with h1 | h2
+    · exact dist_sq_gt_four_of_checkCapLeaf2DWith (fun o c _ _ h => mem_fevalStrandFast o c h) h1 hφc huc
+    · exact dist_sq_gt_four_of_checkCapLeaf2DWith (fun o c _ _ h => mem_fevalStrandFastExact o c h) h2 hφc huc
   · simp only [hcflag, ↓reduceIte] at hPc
     unfold checkArcLtPi at hPc
     simp only [Bool.and_eq_true, ilt_eq_true_iff'] at hPc

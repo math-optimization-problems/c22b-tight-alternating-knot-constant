@@ -206,7 +206,7 @@ lemma capCz_sq_add_capPy_sq (o : Bool) : capCz o ^ 2 + capPy o ^ 2 = 1 := by
   linarith
 
 
-def evCap0 (o : Bool) : StrandIv := fevalStrandFast o 1 ⟨0, 0⟩
+def evCap0 (o : Bool) : StrandIv := fevalStrandFastExact o 1 ⟨0, 0⟩
 def capQ_iv (o : Bool) : Iv := if o then Iv.ofRat Qout_num Qout_den else Iv.ofInt Qin_num
 def capVnSq_iv (o : Bool) : Iv :=
   let s := evCap0 o
@@ -290,33 +290,33 @@ private abbrev CapSqrtCert : Prop :=
   (capNormUp_iv.lo * capNormUp_iv.lo ≤ capNormUpSq_iv.lo * SCALE) ∧
   (capNormUpSq_iv.hi * SCALE ≤ capNormUp_iv.hi * capNormUp_iv.hi)
 
-private lemma cap_core_cert : CapCoreCert := by decide
+private lemma cap_core_cert : CapCoreCert := by decide +kernel
 private lemma cap_theta_cert_o :
     (0 ≤ thoCertIv.lo) ∧ (thoCertIv.lo ≤ thoCertIv.hi) ∧ (thoCertIv.hi ≤ piIv.lo) ∧
     ((capCz_iv true).hi ≤ (fcosSinIv ⟨thoCertIv.lo, thoCertIv.lo⟩).1.lo) ∧
-    ((fcosSinIv ⟨thoCertIv.hi, thoCertIv.hi⟩).1.hi ≤ (capCz_iv true).lo) := by decide
+    ((fcosSinIv ⟨thoCertIv.hi, thoCertIv.hi⟩).1.hi ≤ (capCz_iv true).lo) := by decide +kernel
 private lemma cap_theta_cert_i :
     (0 ≤ thiCertIv.lo) ∧ (thiCertIv.lo ≤ thiCertIv.hi) ∧ (thiCertIv.hi ≤ piIv.lo) ∧
     ((capCz_iv false).hi ≤ (fcosSinIv ⟨thiCertIv.lo, thiCertIv.lo⟩).1.lo) ∧
-    ((fcosSinIv ⟨thiCertIv.hi, thiCertIv.hi⟩).1.hi ≤ (capCz_iv false).lo) := by decide
-private lemma cap_nonneg_cert : CapNonnegCert := by decide
-private lemma cap_xy_cert : CapXYBoundsCert := by decide
-private lemma cap_zdlen_cert : CapZDLenCert := by decide
+    ((fcosSinIv ⟨thiCertIv.hi, thiCertIv.hi⟩).1.hi ≤ (capCz_iv false).lo) := by decide +kernel
+private lemma cap_nonneg_cert : CapNonnegCert := by decide +kernel
+private lemma cap_xy_cert : CapXYBoundsCert := by decide +kernel
+private lemma cap_zdlen_cert : CapZDLenCert := by decide +kernel
 private lemma cap_sqrt_vno :
     ((capVn_iv true).lo * (capVn_iv true).lo ≤ (capVnSq_iv true).lo * SCALE) ∧
-    ((capVnSq_iv true).hi * SCALE ≤ (capVn_iv true).hi * (capVn_iv true).hi) := by decide
+    ((capVnSq_iv true).hi * SCALE ≤ (capVn_iv true).hi * (capVn_iv true).hi) := by decide +kernel
 private lemma cap_sqrt_vni :
     ((capVn_iv false).lo * (capVn_iv false).lo ≤ (capVnSq_iv false).lo * SCALE) ∧
-    ((capVnSq_iv false).hi * SCALE ≤ (capVn_iv false).hi * (capVn_iv false).hi) := by decide
+    ((capVnSq_iv false).hi * SCALE ≤ (capVn_iv false).hi * (capVn_iv false).hi) := by decide +kernel
 private lemma cap_sqrt_do :
     ((capD_iv true).lo * (capD_iv true).lo ≤ (capDSq_iv true).lo * SCALE) ∧
-    ((capDSq_iv true).hi * SCALE ≤ (capD_iv true).hi * (capD_iv true).hi) := by decide
+    ((capDSq_iv true).hi * SCALE ≤ (capD_iv true).hi * (capD_iv true).hi) := by decide +kernel
 private lemma cap_sqrt_di :
     ((capD_iv false).lo * (capD_iv false).lo ≤ (capDSq_iv false).lo * SCALE) ∧
-    ((capDSq_iv false).hi * SCALE ≤ (capD_iv false).hi * (capD_iv false).hi) := by decide
+    ((capDSq_iv false).hi * SCALE ≤ (capD_iv false).hi * (capD_iv false).hi) := by decide +kernel
 private lemma cap_sqrt_nu :
     (capNormUp_iv.lo * capNormUp_iv.lo ≤ capNormUpSq_iv.lo * SCALE) ∧
-    (capNormUpSq_iv.hi * SCALE ≤ capNormUp_iv.hi * capNormUp_iv.hi) := by decide
+    (capNormUpSq_iv.hi * SCALE ≤ capNormUp_iv.hi * capNormUp_iv.hi) := by decide +kernel
 
 private lemma cap_cert_decide :
     CapCoreCert ∧ CapThetaCert ∧ CapNonnegCert ∧ CapXYBoundsCert ∧ CapZDLenCert ∧ CapSqrtCert :=
@@ -325,7 +325,7 @@ private lemma cap_cert_decide :
      cap_sqrt_do.1, cap_sqrt_do.2, cap_sqrt_di.1, cap_sqrt_di.2, cap_sqrt_nu.1, cap_sqrt_nu.2⟩⟩
 
 lemma mem_evCap0 (o : Bool) : (evCap0 o).Mem 0 o 1 :=
-  mem_fevalStrandFast o 1 (by unfold Iv.Mem; simp : (⟨0, 0⟩ : Iv).Mem 0)
+  mem_fevalStrandFastExact o 1 (by unfold Iv.Mem; simp : (⟨0, 0⟩ : Iv).Mem 0)
 
 lemma mem_capX (o : Bool) : (evCap0 o).px.Mem (capX o) :=
   (mem_evCap0 o).1
@@ -573,7 +573,7 @@ private lemma cap_extra2_decide :
     (2 * SCALE < (capD_iv false).lo) ∧
     (231 * SCALE < (capZ_iv false).lo * 100) ∧
     (231 * SCALE < (capZ_iv true).lo * 100) := by
-  decide
+  decide +kernel
 
 lemma capD_in_gt_two : 2 < capD false := by
   simpa using real_gt_int_of_iv_lo (mem_capD false) cap_extra2_decide.1

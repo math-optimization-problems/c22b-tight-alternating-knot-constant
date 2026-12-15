@@ -948,121 +948,133 @@ lemma imax_eq (a b : Int) : imax a b = max a b := by
 @[inline] def fadd (A B : Iv) : Iv :=
   match A, B with
   | ⟨alo, ahi⟩, ⟨blo, bhi⟩ =>
-    forceInt (Int.add alo blo) fun lo =>
-    forceInt (Int.add ahi bhi) fun hi => ⟨lo, hi⟩
+    ⟨Int.add alo blo, Int.add ahi bhi⟩
 
 @[inline] def fsub (A B : Iv) : Iv :=
   match A, B with
   | ⟨alo, ahi⟩, ⟨blo, bhi⟩ =>
-    forceInt (Int.sub alo bhi) fun lo =>
-    forceInt (Int.sub ahi blo) fun hi => ⟨lo, hi⟩
+    ⟨Int.sub alo bhi, Int.sub ahi blo⟩
 
 @[inline] def fneg (A : Iv) : Iv :=
   match A with
   | ⟨alo, ahi⟩ =>
-    forceInt (Int.neg ahi) fun lo =>
-    forceInt (Int.neg alo) fun hi => ⟨lo, hi⟩
+    ⟨Int.neg ahi, Int.neg alo⟩
 
 @[inline] def fscale (c : Int) (A : Iv) : Iv :=
   match A with
   | ⟨alo, ahi⟩ =>
     if ile 0 c then
-      forceInt (Int.mul c alo) fun lo => forceInt (Int.mul c ahi) fun hi => ⟨lo, hi⟩
+      ⟨Int.mul c alo, Int.mul c ahi⟩
     else
-      forceInt (Int.mul c ahi) fun lo => forceInt (Int.mul c alo) fun hi => ⟨lo, hi⟩
+      ⟨Int.mul c ahi, Int.mul c alo⟩
 
 @[inline] def fdivNat (A : Iv) (q : Nat) : Iv :=
   match A with
   | ⟨alo, ahi⟩ =>
     let qI : Int := Int.ofNat q
-    forceInt (Int.ediv alo qI) fun lo =>
-    forceInt (Int.neg (Int.ediv (Int.neg ahi) qI)) fun hi => ⟨lo, hi⟩
+    ⟨Int.ediv alo qI, Int.neg (Int.ediv (Int.neg ahi) qI)⟩
 
-@[inline] def fmul (A B : Iv) : Iv :=
+@[inline] def fdivScale48 (n : Int) : Int :=
+  match n with
+  | Int.ofNat k => Int.ofNat (Nat.shiftRight k 48)
+  | Int.negSucc k => Int.negSucc (Nat.shiftRight k 48)
+
+@[inline] def cdivScale48 (n : Int) : Int :=
+  Int.neg (fdivScale48 (Int.neg n))
+
+private lemma shiftRight48_eq (k : Nat) : Nat.shiftRight k 48 = k / 281474976710656 := by
+  change k >>> 48 = k / 2 ^ 48
+  exact Nat.shiftRight_eq_div_pow k 48
+
+lemma fdivScale48_eq (n : Int) : fdivScale48 n = Int.ediv n SCALE := by
+  cases n with
+  | ofNat k => unfold fdivScale48 SCALE; dsimp only; rw [shiftRight48_eq]; rfl
+  | negSucc k => unfold fdivScale48 SCALE; dsimp only; rw [shiftRight48_eq]; rfl
+
+lemma cdivScale48_eq (n : Int) : cdivScale48 n = Int.neg (Int.ediv (Int.neg n) SCALE) := by
+  unfold cdivScale48; rw [fdivScale48_eq]
+
+@[inline] def fmul4 (alo ahi blo bhi : Int) : Iv :=
+  let p1 := Int.mul alo blo
+  let p2 := Int.mul alo bhi
+  let p3 := Int.mul ahi blo
+  let p4 := Int.mul ahi bhi
+  ⟨fdivScale48 (imin (imin p1 p2) (imin p3 p4)),
+   cdivScale48 (imax (imax p1 p2) (imax p3 p4))⟩
+
+def fmulOrdered (alo ahi blo bhi : Int) : Iv :=
+  if ile 0 alo then
+    let mn := if ile 0 blo then Int.mul alo blo else Int.mul ahi blo
+    let mx := if ile 0 bhi then Int.mul ahi bhi else Int.mul alo bhi
+    ⟨fdivScale48 mn, cdivScale48 mx⟩
+  else if ile ahi 0 then
+    let mn := if ile 0 bhi then Int.mul alo bhi else Int.mul ahi bhi
+    let mx := if ile 0 blo then Int.mul ahi blo else Int.mul alo blo
+    ⟨fdivScale48 mn, cdivScale48 mx⟩
+  else if ile 0 blo then
+    ⟨fdivScale48 (Int.mul alo bhi), cdivScale48 (Int.mul ahi bhi)⟩
+  else if ile bhi 0 then
+    ⟨fdivScale48 (Int.mul ahi blo), cdivScale48 (Int.mul alo blo)⟩
+  else
+    ⟨fdivScale48 (imin (Int.mul alo bhi) (Int.mul ahi blo)),
+     cdivScale48 (imax (Int.mul alo blo) (Int.mul ahi bhi))⟩
+
+def fmul (A B : Iv) : Iv :=
   match A, B with
   | ⟨alo, ahi⟩, ⟨blo, bhi⟩ =>
-    forceInt (Int.mul alo blo) fun p1 =>
-    forceInt (Int.mul alo bhi) fun p2 =>
-    forceInt (Int.mul ahi blo) fun p3 =>
-    forceInt (Int.mul ahi bhi) fun p4 =>
-    forceInt (imin4 p1 p2 p3 p4) fun mn =>
-    forceInt (imax4 p1 p2 p3 p4) fun mx =>
-    forceInt (Int.ediv mn SCALE) fun lo =>
-    forceInt (Int.neg (Int.ediv (Int.neg mx) SCALE)) fun hi => ⟨lo, hi⟩
+    if ile alo ahi && ile blo bhi then fmulOrdered alo ahi blo bhi
+    else fmul4 alo ahi blo bhi
 
-@[inline] def fmulSign (A B : Iv) : Iv :=
+def fmulSign (A B : Iv) : Iv :=
   match A, B with
-  | ⟨alo, ahi⟩, ⟨blo, bhi⟩ =>
-    if ile 0 alo then
-      forceInt (if ile 0 blo then Int.mul alo blo else Int.mul ahi blo) fun mn =>
-      forceInt (if ile 0 bhi then Int.mul ahi bhi else Int.mul alo bhi) fun mx =>
-      forceInt (Int.ediv mn SCALE) fun lo =>
-      forceInt (Int.neg (Int.ediv (Int.neg mx) SCALE)) fun hi => ⟨lo, hi⟩
-    else if ile ahi 0 then
-      forceInt (if ile 0 bhi then Int.mul alo bhi else Int.mul ahi bhi) fun mn =>
-      forceInt (if ile 0 blo then Int.mul ahi blo else Int.mul alo blo) fun mx =>
-      forceInt (Int.ediv mn SCALE) fun lo =>
-      forceInt (Int.neg (Int.ediv (Int.neg mx) SCALE)) fun hi => ⟨lo, hi⟩
-    else fmul ⟨alo, ahi⟩ ⟨blo, bhi⟩
+  | ⟨alo, ahi⟩, ⟨blo, bhi⟩ => fmulOrdered alo ahi blo bhi
 
 @[inline] def fsq (A : Iv) : Iv :=
   match A with
   | ⟨alo, ahi⟩ =>
     if ile 0 alo then
-      forceInt (Int.ediv (Int.mul alo alo) SCALE) fun lo =>
-      forceInt (Int.neg (Int.ediv (Int.neg (Int.mul ahi ahi)) SCALE)) fun hi => ⟨lo, hi⟩
+      ⟨fdivScale48 (Int.mul alo alo), cdivScale48 (Int.mul ahi ahi)⟩
     else if ile ahi 0 then
-      forceInt (Int.ediv (Int.mul ahi ahi) SCALE) fun lo =>
-      forceInt (Int.neg (Int.ediv (Int.neg (Int.mul alo alo)) SCALE)) fun hi => ⟨lo, hi⟩
+      ⟨fdivScale48 (Int.mul ahi ahi), cdivScale48 (Int.mul alo alo)⟩
     else
-      forceInt (imax (Int.mul alo alo) (Int.mul ahi ahi)) fun mx =>
-      forceInt (Int.neg (Int.ediv (Int.neg mx) SCALE)) fun hi => ⟨0, hi⟩
+      ⟨0, cdivScale48 (imax (Int.mul alo alo) (Int.mul ahi ahi))⟩
 
 @[inline] def fdivPos (A B : Iv) : Iv :=
   match A, B with
   | ⟨alo, ahi⟩, ⟨blo, bhi⟩ =>
-    forceInt (Int.mul alo SCALE) fun p1 =>
-    forceInt (Int.mul ahi SCALE) fun p2 =>
-    forceInt (if ile 0 alo then Int.ediv p1 bhi else Int.ediv p1 blo) fun lo =>
-    forceInt (if ile 0 ahi then Int.neg (Int.ediv (Int.neg p2) blo)
-              else Int.neg (Int.ediv (Int.neg p2) bhi)) fun hi => ⟨lo, hi⟩
+    let p1 := Int.mul alo SCALE
+    let p2 := Int.mul ahi SCALE
+    let lo := if ile 0 alo then Int.ediv p1 bhi else Int.ediv p1 blo
+    let hi := if ile 0 ahi then Int.neg (Int.ediv (Int.neg p2) blo)
+              else Int.neg (Int.ediv (Int.neg p2) bhi)
+    ⟨lo, hi⟩
 
 @[inline] def fclampUnit (A : Iv) : Iv :=
   match A with
   | ⟨alo, ahi⟩ =>
-    forceInt (imax (-SCALE) alo) fun lo =>
-    forceInt (imin SCALE ahi) fun hi => ⟨lo, hi⟩
+    ⟨imax (-SCALE) alo, imin SCALE ahi⟩
 
 lemma fadd_eq (A B : Iv) : fadd A B = A.add B := by
-  cases A; cases B; simp only [fadd, Iv.add, forceInt_eq]; rfl
+  cases A; cases B; rfl
 lemma fsub_eq (A B : Iv) : fsub A B = A.sub B := by
-  cases A; cases B; simp only [fsub, Iv.sub, forceInt_eq]; rfl
+  cases A; cases B; rfl
 lemma fneg_eq (A : Iv) : fneg A = A.neg := by
-  cases A; simp only [fneg, Iv.neg, forceInt_eq]; rfl
+  cases A; rfl
 lemma fdivNat_eq (A : Iv) (q : Nat) : fdivNat A q = A.divNat q := by
-  cases A; simp only [fdivNat, Iv.divNat, forceInt_eq]; rfl
+  cases A; rfl
 
 lemma fscale_eq (c : Int) (A : Iv) : fscale c A = A.scaleInt c := by
   cases A; unfold fscale Iv.scaleInt; dsimp only; rw [ile_eq_decide]
   by_cases h : 0 ≤ c
-  · simp only [h, decide_true, ↓reduceIte, forceInt_eq]; rfl
-  · simp only [h, decide_false, Bool.false_eq_true, ↓reduceIte, forceInt_eq]; rfl
+  · simp only [h, decide_true, ↓reduceIte]; rfl
+  · simp only [h, decide_false, Bool.false_eq_true, ↓reduceIte]; rfl
 
-lemma fmul_eq (A B : Iv) : fmul A B = A.mul B := by
-  cases A; cases B
-  simp only [fmul, imin4, imax4, Iv.mul, fdivScale, cdivScale, forceInt_eq, imin_eq, imax_eq]; rfl
+private lemma fmul4_eq (alo ahi blo bhi : Int) :
+    fmul4 alo ahi blo bhi = Iv.mul ⟨alo, ahi⟩ ⟨blo, bhi⟩ := by
+  simp only [fmul4, Iv.mul, fdivScale, cdivScale, fdivScale48_eq, cdivScale48_eq, imin_eq, imax_eq]; rfl
 
-lemma mem_fmulSign {x y : ℝ} {A B : Iv} (hx : A.Mem x) (hy : B.Mem y) :
-    (fmulSign A B).Mem (x * y) := by
-  cases A with | mk alo ahi =>
-  cases B with | mk blo bhi =>
-  have hS : 0 < scaleR := scaleR_pos
-  have halo : alo ≤ ahi := by
-    have h := hx.1.trans hx.2
-    exact Int.cast_le.mp ((div_le_div_iff_of_pos_right hS).mp h)
-  have hblo : blo ≤ bhi := by
-    have h := hy.1.trans hy.2
-    exact Int.cast_le.mp ((div_le_div_iff_of_pos_right hS).mp h)
+private lemma fmulOrdered_eq {alo ahi blo bhi : Int} (halo : alo ≤ ahi) (hblo : blo ≤ bhi) :
+    fmulOrdered alo ahi blo bhi = Iv.mul ⟨alo, ahi⟩ ⟨blo, bhi⟩ := by
   have hmin_l : ∀ a b c d : Int, a ≤ b → a ≤ c → a ≤ d → a = min (min a b) (min c d) := fun a b c d h1 h2 h3 =>
     le_antisymm (le_min (le_min le_rfl h1) (le_min h2 h3)) ((min_le_left _ _).trans (min_le_left _ _))
   have hmin_c : ∀ a b c d : Int, c ≤ a → c ≤ b → c ≤ d → c = min (min a b) (min c d) := fun a b c d h1 h2 h3 =>
@@ -1079,11 +1091,11 @@ lemma mem_fmulSign {x y : ℝ} {A B : Iv} (hx : A.Mem x) (hy : B.Mem y) :
     le_antisymm ((le_max_left _ _).trans (le_max_right _ _)) (max_le (max_le h1 h2) (max_le le_rfl h3))
   have hmax_a : ∀ a b c d : Int, b ≤ a → c ≤ a → d ≤ a → a = max (max a b) (max c d) := fun a b c d h1 h2 h3 =>
     le_antisymm ((le_max_left _ _).trans (le_max_left _ _)) (max_le (max_le le_rfl h1) (max_le h2 h3))
-  unfold fmulSign
+  unfold fmulOrdered Iv.mul fdivScale cdivScale
   dsimp only
-  rw [ile_eq_decide, ile_eq_decide]
+  simp only [ile_eq_decide]
   by_cases ha0 : 0 ≤ alo
-  · simp only [ha0, decide_true, ↓reduceIte, forceInt_eq, ile_eq_decide]
+  · simp only [ha0, decide_true, ↓reduceIte, fdivScale48_eq, cdivScale48_eq]
     have hlo_eq : (if decide (0 ≤ blo) = true then Int.mul alo blo else Int.mul ahi blo) =
         min (min (alo * blo) (alo * bhi)) (min (ahi * blo) (ahi * bhi)) := by
       by_cases hb : 0 ≤ blo
@@ -1112,14 +1124,10 @@ lemma mem_fmulSign {x y : ℝ} {A B : Iv} (hx : A.Mem x) (hy : B.Mem y) :
         have h2 : alo * blo ≤ alo * bhi := Int.mul_le_mul_of_nonneg_left hblo ha0
         have h3 : ahi * blo ≤ alo * bhi := le_trans (Int.mul_le_mul_of_nonneg_left hblo (le_trans ha0 halo)) h1
         exact hmax_b _ _ _ _ h2 h3 h1
-    have hm := Iv.mem_mul hx hy
-    unfold Iv.mul fdivScale cdivScale at hm
-    dsimp only at hm
-    rw [hlo_eq, hhi_eq]
-    exact hm
-  · simp only [ha0, decide_false, Bool.false_eq_true, ↓reduceIte, ile_eq_decide]
+    rw [hlo_eq, hhi_eq]; rfl
+  · simp only [ha0, decide_false, Bool.false_eq_true, ↓reduceIte]
     by_cases ha1 : ahi ≤ 0
-    · simp only [ha1, decide_true, ↓reduceIte, forceInt_eq]
+    · simp only [ha1, decide_true, ↓reduceIte, fdivScale48_eq, cdivScale48_eq]
       have hlo_eq : (if decide (0 ≤ bhi) = true then Int.mul alo bhi else Int.mul ahi bhi) =
           min (min (alo * blo) (alo * bhi)) (min (ahi * blo) (ahi * bhi)) := by
         by_cases hb : 0 ≤ bhi
@@ -1148,30 +1156,96 @@ lemma mem_fmulSign {x y : ℝ} {A B : Iv} (hx : A.Mem x) (hy : B.Mem y) :
           have h2 : alo * bhi ≤ alo * blo := mul_le_mul_of_nonpos_left hblo (le_trans halo ha1)
           have h3 : ahi * bhi ≤ alo * blo := le_trans (mul_le_mul_of_nonpos_left hblo ha1) h1
           exact hmax_a _ _ _ _ h2 h1 h3
-      have hm := Iv.mem_mul hx hy
-      unfold Iv.mul fdivScale cdivScale at hm
-      dsimp only at hm
-      rw [hlo_eq, hhi_eq]
-      exact hm
+      rw [hlo_eq, hhi_eq]; rfl
     · simp only [ha1, decide_false, Bool.false_eq_true, ↓reduceIte]
-      rw [fmul_eq]
-      exact Iv.mem_mul hx hy
+      have halo_n : alo ≤ 0 := by omega
+      have hahi_p : 0 ≤ ahi := by omega
+      by_cases hb0 : 0 ≤ blo
+      · simp only [hb0, decide_true, ↓reduceIte, fdivScale48_eq, cdivScale48_eq]
+        have hbhi_p : 0 ≤ bhi := le_trans hb0 hblo
+        have hlo_eq : Int.mul alo bhi = min (min (alo * blo) (alo * bhi)) (min (ahi * blo) (ahi * bhi)) := by
+          have h1 : alo * bhi ≤ alo * blo := mul_le_mul_of_nonpos_left hblo halo_n
+          have h2 : alo * bhi ≤ ahi * blo := le_trans (mul_nonpos_of_nonpos_of_nonneg halo_n hbhi_p) (mul_nonneg hahi_p hb0)
+          have h3 : alo * bhi ≤ ahi * bhi := mul_le_mul_of_nonneg_right halo hbhi_p
+          exact hmin_b _ _ _ _ h1 h2 h3
+        have hhi_eq : Int.mul ahi bhi = max (max (alo * blo) (alo * bhi)) (max (ahi * blo) (ahi * bhi)) := by
+          have h1 : alo * blo ≤ ahi * bhi := le_trans (mul_nonpos_of_nonpos_of_nonneg halo_n hb0) (mul_nonneg hahi_p hbhi_p)
+          have h2 : alo * bhi ≤ ahi * bhi := mul_le_mul_of_nonneg_right halo hbhi_p
+          have h3 : ahi * blo ≤ ahi * bhi := mul_le_mul_of_nonneg_left hblo hahi_p
+          exact hmax_d _ _ _ _ h1 h2 h3
+        rw [hlo_eq, hhi_eq]; rfl
+      · simp only [hb0, decide_false, Bool.false_eq_true, ↓reduceIte]
+        by_cases hb1 : bhi ≤ 0
+        · simp only [hb1, decide_true, ↓reduceIte, fdivScale48_eq, cdivScale48_eq]
+          have hblo_n : blo ≤ 0 := le_trans hblo hb1
+          have hlo_eq : Int.mul ahi blo = min (min (alo * blo) (alo * bhi)) (min (ahi * blo) (ahi * bhi)) := by
+            have h1 : ahi * blo ≤ alo * blo := mul_le_mul_of_nonpos_right halo hblo_n
+            have h2 : ahi * blo ≤ alo * bhi := le_trans (mul_nonpos_of_nonneg_of_nonpos hahi_p hblo_n) (mul_nonneg_of_nonpos_of_nonpos halo_n hb1)
+            have h3 : ahi * blo ≤ ahi * bhi := mul_le_mul_of_nonneg_left hblo hahi_p
+            exact hmin_c _ _ _ _ h1 h2 h3
+          have hhi_eq : Int.mul alo blo = max (max (alo * blo) (alo * bhi)) (max (ahi * blo) (ahi * bhi)) := by
+            have h1 : alo * bhi ≤ alo * blo := mul_le_mul_of_nonpos_left hblo halo_n
+            have h2 : ahi * blo ≤ alo * blo := mul_le_mul_of_nonpos_right halo hblo_n
+            have h3 : ahi * bhi ≤ alo * blo := le_trans (mul_nonpos_of_nonneg_of_nonpos hahi_p hb1) (mul_nonneg_of_nonpos_of_nonpos halo_n hblo_n)
+            exact hmax_a _ _ _ _ h1 h2 h3
+          rw [hlo_eq, hhi_eq]; rfl
+        · simp only [hb1, decide_false, Bool.false_eq_true, ↓reduceIte, fdivScale48_eq, cdivScale48_eq, imin_eq, imax_eq]
+          have hblo_n : blo ≤ 0 := by omega
+          have hbhi_p : 0 ≤ bhi := by omega
+          have h1 : alo * bhi ≤ alo * blo := le_trans (mul_nonpos_of_nonpos_of_nonneg halo_n hbhi_p) (mul_nonneg_of_nonpos_of_nonpos halo_n hblo_n)
+          have h2 : alo * bhi ≤ ahi * bhi := mul_le_mul_of_nonneg_right halo hbhi_p
+          have h3 : ahi * blo ≤ alo * blo := mul_le_mul_of_nonpos_right halo hblo_n
+          have h4 : ahi * blo ≤ ahi * bhi := le_trans (mul_nonpos_of_nonneg_of_nonpos hahi_p hblo_n) (mul_nonneg hahi_p hbhi_p)
+          have hlo_eq : min (Int.mul alo bhi) (Int.mul ahi blo) =
+              min (min (alo * blo) (alo * bhi)) (min (ahi * blo) (ahi * bhi)) := by
+            change min (alo * bhi) (ahi * blo) = _
+            rw [min_eq_right h1, min_eq_left h4]
+          have hhi_eq : max (Int.mul alo blo) (Int.mul ahi bhi) =
+              max (max (alo * blo) (alo * bhi)) (max (ahi * blo) (ahi * bhi)) := by
+            change max (alo * blo) (ahi * bhi) = _
+            rw [max_eq_left h1, max_eq_right h4]
+          rw [hlo_eq, hhi_eq]; rfl
+
+lemma fmul_eq (A B : Iv) : fmul A B = A.mul B := by
+  cases A with | mk alo ahi =>
+  cases B with | mk blo bhi =>
+  unfold fmul; dsimp only
+  simp only [ile_eq_decide]
+  by_cases ha : alo ≤ ahi
+  · by_cases hb : blo ≤ bhi
+    · simp only [ha, hb, decide_true, Bool.and_self, ↓reduceIte]
+      exact fmulOrdered_eq ha hb
+    · simp only [ha, hb, decide_true, decide_false, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
+      exact fmul4_eq alo ahi blo bhi
+  · simp only [ha, decide_false, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
+    exact fmul4_eq alo ahi blo bhi
+
+lemma mem_fmulSign {x y : ℝ} {A B : Iv} (hx : A.Mem x) (hy : B.Mem y) :
+    (fmulSign A B).Mem (x * y) := by
+  cases A with | mk alo ahi =>
+  cases B with | mk blo bhi =>
+  have hS : 0 < scaleR := scaleR_pos
+  have halo : alo ≤ ahi := Int.cast_le.mp ((div_le_div_iff_of_pos_right hS).mp (hx.1.trans hx.2))
+  have hblo : blo ≤ bhi := Int.cast_le.mp ((div_le_div_iff_of_pos_right hS).mp (hy.1.trans hy.2))
+  unfold fmulSign; dsimp only
+  rw [fmulOrdered_eq halo hblo]
+  exact Iv.mem_mul hx hy
 
 lemma fsq_eq (A : Iv) : fsq A = A.sq := by
   cases A with | mk alo ahi =>
   unfold fsq Iv.sq fdivScale cdivScale; dsimp only
   rw [ile_eq_decide, ile_eq_decide]
   by_cases h1 : 0 ≤ alo
-  · simp only [h1, decide_true, ↓reduceIte, forceInt_eq]; rfl
+  · simp only [h1, decide_true, ↓reduceIte, fdivScale48_eq, cdivScale48_eq]; rfl
   · by_cases h2 : ahi ≤ 0
-    · simp only [h1, h2, decide_false, decide_true, Bool.false_eq_true, ↓reduceIte, forceInt_eq]; rfl
-    · simp only [h1, h2, decide_false, Bool.false_eq_true, ↓reduceIte, forceInt_eq, imax_eq]; rfl
+    · simp only [h1, h2, decide_false, decide_true, Bool.false_eq_true, ↓reduceIte, fdivScale48_eq, cdivScale48_eq]; rfl
+    · simp only [h1, h2, decide_false, Bool.false_eq_true, ↓reduceIte, cdivScale48_eq, imax_eq]; rfl
 
 lemma fdivPos_eq (A B : Iv) : fdivPos A B = A.divPos B := by
   cases A with | mk alo ahi =>
   cases B with | mk blo bhi =>
   unfold fdivPos Iv.divPos; dsimp only
-  simp only [forceInt_eq, ile_eq_decide]
+  simp only [ile_eq_decide]
   by_cases h1 : 0 ≤ alo <;> by_cases h2 : 0 ≤ ahi
   · simp only [h1, h2, decide_true, ↓reduceIte]; rfl
   · simp only [h1, h2, decide_true, decide_false, Bool.false_eq_true, ↓reduceIte]; rfl
@@ -1179,7 +1253,7 @@ lemma fdivPos_eq (A B : Iv) : fdivPos A B = A.divPos B := by
   · simp only [h1, h2, decide_false, Bool.false_eq_true, ↓reduceIte]; rfl
 
 lemma fclampUnit_eq (A : Iv) : fclampUnit A = A.clampUnit := by
-  cases A; simp only [fclampUnit, Iv.clampUnit, forceInt_eq, imax_eq, imin_eq]
+  cases A; simp only [fclampUnit, Iv.clampUnit, imax_eq, imin_eq]
 
 def cCos0 : Iv := ⟨-1, 0⟩
 def cCos1 : Iv := ⟨13, 14⟩
@@ -1327,19 +1401,17 @@ lemma fcosSinIv_eq (A : Iv) : fcosSinIv A = cosSinIv A := by
     · rfl
 
 
-@[inline] def csMul (a b : Iv × Iv) : Iv × Iv :=
+def csMul (a b : Iv × Iv) : Iv × Iv :=
   match a, b with
   | (c1, s1), (c2, s2) =>
-    match fclampUnit (fsub (fmul c1 c2) (fmul s1 s2)),
-          fclampUnit (fadd (fmul s1 c2) (fmul c1 s2)) with
-    | ⟨clo, chi⟩, ⟨slo, shi⟩ => (⟨clo, chi⟩, ⟨slo, shi⟩)
+    (fclampUnit (fsub (fmulSign c1 c2) (fmulSign s1 s2)),
+     fclampUnit (fadd (fmulSign s1 c2) (fmulSign c1 s2)))
 
-@[inline] def csDouble (a : Iv × Iv) : Iv × Iv :=
+def csDouble (a : Iv × Iv) : Iv × Iv :=
   match a with
   | (c1, s1) =>
-    match fclampUnit (fsub (fscale 2 (fsq c1)) ivOneLit),
-          fclampUnit (fscale 2 (fmul c1 s1)) with
-    | ⟨clo, chi⟩, ⟨slo, shi⟩ => (⟨clo, chi⟩, ⟨slo, shi⟩)
+    (fclampUnit (fsub (fscale 2 (fsq c1)) ivOneLit),
+     fclampUnit (fscale 2 (fmulSign c1 s1)))
 
 lemma mem_csMul {x y : ℝ} {a b : Iv × Iv}
     (ha : a.1.Mem (Real.cos x) ∧ a.2.Mem (Real.sin x))
@@ -1347,14 +1419,14 @@ lemma mem_csMul {x y : ℝ} {a b : Iv × Iv}
     (csMul a b).1.Mem (Real.cos (x + y)) ∧ (csMul a b).2.Mem (Real.sin (x + y)) := by
   rcases a with ⟨c1, s1⟩; rcases b with ⟨c2, s2⟩
   dsimp only [csMul]
-  simp only [fclampUnit_eq, fsub_eq, fadd_eq, fmul_eq]
+  simp only [fclampUnit_eq, fsub_eq, fadd_eq]
   constructor
   · rw [Real.cos_add]
-    exact Iv.mem_clampUnit (Iv.mem_sub (Iv.mem_mul ha.1 hb.1) (Iv.mem_mul ha.2 hb.2))
+    exact Iv.mem_clampUnit (Iv.mem_sub (mem_fmulSign ha.1 hb.1) (mem_fmulSign ha.2 hb.2))
       (by rw [← Real.cos_add]; exact Real.neg_one_le_cos _)
       (by rw [← Real.cos_add]; exact Real.cos_le_one _)
   · rw [Real.sin_add]
-    exact Iv.mem_clampUnit (Iv.mem_add (Iv.mem_mul ha.2 hb.1) (Iv.mem_mul ha.1 hb.2))
+    exact Iv.mem_clampUnit (Iv.mem_add (mem_fmulSign ha.2 hb.1) (mem_fmulSign ha.1 hb.2))
       (by rw [← Real.sin_add]; exact Real.neg_one_le_sin _)
       (by rw [← Real.sin_add]; exact Real.sin_le_one _)
 
@@ -1363,7 +1435,7 @@ lemma mem_csDouble {x : ℝ} {a : Iv × Iv}
     (csDouble a).1.Mem (Real.cos (2 * x)) ∧ (csDouble a).2.Mem (Real.sin (2 * x)) := by
   rcases a with ⟨c1, s1⟩
   dsimp only [csDouble]
-  simp only [fclampUnit_eq, fsub_eq, fscale_eq, fsq_eq, fmul_eq, cCos_lit_eq.2.2.2.2.2.2.2.2.2]
+  simp only [fclampUnit_eq, fsub_eq, fscale_eq, fsq_eq, cCos_lit_eq.2.2.2.2.2.2.2.2.2]
   constructor
   · have hcos : Real.cos (2 * x) = ((2 : Int) : ℝ) * (Real.cos x * Real.cos x) - ((1 : Int) : ℝ) := by
       rw [Real.cos_two_mul, sq]; push_cast; ring
@@ -1376,7 +1448,7 @@ lemma mem_csDouble {x : ℝ} {a : Iv × Iv}
       rw [Real.sin_two_mul]; push_cast; ring
     rw [hsin]
     exact Iv.mem_clampUnit
-      (Iv.mem_scaleInt 2 (Iv.mem_mul ha.1 ha.2))
+      (Iv.mem_scaleInt 2 (mem_fmulSign ha.1 ha.2))
       (by rw [← hsin]; exact Real.neg_one_le_sin _)
       (by rw [← hsin]; exact Real.sin_le_one _)
 

@@ -27,7 +27,7 @@ private lemma z_bounds_decide :
     (checkStrandZGeNegPt3 false = true) ∧
     (20 * SCALE < (fmul (fscale 2440 piIv) zSlopeIv).lo) ∧
     ((capCz_iv true).hi * 1000 < SCALE) := by
-  decide
+  decide +kernel
 
 private lemma mem_zSlopeIv_cap : zSlopeIv.Mem (clam * ch * cinvN) := by
   unfold zSlopeIv

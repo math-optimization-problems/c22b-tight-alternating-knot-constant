@@ -525,4 +525,76 @@ lemma combine_int_le {f : ℝ → ℝ} (hf : Continuous f) {a b c B1 B2 : ℝ}
   rw [← intervalIntegral.integral_add_adjacent_intervals (μ := volume) (hf.intervalIntegrable a b) (hf.intervalIntegrable b c)]
   exact add_le_add h1 h2
 
+
+def cellLenUb512 (isOuter : Bool) (k : ℕ) (s0 : Int) : Int :=
+  cellLenUbFromIv halfStepIv
+    (evalRotInvFromHarm (segNode isOuter (512 + k))).2
+    (evalRotInvFromHarm (ptEntry isOuter k)).1
+    s0
+
+lemma int_norm_strandVel_cell_le_512 (isOuter : Bool) (k : ℕ) (hk : k < 512) {s0 : Int} (hs0 : 0 < s0) :
+    ∫ u in ((2 * (k : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((k + 1 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)),
+      ‖strandVel isOuter 1 u‖ ≤ (cellLenUb512 isOuter k s0 : ℝ) / scaleR := by
+  have hh_pos : 0 < Real.pi / (512 : ℝ) := by positivity
+  have hum_sub : (((2 * k + 1 : ℕ) : ℝ) * Real.pi / 512) - Real.pi / 512 =
+      (2 * (k : ℝ)) * Real.pi / (512 : ℝ) := by push_cast; ring
+  have hum_add : (((2 * k + 1 : ℕ) : ℝ) * Real.pi / 512) + Real.pi / 512 =
+      (2 * ((k + 1 : ℕ) : ℝ)) * Real.pi / (512 : ℝ) := by push_cast; ring
+  have hgp : ∀ u ∈ Set.Icc ((((2 * k + 1 : ℕ) : ℝ) * Real.pi / 512) - Real.pi / 512)
+      ((((2 * k + 1 : ℕ) : ℝ) * Real.pi / 512) + Real.pi / 512),
+      (evalRotInvFromHarm (segNode isOuter (512 + k))).2.Mem
+        (2 * (strandVX isOuter 1 u * strandAX isOuter 1 u +
+              strandVY isOuter 1 u * strandAY isOuter 1 u +
+              strandVZ isOuter u * strandAZ isOuter u)) := by
+    intro u hu
+    rw [hum_sub, hum_add] at hu
+    have h1 : (k : ℝ) * (2 * Real.pi / 512) ≤ u := by linarith [hu.1]
+    have h2 : u ≤ ((k + 1 : ℕ) : ℝ) * (2 * Real.pi / 512) := by linarith [hu.2]
+    exact (mem_evalRotInvFromHarm isOuter (mem_segLeaf isOuter k hk h1 h2)).2
+  have hv2m : (evalRotInvFromHarm (ptEntry isOuter k)).1.Mem
+      (‖strandVel isOuter 1 (((2 * k + 1 : ℕ) : ℝ) * Real.pi / 512)‖ ^ 2) :=
+    (mem_evalRotInvFromHarm isOuter (mem_ptEntry isOuter k hk)).1
+  have habs := int_norm_cell_abstract isOuter hh_pos hs0 mem_halfStepIv hgp hv2m
+  rw [hum_sub, hum_add] at habs
+  exact habs
+
+def sumCellLen512 (isOuter : Bool) (k : ℕ) : List Int → Int
+  | [] => 0
+  | s0 :: rest => Int.add (cellLenUb512 isOuter k s0) (sumCellLen512 isOuter (k + 1) rest)
+
+lemma int_norm_strandVel_chunk_le_512 (isOuter : Bool) :
+    ∀ (s0s : List Int) (k : ℕ), k + s0s.length ≤ 512 → allPos s0s = true →
+    ∫ u in ((2 * (k : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((k + s0s.length : ℕ) : ℝ)) * Real.pi / (512 : ℝ)),
+      ‖strandVel isOuter 1 u‖ ≤ (sumCellLen512 isOuter k s0s : ℝ) / scaleR
+  | [], k, _, _ => by
+      rw [List.length_nil, Nat.add_zero, intervalIntegral.integral_same]
+      simp [sumCellLen512]
+  | s0 :: rest, k, hle, hpos => by
+      simp only [allPos, Bool.and_eq_true, ile_eq_true_iff] at hpos
+      have hk : k < 512 := by simp at hle; omega
+      have h1 := int_norm_strandVel_cell_le_512 isOuter k hk (by omega : 0 < s0)
+      have h2 := int_norm_strandVel_chunk_le_512 isOuter rest (k + 1) (by simp at hle; omega) hpos.2
+      have hcont := continuous_norm_strandVel isOuter 1
+      have hadd := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
+        (hcont.intervalIntegrable ((2 * (k : ℝ)) * Real.pi / (512 : ℝ)) ((2 * ((k + 1 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)))
+        (hcont.intervalIntegrable ((2 * ((k + 1 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)) ((2 * (((k + 1) + rest.length : ℕ) : ℝ)) * Real.pi / (512 : ℝ)))
+      have hlen : k + (s0 :: rest).length = (k + 1) + rest.length := by simp; omega
+      rw [hlen, ← hadd]
+      unfold sumCellLen512; change _ ≤ (((cellLenUb512 isOuter k s0 + sumCellLen512 isOuter (k + 1) rest : Int) : ℝ) / scaleR)
+      rw [Int.cast_add, add_div]
+      exact add_le_add h1 h2
+
+lemma int_norm_strandVel_chunk_le_of_bound_512 (isOuter : Bool)
+    (s0s : List Int) (k nEnd : ℕ) (B : Nat)
+    (hlen : k + s0s.length = nEnd) (hn : nEnd ≤ 512)
+    (hc : allPos s0s = true ∧ sumCellLen512 isOuter k s0s ≤ (B : Int)) :
+    ∫ u in ((2 * (k : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((nEnd : ℕ) : ℝ)) * Real.pi / (512 : ℝ)),
+      ‖strandVel isOuter 1 u‖ ≤ (B : ℝ) / scaleR := by
+  have h1 := int_norm_strandVel_chunk_le_512 isOuter s0s k (by omega) hc.1
+  rw [hlen] at h1
+  have h2 : (sumCellLen512 isOuter k s0s : ℝ) ≤ (B : ℝ) := by
+    have := (Int.cast_le (R := ℝ)).mpr hc.2
+    simpa only [Int.cast_natCast] using this
+  exact h1.trans (div_le_div_of_nonneg_right h2 scaleR_pos.le)
+
 end TightKnotC22b

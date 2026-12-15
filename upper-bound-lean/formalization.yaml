@@ -91,14 +91,14 @@ sources:
       Studies asymmetric double-helix conformations for torus knots.
   - title: "The ropelength of (2,n)-torus knots is at most 7.2013 n + O(1): an optimal unequal double helix and a computer-assisted proof"
     authors:
-      - "Claude Opus 5.5"
+      - "Contributors to YouhuaLi/tight-alternating-knot-constant"
     id: "https://github.com/YouhuaLi/tight-alternating-knot-constant/tree/debf7c92f93bae64486e6302e565a2d3b1290f9c"
     type: "other"
     location: "https://github.com/YouhuaLi/tight-alternating-knot-constant/tree/debf7c92f93bae64486e6302e565a2d3b1290f9c"
     relationship: "background"
     author_endorsement: "not-contacted"
     note: >-
-      Catalog entry [Claude2026] (code hosted in YouhuaLi/tight-alternating-knot-constant):
+      Prior catalog entry (code hosted in YouhuaLi/tight-alternating-knot-constant):
       coaxial unequal-radius double helix construction giving 7.2012719* on
       teorth/optimizationproblems constant 22b.
   - title: "Candidate upper bound for the tight alternating knot constant: 1772603/250000"
@@ -111,7 +111,7 @@ sources:
     author_endorsement: "not-contacted"
     note: >-
       Combines Huh-Kim-Oh four-strand superhelices with unequal double-helix
-      parameters (from [Claude2026]) and split-cap closure to obtain 7.090412*.
+      parameters (from YouhuaLi/tight-alternating-knot-constant) and split-cap closure to obtain 7.090412*.
   - title: "Even modulated superhelices: candidate upper bound 7.087662112 for the tight alternating knot constant"
     authors:
       - "Arina Kharlamova"

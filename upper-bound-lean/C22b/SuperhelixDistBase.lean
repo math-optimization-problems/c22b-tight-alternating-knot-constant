@@ -12,8 +12,8 @@ namespace TightKnotC22b
 
 
 def checkLeaf2D (o1 : Bool) (c1 : Int) (o2 : Bool) (c2 : Int) (uLo uHi lLo lHi : Int) : Bool :=
-  let um := (uLo + uHi) / 2
-  let lm := (lLo + lHi) / 2
+  forceInt ((uLo + uHi) / 2) fun um =>
+  forceInt ((lLo + lHi) / 2) fun lm =>
   let duIv : Iv := ⟨uLo - um, uHi - um⟩
   let dlIv : Iv := ⟨lLo - lm, lHi - lm⟩
   fcheckBox2DFast o1 c1 o2 c2 ⟨uLo, uHi⟩ ⟨uLo + lLo, uHi + lHi⟩ ⟨um, um⟩ ⟨um + lm, um + lm⟩
@@ -72,7 +72,7 @@ lemma dist_sq_gt_four_of_checkLeaf2D
     push_cast; rw [sub_div, sub_div]
     exact ⟨sub_le_sub_right hl.1 _, sub_le_sub_right hl.2 _⟩
   have hcheck' : fcheckBox2DFast o1 c1 o2 c2 ⟨uLo, uHi⟩ ⟨uLo + lLo, uHi + lHi⟩ ⟨um, um⟩ ⟨um + lm, um + lm⟩ ⟨uLo - um, uHi - um⟩ ⟨lLo - lm, lHi - lm⟩ (⟨uLo - um, uHi - um⟩ : Iv).sq (⟨lLo - lm, lHi - lm⟩ : Iv).sq = true := by
-    simpa only [checkLeaf2D, fsq_eq] using hcheck
+    simpa only [checkLeaf2D, forceInt_eq, fsq_eq] using hcheck
   exact dist_sq_gt_four_of_fcheckBox2DFast hcheck' hum_mem hvm_mem hu_seg hv_seg hdu hdl
     (Iv.mem_sq hdu) (Iv.mem_sq hdl)
 
@@ -147,10 +147,10 @@ private lemma zTail_cert (o1 o2 : Bool) :
       ((zDevBoundIv o1).add (zDevBoundIv o2))).lo := by
   cases o1 <;> cases o2 <;> decide
 
-private lemma zSlope_pos : 0 < zSlopeIv.lo := by decide
-private lemma Rs_pos : 0 < Rs_iv.lo := by decide
-private lemma hs_pos : 0 < hs_iv.lo := by decide
-private lemma lam_pos : 0 < lam_iv.lo := by decide
+private lemma zSlope_pos : 0 < zSlopeIv.lo := by decide +kernel
+private lemma Rs_pos : 0 < Rs_iv.lo := by decide +kernel
+private lemma hs_pos : 0 < hs_iv.lo := by decide +kernel
+private lemma lam_pos : 0 < lam_iv.lo := by decide +kernel
 
 lemma abs_strandZ_dev_le (o : Bool) (u : ℝ) :
     |strandZ o u - clam * ch * cinvN * u| ≤ ((zDevBoundIv o).hi : ℝ) / scaleR := by
@@ -170,7 +170,7 @@ lemma abs_strandZ_dev_le (o : Bool) (u : ℝ) :
     exact h1.trans (add_le_add
       (mul_le_mul_of_nonneg_left (abs_fourierSin_le _ u) hRs.le)
       (mul_le_mul_of_nonneg_left (abs_fourierSin_le _ u) hhs.le))
-  have hD : 0 < D11 := by decide
+  have hD : 0 < D11 := by decide +kernel
   have hmem : (zDevBoundIv o).Mem
       (clam * (cRs * ((listAbsSum (strandBs o) : ℝ) / (D11 : ℝ)) +
                chs * ((listAbsSum (strandTs o) : ℝ) / (D11 : ℝ)))) :=
