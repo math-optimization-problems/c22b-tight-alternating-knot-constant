@@ -1,6 +1,7 @@
 module
 
 public import C22b.SuperhelixLenBase
+import C22b.SuperhelixDistOI2B1
 
 @[expose] public section
 

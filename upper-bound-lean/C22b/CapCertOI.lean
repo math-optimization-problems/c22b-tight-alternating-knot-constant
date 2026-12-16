@@ -9,6 +9,7 @@ public import C22b.CapCertOI5
 public import C22b.CapCertOI6
 public import C22b.CapCertOI7
 public import C22b.CapCertOI8
+import C22b.CapCertIO
 
 
 @[expose] public section

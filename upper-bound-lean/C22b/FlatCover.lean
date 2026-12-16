@@ -1,6 +1,7 @@
 module
 
 public import C22b.IntervalArith
+import C22b.IsotopyElem
 
 
 @[expose] public section

@@ -1,6 +1,7 @@
 module
 
 public import C22b.CapSepBase
+import C22b.CapCertOO7
 
 
 @[expose] public section

@@ -2,6 +2,7 @@ module
 
 public import C22b.SuperhelixDistMainA
 public import C22b.SuperhelixDistMainB
+import C22b.SuperhelixDistOI2B
 
 
 @[expose] public section

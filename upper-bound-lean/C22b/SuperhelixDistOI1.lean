@@ -2,6 +2,7 @@ module
 
 public import C22b.SuperhelixDistOI1A
 public import C22b.SuperhelixDistOI1B
+import C22b.SuperhelixLenCurv
 
 @[expose] public section
 

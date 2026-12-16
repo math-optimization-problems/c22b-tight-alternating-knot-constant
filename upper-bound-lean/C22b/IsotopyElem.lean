@@ -2,6 +2,7 @@ module
 
 public import C22b.Defs
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import C22b.IntervalArith
 
 
 @[expose] public section

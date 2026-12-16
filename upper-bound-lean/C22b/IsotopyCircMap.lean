@@ -1,6 +1,7 @@
 module
 
 public import C22b.IsotopyFan
+import C22b.VzGridData
 
 
 @[expose] public section

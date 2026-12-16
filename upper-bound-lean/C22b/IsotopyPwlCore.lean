@@ -1,6 +1,7 @@
 module
 
 public import C22b.IsotopyElem
+import C22b.IsotopyFan
 
 
 @[expose] public section

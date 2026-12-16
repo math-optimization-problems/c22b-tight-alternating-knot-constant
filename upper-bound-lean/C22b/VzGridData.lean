@@ -1,6 +1,7 @@
 module
 
 public import C22b.FlatCover
+import C22b.SuperhelixBase
 
 @[expose] public section
 

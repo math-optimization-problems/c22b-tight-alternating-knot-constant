@@ -2,6 +2,7 @@ module
 
 public import C22b.IsotopyCircMap
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import C22b.OctantTrig
 
 
 @[expose] public section

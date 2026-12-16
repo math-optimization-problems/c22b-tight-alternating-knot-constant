@@ -8,6 +8,7 @@ public import C22b.HarmTableData4
 public import C22b.HarmTableData5
 public import C22b.HarmTableData6
 public import C22b.HarmTableData7
+import C22b.OctantTrigFast
 
 @[expose] public section
 

@@ -2,6 +2,7 @@ module
 
 public import C22b.HarmTableCoreB
 public import C22b.OctantTrig
+import C22b.HarmTableData4
 
 @[expose] public section
 

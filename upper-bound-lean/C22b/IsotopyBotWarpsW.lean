@@ -1,6 +1,7 @@
 module
 
 public import C22b.IsotopyBotWarps
+import C22b.IsotopyCapTopGraph
 
 
 @[expose] public section

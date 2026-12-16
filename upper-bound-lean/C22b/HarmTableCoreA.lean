@@ -1,6 +1,7 @@
 module
 
 public import C22b.SuperhelixBase
+import C22b.IsotopyPwlCore
 
 @[expose] public section
 

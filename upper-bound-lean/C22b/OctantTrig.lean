@@ -1,6 +1,7 @@
 module
 
 public import C22b.HarmTableCoreA
+import C22b.IsotopyPwl
 
 @[expose] public section
 

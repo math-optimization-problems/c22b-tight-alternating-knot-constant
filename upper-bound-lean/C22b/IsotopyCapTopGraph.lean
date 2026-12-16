@@ -3,6 +3,7 @@ module
 public import C22b.IsotopyCapBodyD
 public import C22b.IsotopyGraph
 public import C22b.IsotopyTopModel
+import C22b.IsotopyBotWarps
 
 
 @[expose] public section

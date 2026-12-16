@@ -2,6 +2,7 @@ module
 
 public import C22b.VzGridData
 public import C22b.SuperhelixLenBase
+import C22b.SuperhelixDistOI2B3
 
 
 @[expose] public section

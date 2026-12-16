@@ -1,6 +1,7 @@
 module
 
 public import C22b.IsotopyTorus
+import C22b.HarmTableData2
 
 
 @[expose] public section

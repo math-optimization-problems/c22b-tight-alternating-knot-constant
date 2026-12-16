@@ -1,6 +1,7 @@
 module
 
 public import C22b.SuperhelixDef
+import C22b.IsotopyTopModel
 
 
 @[expose] public section

@@ -16,6 +16,7 @@ public import C22b.CapCertIO12
 public import C22b.CapCertIO13
 public import C22b.CapCertIO14
 public import C22b.CapCertIO15
+import C22b.CapCertOI6
 
 
 @[expose] public section

@@ -3,6 +3,7 @@ module
 public import C22b.SuperhelixLenInA
 public import C22b.SuperhelixLenInB
 public import C22b.FlatCover
+import C22b.SuperhelixLenOutA
 
 @[expose] public section
 

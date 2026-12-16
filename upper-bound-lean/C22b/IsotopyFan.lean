@@ -2,6 +2,7 @@ module
 
 public import C22b.IsotopyElem
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import C22b.FlatCover
 
 
 @[expose] public section

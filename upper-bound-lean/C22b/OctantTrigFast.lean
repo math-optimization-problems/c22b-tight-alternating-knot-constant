@@ -1,6 +1,7 @@
 module
 
 public import C22b.OctantTrig
+import C22b.HarmTableData3
 
 @[expose] public section
 
