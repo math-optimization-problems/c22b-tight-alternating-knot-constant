@@ -2,6 +2,8 @@ module
 
 public import C22b.OctantTrig
 import C22b.HarmTableData3
+import C22b.HarmTableSegOut
+import C22b.HarmTableSegIn
 
 @[expose] public section
 

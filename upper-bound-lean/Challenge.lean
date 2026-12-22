@@ -8,13 +8,13 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 A sufficient geometric statement for an upper bound on `teorth/optimizationproblems`
 constant `22b`, using the 3-point circumradius thickness of Gonzalez-Maddocks (1999)
-and Cantarella-Kusner-Sullivan (2002). For every integer `n ≥ 1`, let `c_n = 4880 * n + 3`
+and Cantarella-Kusner-Sullivan (2002). For every integer `n ≥ 1`, let `c_n = 64 * n + 1`
 (the crossing number of the alternating torus knot `T(2, c_n)` by Murasugi 1987, cited
 outside Lean). The target theorem asserts the existence of an `L_n`-periodic, `1`-Lipschitz
 simple closed curve `γ_n : ℝ → ℝ³` of thickness at least `1` and contour length at most
-`L_n ≤ (706780 / 100000) * c_n + 1352 / 10`, ambient isotopic in `ℝ³` to the standard
+`L_n ≤ (69688 / 10000) * c_n + 145`, ambient isotopic in `ℝ³` to the standard
 `(2, c_n)` torus knot. Combined with Murasugi (1987) and taking `n → ∞`, this implies
-`C_{22b} ≤ 7.06780` (see `README.md`).
+`C_{22b} ≤ 6.9688` (see `README.md`).
 -/
 
 @[expose] public section
@@ -62,20 +62,20 @@ def AmbientIsotopic (S₁ S₂ : Set R3) : Prop :=
       Continuous G ∧ (∀ x, G (H s x) = x) ∧ (∀ x, H s (G x) = x)) ∧
     H 1 '' S₁ = S₂
 
-/-- Target limiting slope `706780 / 10^5 = 7.06780`. -/
-noncomputable def c22bLimBound : ℝ := (706780 : ℝ) / 100000
+/-- Target limiting slope `69688 / 10^4 = 6.9688`. -/
+noncomputable def c22bLimBound : ℝ := (69688 : ℝ) / 10000
 
-/-- Additive cap-length allowance `1352 / 10 = 135.2` for the split-cap closure. -/
-noncomputable def c22bCapOverhead : ℝ := (1352 : ℝ) / 10
+/-- Additive cap-length allowance `145` for the split-cap closure. -/
+noncomputable def c22bCapOverhead : ℝ := 145
 
-/-- Geometric upper-bound theorem for `T(2, 4880 * n + 3)`:
+/-- Geometric upper-bound theorem for `T(2, 64 * n + 1)`:
     for every `n ≥ 1`, there exists a simple closed curve of thickness at least `1`
-    and contour length at most `L_n ≤ c22bLimBound * (4880 * n + 3) + c22bCapOverhead`,
-    ambient isotopic in `ℝ³` to `stdTorusKnot (4880 * n + 3)`. -/
+    and contour length at most `L_n ≤ c22bLimBound * (64 * n + 1) + c22bCapOverhead`,
+    ambient isotopic in `ℝ³` to `stdTorusKnot (64 * n + 1)`. -/
 theorem c22b_alternating_torus_knot_ropelength_bound (n : ℕ) (hn : 1 ≤ n) :
     ∃ (L : ℝ) (C : ThickClosedCurve L 1),
-      L ≤ c22bLimBound * ((4880 * n + 3 : ℕ) : ℝ) + c22bCapOverhead ∧
-      AmbientIsotopic (C.γ '' Set.Ico 0 L) (stdTorusKnot (4880 * n + 3) '' Set.Ico 0 (2 * Real.pi)) := by
+      L ≤ c22bLimBound * ((64 * n + 1 : ℕ) : ℝ) + c22bCapOverhead ∧
+      AmbientIsotopic (C.γ '' Set.Ico 0 L) (stdTorusKnot (64 * n + 1) '' Set.Ico 0 (2 * Real.pi)) := by
   sorry
 
 end TightKnotC22b

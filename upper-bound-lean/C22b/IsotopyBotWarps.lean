@@ -337,4 +337,173 @@ lemma botWedge_warpW_center {a1 a2 b1 b2 : ℝ → ℝ}
           dsimp [wMap]; rw [show tClamp6 q = tClamp6 p by unfold tClamp6; rw [ht]]; change pwl2 _ _ _ _ _ _ (-(-wInv s p)) = -p 1; rw [neg_neg]; exact pwl2_inv hb.1 hb.2.1 hb.2.2 ha.1 ha.2.1 ha.2.2)
         rw [hG_val]; exact hrt.2.2) S
 
+noncomputable def tClamp2 (p : R3) : ℝ := max (-2 : ℝ) (min 2 (tBot p))
+
+lemma tClamp2_mem (p : R3) : tClamp2 p ∈ Set.Icc (-2 : ℝ) 2 :=
+  ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
+
+lemma continuousAt_tClamp2 {p₀ : R3} (hy : p₀ 1 < -(1 : ℝ) / 20) : ContinuousAt tClamp2 p₀ :=
+  continuousAt_const.max (continuousAt_const.min (continuousAt_tBot hy))
+
+lemma botWedge_flattenZ {w1 w2 z1 z2 : ℝ → ℝ}
+    (hw1c : Continuous w1) (hw2c : Continuous w2) (hz1c : Continuous z1) (hz2c : Continuous z2)
+    (hw_sep : ∀ t ∈ Set.Icc (-2 : ℝ) 2, w1 t < w2 t)
+    (hz_bd : ∀ t ∈ Set.Icc (-2 : ℝ) 2, |z1 t| < 50 ∧ |z2 t| < 50) (S : Set R3) :
+    let zShift : ℝ → ℝ → ℝ := fun t w =>
+      let u := clamp01 ((w - w1 t) / (w2 t - w1 t))
+      (1 - u) * z1 t + u * z2 t
+    let F : R3 → R3 := fun p => mkPt (p 0) (p 1) (p 2 - etaBot (p 1) * zShift (tClamp2 p) (-p 1))
+    AmbientIsotopic S (F '' S) := by
+  intro zShift F
+  let g : R3 → ℝ := fun p => etaBot (p 1) * zShift (tClamp2 p) (-p 1)
+  have hzs_bd : ∀ t ∈ Set.Icc (-2 : ℝ) 2, ∀ w : ℝ, |zShift t w| ≤ 50 := fun t ht w => by
+    have hu := clamp01_bounds ((w - w1 t) / (w2 t - w1 t))
+    have h1 := (hz_bd t ht).1; have h2 := (hz_bd t ht).2
+    dsimp only [zShift]
+    calc |(1 - clamp01 ((w - w1 t) / (w2 t - w1 t))) * z1 t + clamp01 ((w - w1 t) / (w2 t - w1 t)) * z2 t|
+        ≤ |(1 - clamp01 ((w - w1 t) / (w2 t - w1 t))) * z1 t| + |clamp01 ((w - w1 t) / (w2 t - w1 t)) * z2 t| := abs_add_le _ _
+      _ = (1 - clamp01 ((w - w1 t) / (w2 t - w1 t))) * |z1 t| + clamp01 ((w - w1 t) / (w2 t - w1 t)) * |z2 t| := by
+          rw [abs_mul, abs_mul, abs_of_nonneg (by linarith [hu.2]), abs_of_nonneg hu.1]
+      _ ≤ 50 := by nlinarith [hu.1, hu.2]
+  have hgc : Continuous g := continuous_iff_continuousAt.mpr fun p₀ => by
+    by_cases hy : p₀ 1 < -(1 : ℝ) / 20
+    · have htC := continuousAt_tClamp2 hy
+      have hden : w2 (tClamp2 p₀) - w1 (tClamp2 p₀) ≠ 0 :=
+        sub_ne_zero.mpr (hw_sep _ (tClamp2_mem p₀)).ne'
+      have huC : ContinuousAt (fun p : R3 => clamp01 ((-p 1 - w1 (tClamp2 p)) / (w2 (tClamp2 p) - w1 (tClamp2 p)))) p₀ :=
+        continuous_clamp01.continuousAt.comp (((continuous_proj3 1).neg.continuousAt.sub (hw1c.continuousAt.comp htC)).div
+          ((hw2c.continuousAt.comp htC).sub (hw1c.continuousAt.comp htC)) hden)
+      exact ((continuous_etaBot.comp (continuous_proj3 1)).continuousAt).mul
+        (((continuousAt_const.sub huC).mul (hz1c.continuousAt.comp htC)).add (huC.mul (hz2c.continuousAt.comp htC)))
+    · by_cases hgt : -(1 : ℝ) / 20 < p₀ 1
+      · refine (continuousAt_const (y := (0 : ℝ))).congr ?_
+        filter_upwards [(isOpen_lt continuous_const (continuous_proj3 1)).mem_nhds hgt] with p hp
+        dsimp [g]; rw [etaBot_ge_neg20 hp.le, zero_mul]
+      · have heq : p₀ 1 = -(1 : ℝ) / 20 := le_antisymm (not_lt.mp hgt) (not_lt.mp hy)
+        have hg0 : g p₀ = 0 := by dsimp [g]; rw [heq, etaBot_ge_neg20 le_rfl, zero_mul]
+        rw [ContinuousAt, hg0]
+        have htop : Filter.Tendsto (fun p : R3 => etaBot (p 1) * 50) (nhds p₀) (nhds 0) := by
+          have hc : ContinuousAt (fun p : R3 => etaBot (p 1) * 50) p₀ :=
+            ((continuous_etaBot.comp (continuous_proj3 1)).mul continuous_const).continuousAt
+          simpa [heq, etaBot_ge_neg20 le_rfl] using hc.tendsto
+        refine squeeze_zero_norm' (a := fun p : R3 => etaBot (p 1) * 50) ?_ htop
+        filter_upwards with p
+        rw [Real.norm_eq_abs]; dsimp only [g]
+        rw [abs_mul, abs_of_nonneg (etaBot_bounds (p 1)).1]
+        exact mul_le_mul_of_nonneg_left (hzs_bd _ (tClamp2_mem p) (-p 1)) (etaBot_bounds (p 1)).1
+  let H : ℝ → R3 → R3 := fun s p => mkPt (p 0) (p 1) (p 2 - s * g p)
+  let G : ℝ → R3 → R3 := fun s p => mkPt (p 0) (p 1) (p 2 + s * g p)
+  have hkeep : ∀ (s : ℝ) (p : R3), g (H s p) = g p ∧ g (G s p) = g p := fun s p => by
+    constructor <;> (dsimp [g, H, G]; rfl)
+  have hHc : Continuous (Function.uncurry H) :=
+    continuous_toLp3 ((continuous_proj3 0).comp continuous_snd) ((continuous_proj3 1).comp continuous_snd)
+      (((continuous_proj3 2).comp continuous_snd).sub (continuous_fst.mul (hgc.comp continuous_snd)))
+  have hGc : ∀ s ∈ Set.Icc (0 : ℝ) 1, Continuous (G s) := fun s _ =>
+    continuous_toLp3 (continuous_proj3 0) (continuous_proj3 1)
+      ((continuous_proj3 2).add (continuous_const.mul hgc))
+  have h1 : H 1 = F := by ext p i; fin_cases i <;> simp [H, F, g]
+  exact h1 ▸ ambientIsotopic_of_family H G hHc hGc
+    (fun p => by ext i; fin_cases i <;> simp [H])
+    (fun s _ p => by ext i; fin_cases i <;> [rfl; rfl; (change (p 2 - s * g p) + s * g (H s p) = p 2; rw [(hkeep s p).1]; ring)])
+    (fun s _ p => by ext i; fin_cases i <;> [rfl; rfl; (change (p 2 + s * g p) - s * g (G s p) = p 2; rw [(hkeep s p).2]; ring)]) S
+
+lemma botWedge_warpW_full {a1 a2 b1 b2 : ℝ → ℝ}
+    (ha1c : Continuous a1) (ha2c : Continuous a2) (hb1c : Continuous b1) (hb2c : Continuous b2)
+    (ha_ord : ∀ t ∈ Set.Icc (-2 : ℝ) 2, (1 : ℝ) / 10 < a1 t ∧ a1 t < a2 t ∧ a2 t < 200)
+    (hb_ord : ∀ t ∈ Set.Icc (-2 : ℝ) 2, (1 : ℝ) / 10 < b1 t ∧ b1 t < b2 t ∧ b2 t < 200)
+    (S : Set R3) :
+    let F : R3 → R3 := fun p =>
+      let tc := tClamp2 p; let w' := pwl2 ((1 : ℝ) / 10) 200 (a1 tc) (a2 tc) (b1 tc) (b2 tc) (-p 1)
+      if p 1 < -(1 : ℝ) / 20 then WithLp.toLp 2 ![(w' / (-p 1)) * p 0, -w', p 2] else p
+    AmbientIsotopic S (F '' S) := by
+  intro F
+  let bs1 : ℝ → ℝ → ℝ := fun s t => (1 - s) * a1 t + s * b1 t
+  let bs2 : ℝ → ℝ → ℝ := fun s t => (1 - s) * a2 t + s * b2 t
+  let wMap : ℝ → R3 → ℝ := fun s p => pwl2 ((1 : ℝ) / 10) 200 (a1 (tClamp2 p)) (a2 (tClamp2 p)) (bs1 s (tClamp2 p)) (bs2 s (tClamp2 p)) (-p 1)
+  let wInv : ℝ → R3 → ℝ := fun s p => pwl2 ((1 : ℝ) / 10) 200 (bs1 s (tClamp2 p)) (bs2 s (tClamp2 p)) (a1 (tClamp2 p)) (a2 (tClamp2 p)) (-p 1)
+  let H : ℝ → R3 → R3 := fun s p => if p 1 < -(1 : ℝ) / 20 then mkPt ((wMap s p / (-p 1)) * p 0) (-wMap s p) (p 2) else p
+  let G : ℝ → R3 → R3 := fun s p => if p 1 < -(1 : ℝ) / 20 then mkPt ((wInv s p / (-p 1)) * p 0) (-wInv s p) (p 2) else p
+  have hcl_c : Continuous (fun t : ℝ => max (-2 : ℝ) (min 2 t)) := continuous_const.max (continuous_const.min continuous_id)
+  have hcl_m : ∀ t : ℝ, max (-2 : ℝ) (min 2 t) ∈ Set.Icc (-2 : ℝ) 2 :=
+    fun t => ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
+  have hbs_ord : ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ t ∈ Set.Icc (-2 : ℝ) 2,
+      (1 : ℝ) / 10 < bs1 s t ∧ bs1 s t < bs2 s t ∧ bs2 s t < 200 := fun s hs t ht => by
+    have ha := ha_ord t ht; have hb := hb_ord t ht
+    have h1 := cvx_Ioo hs.1 hs.2 ⟨ha.1, ha.2.1.trans ha.2.2⟩ ⟨hb.1, hb.2.1.trans hb.2.2⟩
+    have h2 := cvx_Ioo hs.1 hs.2 ⟨ha.1.trans ha.2.1, ha.2.2⟩ ⟨hb.1.trans hb.2.1, hb.2.2⟩
+    have hd := (cvx_Ioo hs.1 hs.2 ⟨sub_pos.mpr ha.2.1, show a2 t - a1 t < 400 by linarith⟩
+      ⟨sub_pos.mpr hb.2.1, show b2 t - b1 t < 400 by linarith⟩).1
+    exact ⟨h1.1, by dsimp [bs1, bs2]; linarith, h2.2⟩
+  have hrad_id : ∀ (w : R3 → ℝ) (p : R3), (-(1 : ℝ) / 10 ≤ p 1 → w p = -p 1) → -(1 : ℝ) / 10 ≤ p 1 →
+      (if p 1 < -(1 : ℝ) / 20 then mkPt ((w p / (-p 1)) * p 0) (-w p) (p 2) else p) = p := fun w p hw hp => by
+    by_cases hlt : p 1 < -(1 : ℝ) / 20
+    · simp only [hlt, ↓reduceIte, hw hp, div_self (by linarith : -p 1 ≠ 0), one_mul, neg_neg]; ext i; fin_cases i <;> rfl
+    · simp [hlt]
+  have hH_id : ∀ s p, -(1 : ℝ) / 10 ≤ p 1 → H s p = p := fun s p => hrad_id (wMap s) p fun hp => pwl2_le_lo (by linarith)
+  have hG_id : ∀ s p, -(1 : ℝ) / 10 ≤ p 1 → G s p = p := fun s p => hrad_id (wInv s) p fun hp => pwl2_le_lo (by linarith)
+  have hHc : Continuous (Function.uncurry H) := continuous_iff_continuousAt.mpr fun ⟨s₀, p₀⟩ => by
+    by_cases h10 : -(1 : ℝ) / 10 < p₀ 1
+    · exact continuous_snd.continuousAt.congr (by filter_upwards [(isOpen_lt continuous_const ((continuous_proj3 1).comp continuous_snd)).mem_nhds h10] with q hq; exact (hH_id q.1 q.2 hq.le).symm)
+    · have h20 : p₀ 1 < -(1 : ℝ) / 20 := by linarith
+      have hpwl_c : Continuous (fun p : (ℝ × ℝ) × ℝ => pwl2 ((1 : ℝ) / 10) 200
+          (a1 (max (-2 : ℝ) (min 2 p.1.2))) (a2 (max (-2 : ℝ) (min 2 p.1.2)))
+          (bs1 p.1.1 (max (-2 : ℝ) (min 2 p.1.2))) (bs2 p.1.1 (max (-2 : ℝ) (min 2 p.1.2))) p.2) :=
+        continuous_pwl2 (ha1c.comp (hcl_c.comp continuous_snd)) (ha2c.comp (hcl_c.comp continuous_snd))
+          (((continuous_const.sub continuous_fst).mul (ha1c.comp (hcl_c.comp continuous_snd))).add (continuous_fst.mul (hb1c.comp (hcl_c.comp continuous_snd))))
+          (((continuous_const.sub continuous_fst).mul (ha2c.comp (hcl_c.comp continuous_snd))).add (continuous_fst.mul (hb2c.comp (hcl_c.comp continuous_snd))))
+          (fun u => (ha_ord _ (hcl_m u.2)).1) (fun u => (ha_ord _ (hcl_m u.2)).2.1) (fun u => (ha_ord _ (hcl_m u.2)).2.2)
+      have hwC : ContinuousAt (fun q : ℝ × R3 => wMap q.1 q.2) (s₀, p₀) :=
+        hpwl_c.continuousAt.comp ((continuous_fst.continuousAt.prodMk (ContinuousAt.comp (g := tBot) (continuousAt_tBot h20) continuous_snd.continuousAt)).prodMk
+          (((continuous_proj3 1).comp continuous_snd).neg.continuousAt))
+      exact (continuousAt_toLp3 ((hwC.div (((continuous_proj3 1).comp continuous_snd).neg.continuousAt) (by show -p₀ 1 ≠ 0; linarith)).mul
+        ((continuous_proj3 0).comp continuous_snd).continuousAt) hwC.neg ((continuous_proj3 2).comp continuous_snd).continuousAt).congr
+        (by filter_upwards [(isOpen_lt ((continuous_proj3 1).comp continuous_snd) continuous_const).mem_nhds h20] with q hq; dsimp [Function.uncurry, H, mkPt]; dsimp only [Function.comp] at hq; simp only [hq, ↓reduceIte])
+  have hGc : ∀ s ∈ Set.Icc (0 : ℝ) 1, Continuous (G s) := fun s hs => continuous_iff_continuousAt.mpr fun p₀ => by
+    by_cases h10 : -(1 : ℝ) / 10 < p₀ 1
+    · exact continuous_id.continuousAt.congr (by filter_upwards [(isOpen_lt continuous_const (continuous_proj3 1)).mem_nhds h10] with p hp; exact (hG_id s p hp.le).symm)
+    · have h20 : p₀ 1 < -(1 : ℝ) / 20 := by linarith
+      have hpwl_c : Continuous (fun q : ℝ × ℝ => pwl2 ((1 : ℝ) / 10) 200
+          (bs1 s (max (-2 : ℝ) (min 2 q.1))) (bs2 s (max (-2 : ℝ) (min 2 q.1)))
+          (a1 (max (-2 : ℝ) (min 2 q.1))) (a2 (max (-2 : ℝ) (min 2 q.1))) q.2) :=
+        continuous_pwl2 ((continuous_const.mul (ha1c.comp hcl_c)).add (continuous_const.mul (hb1c.comp hcl_c)))
+          ((continuous_const.mul (ha2c.comp hcl_c)).add (continuous_const.mul (hb2c.comp hcl_c)))
+          (ha1c.comp hcl_c) (ha2c.comp hcl_c) (fun t => (hbs_ord s hs _ (hcl_m t)).1)
+          (fun t => (hbs_ord s hs _ (hcl_m t)).2.1) (fun t => (hbs_ord s hs _ (hcl_m t)).2.2)
+      have hwC : ContinuousAt (wInv s) p₀ := hpwl_c.continuousAt.comp ((continuousAt_tBot h20).prodMk (continuous_proj3 1).neg.continuousAt)
+      exact (continuousAt_toLp3 ((hwC.div (continuous_proj3 1).neg.continuousAt (by show -p₀ 1 ≠ 0; linarith)).mul (continuous_proj3 0).continuousAt)
+        hwC.neg (continuous_proj3 2).continuousAt).congr
+        (by filter_upwards [(isOpen_lt (continuous_proj3 1) continuous_const).mem_nhds h20] with p hp; dsimp [G, mkPt]; simp only [hp, ↓reduceIte])
+  have h1 : H 1 = F := by ext p i; dsimp [H, F, wMap, bs1, bs2]; simp only [sub_self, zero_mul, one_mul, zero_add]
+  exact h1 ▸ ambientIsotopic_of_family H G hHc hGc
+    (fun p => by
+      dsimp [H]; by_cases hlt : p 1 < -(1 : ℝ) / 20
+      · have ho := ha_ord (tClamp2 p) (tClamp2_mem p)
+        have hw : wMap 0 p = -p 1 := by dsimp [wMap, bs1, bs2]; simp only [sub_zero, one_mul, zero_mul, add_zero]; exact pwl2_self ho.1 ho.2.1 ho.2.2
+        simp only [hlt, ↓reduceIte, hw, div_self (by linarith : -p 1 ≠ 0), one_mul, neg_neg]; ext i; fin_cases i <;> rfl
+      · simp [hlt])
+    (fun s hs p => by
+      by_cases h10 : -(1 : ℝ) / 10 ≤ p 1
+      · rw [hH_id s p h10, hG_id s p h10]
+      · push Not at h10; have ha := ha_ord (tClamp2 p) (tClamp2_mem p); have hb := hbs_ord s hs (tClamp2 p) (tClamp2_mem p)
+        have hgt := pwl2_gt_lo (x := -p 1) (by linarith) ha.1 ha.2.1 ha.2.2 hb.1 hb.2.1 hb.2.2
+        have hH_val : H s p = mkPt ((wMap s p / (-p 1)) * p 0) (-wMap s p) (p 2) := by dsimp [H]; simp [show p 1 < -(1 : ℝ) / 20 by linarith]
+        have hrt := botWedge_radial_roundtrip (w1 := wMap s) (w2 := wInv s) h10 hgt (by
+          set q := mkPt ((wMap s p / (-p 1)) * p 0) (-wMap s p) (p 2)
+          have hq20 : q 1 < -(1 : ℝ) / 20 := by change -wMap s p < -(1 : ℝ) / 20; linarith
+          have ht : tBot q = tBot p := by unfold tBot; simp only [hq20, show p 1 < -(1 : ℝ) / 20 by linarith, ↓reduceIte]; change ((wMap s p / (-p 1)) * p 0) / (-(-wMap s p)) = p 0 / (-p 1); field_simp [(by linarith : wMap s p ≠ 0), (by linarith : -p 1 ≠ 0)]
+          dsimp [wInv]; rw [show tClamp2 q = tClamp2 p by unfold tClamp2; rw [ht]]; change pwl2 _ _ _ _ _ _ (-(-wMap s p)) = -p 1; rw [neg_neg]; exact pwl2_inv ha.1 ha.2.1 ha.2.2 hb.1 hb.2.1 hb.2.2)
+        rw [hH_val]; exact hrt.2.2)
+    (fun s hs p => by
+      by_cases h10 : -(1 : ℝ) / 10 ≤ p 1
+      · rw [hG_id s p h10, hH_id s p h10]
+      · push Not at h10; have ha := ha_ord (tClamp2 p) (tClamp2_mem p); have hb := hbs_ord s hs (tClamp2 p) (tClamp2_mem p)
+        have hgt := pwl2_gt_lo (x := -p 1) (by linarith) hb.1 hb.2.1 hb.2.2 ha.1 ha.2.1 ha.2.2
+        have hG_val : G s p = mkPt ((wInv s p / (-p 1)) * p 0) (-wInv s p) (p 2) := by dsimp [G]; simp [show p 1 < -(1 : ℝ) / 20 by linarith]
+        have hrt := botWedge_radial_roundtrip (w1 := wInv s) (w2 := wMap s) h10 hgt (by
+          set q := mkPt ((wInv s p / (-p 1)) * p 0) (-wInv s p) (p 2)
+          have hq20 : q 1 < -(1 : ℝ) / 20 := by change -wInv s p < -(1 : ℝ) / 20; linarith
+          have ht : tBot q = tBot p := by unfold tBot; simp only [hq20, show p 1 < -(1 : ℝ) / 20 by linarith, ↓reduceIte]; change ((wInv s p / (-p 1)) * p 0) / (-(-wInv s p)) = p 0 / (-p 1); field_simp [(by linarith : wInv s p ≠ 0), (by linarith : -p 1 ≠ 0)]
+          dsimp [wMap]; rw [show tClamp2 q = tClamp2 p by unfold tClamp2; rw [ht]]; change pwl2 _ _ _ _ _ _ (-(-wInv s p)) = -p 1; rw [neg_neg]; exact pwl2_inv hb.1 hb.2.1 hb.2.2 ha.1 ha.2.1 ha.2.2)
+        rw [hG_val]; exact hrt.2.2) S
+
 end TightKnotC22b

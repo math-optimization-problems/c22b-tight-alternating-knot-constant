@@ -11,21 +11,21 @@ open Real MeasureTheory
 namespace TightKnotC22b
 
 
-def capSinθ_iv (o : Bool) : Iv := if o then (capPy_iv true).neg else capPy_iv false
+def capSinθ_iv (o : Bool) : Iv := if o then capPy_iv true else (capPy_iv false).neg
 
 private lemma mem_capSinθ (o : Bool) : (capSinθ_iv o).Mem (Real.sin (capΘ o)) := by
   rw [sin_capΘ]
   cases o
-  · simpa [capSinθ_iv, capSgnPy] using mem_capPy false
-  · simpa [capSinθ_iv, capSgnPy] using Iv.mem_neg (mem_capPy true)
+  · simpa [capSinθ_iv, capSgnPy] using Iv.mem_neg (mem_capPy false)
+  · simpa [capSinθ_iv, capSgnPy] using mem_capPy true
 
 def evCapPhiFast (xbf qbf czbf sinbf : Iv) (o : Bool) (Φ : Iv) :
     Iv × Iv × Iv × Iv × Iv × Iv :=
   match fcosSinTab Φ with
   | (cIv, sIv) =>
-    let py := if o then fneg (fmul qbf (fsub czbf cIv)) else fmul qbf (fsub czbf cIv)
+    let py := if o then fmul qbf (fsub czbf cIv) else fneg (fmul qbf (fsub czbf cIv))
     let pz := fneg (fmul qbf (fsub sinbf sIv))
-    let vy := if o then fneg (fmul qbf sIv) else fmul qbf sIv
+    let vy := if o then fmul qbf sIv else fneg (fmul qbf sIv)
     let vz := fmul qbf cIv
     (xbf, py, pz, ⟨0, 0⟩, vy, vz)
 
@@ -44,35 +44,42 @@ private lemma mem_evCapPhiFast (o : Bool) {φ : ℝ} {Φ : Iv} (hΦ : Φ.Mem φ)
   have hq := mem_capQ o
   have hcz := mem_capCz o
   have hsin := mem_capSinθ o
-  rw [bfPos, bfUnitVel]
+  rw [bfPos_one, bfUnitVel_one]
   cases o
-  · refine ⟨by simpa using hx, ?_, ?_, ⟨by simp, by simp⟩, ?_, ?_⟩
-    · simpa [fmul_eq, fsub_eq, capSgnPy] using (Iv.mem_mul hq (Iv.mem_sub hcz hcst.1))
-    · simp only [fneg_eq, fmul_eq, fsub_eq, Matrix.cons_val]
-      have hm := Iv.mem_neg (Iv.mem_mul hq (Iv.mem_sub hsin hcst.2))
-      have hv : -(capQ false * (Real.sin (capΘ false) - Real.sin φ)) = -capQ false * (Real.sin (capΘ false) - Real.sin φ) := by ring
-      exact hv ▸ hm
-    · simp only [fmul_eq, Matrix.cons_val_one, Matrix.cons_val, capSgnPy]
-      have hm := Iv.mem_mul hq hcst.2
-      have hv : capQ false * Real.sin φ = capQ false * (((1 : Int) : ℝ) * 1 * Real.sin φ) := by push_cast; ring
-      exact hv ▸ hm
-    · simp only [fmul_eq, Matrix.cons_val]
-      exact Iv.mem_mul hq hcst.1
-  · refine ⟨by simpa using hx, ?_, ?_, ⟨by simp, by simp⟩, ?_, ?_⟩
-    · simp only [fneg_eq, fmul_eq, fsub_eq, Matrix.cons_val_one, Matrix.cons_val, capSgnPy]
+  · refine ⟨hx, ?_, ?_, ⟨by simp [bfUnitVel1], by simp [bfUnitVel1]⟩, ?_, ?_⟩
+    · simp only [Bool.false_eq_true, ↓reduceIte, fneg_eq, fmul_eq, fsub_eq]
       have hm := Iv.mem_neg (Iv.mem_mul hq (Iv.mem_sub hcz hcst.1))
-      have hv : -(capQ true * (capCz true - Real.cos φ)) = ((1 : Int) : ℝ) * (-1) * capQ true * (capCz true - Real.cos φ) := by push_cast; ring
-      exact hv ▸ hm
-    · simp only [fneg_eq, fmul_eq, fsub_eq, Matrix.cons_val]
+      rwa [show -(capQ false * (capCz false - Real.cos φ)) = bfPos1 false φ 1 by
+        simp [bfPos1, capSgnPy]] at hm
+    · simp only [fneg_eq, fmul_eq, fsub_eq]
       have hm := Iv.mem_neg (Iv.mem_mul hq (Iv.mem_sub hsin hcst.2))
-      have hv : -(capQ true * (Real.sin (capΘ true) - Real.sin φ)) = -capQ true * (Real.sin (capΘ true) - Real.sin φ) := by ring
-      exact hv ▸ hm
-    · simp only [fneg_eq, fmul_eq, Matrix.cons_val_one, Matrix.cons_val, capSgnPy]
+      rwa [show -(capQ false * (Real.sin (capΘ false) - Real.sin φ)) = bfPos1 false φ 2 by
+        simp [bfPos1]] at hm
+    · simp only [Bool.false_eq_true, ↓reduceIte, fneg_eq, fmul_eq]
       have hm := Iv.mem_neg (Iv.mem_mul hq hcst.2)
-      have hv : -(capQ true * Real.sin φ) = capQ true * (((1 : Int) : ℝ) * (-1) * Real.sin φ) := by push_cast; ring
-      exact hv ▸ hm
-    · simp only [fmul_eq, Matrix.cons_val]
-      exact Iv.mem_mul hq hcst.1
+      rwa [show -(capQ false * Real.sin φ) = capQ false * bfUnitVel1 false φ 1 by
+        simp [bfUnitVel1, capSgnPy]] at hm
+    · simp only [fmul_eq]
+      have hm := Iv.mem_mul hq hcst.1
+      rwa [show capQ false * Real.cos φ = capQ false * bfUnitVel1 false φ 2 by
+        simp [bfUnitVel1]] at hm
+  · refine ⟨hx, ?_, ?_, ⟨by simp [bfUnitVel1], by simp [bfUnitVel1]⟩, ?_, ?_⟩
+    · simp only [↓reduceIte, fmul_eq, fsub_eq]
+      have hm := Iv.mem_mul hq (Iv.mem_sub hcz hcst.1)
+      rwa [show capQ true * (capCz true - Real.cos φ) = bfPos1 true φ 1 by
+        simp [bfPos1, capSgnPy]] at hm
+    · simp only [fneg_eq, fmul_eq, fsub_eq]
+      have hm := Iv.mem_neg (Iv.mem_mul hq (Iv.mem_sub hsin hcst.2))
+      rwa [show -(capQ true * (Real.sin (capΘ true) - Real.sin φ)) = bfPos1 true φ 2 by
+        simp [bfPos1]] at hm
+    · simp only [↓reduceIte, fmul_eq]
+      have hm := Iv.mem_mul hq hcst.2
+      rwa [show capQ true * Real.sin φ = capQ true * bfUnitVel1 true φ 1 by
+        simp [bfUnitVel1, capSgnPy]] at hm
+    · simp only [fmul_eq]
+      have hm := Iv.mem_mul hq hcst.1
+      rwa [show capQ true * Real.cos φ = capQ true * bfUnitVel1 true φ 2 by
+        simp [bfUnitVel1]] at hm
 
 lemma mvt1_lower_bound {f f' : ℝ → ℝ} {m : ℝ}
     (hf : ∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt f (f' t) t)
@@ -189,11 +196,13 @@ def checkCapCell (xbf qbf czbf sinbf : Iv) (o_bf o_st : Bool) (cs_st : Int)
   else checkCapLeaf2DStrictWith fevalStrandFast xbf qbf czbf sinbf o_bf o_st cs_st c.xLo c.xHi c.yLo c.yHi ||
        checkCapLeaf2DStrictWith fevalStrandFastExact xbf qbf czbf sinbf o_bf o_st cs_st c.xLo c.xHi c.yLo c.yHi
 
-noncomputable def vMaxReal (o : Bool) : ℝ := if o then (213 : ℝ) / 100 else (35 : ℝ) / 100
+noncomputable def vMaxReal (o : Bool) : ℝ := if o then (190 : ℝ) / 100 else (46 : ℝ) / 100
 
 private lemma mem_vMaxReal (o : Bool) :
-    (if o then Iv.ofRat 213 100 else Iv.ofRat 35 100).Mem (vMaxReal o) := by
-  cases o <;> simp only [vMaxReal, ↓reduceIte] <;> exact Iv.mem_ofRat _ (by decide)
+    (if o then Iv.ofRat 190 100 else Iv.ofRat 46 100).Mem (vMaxReal o) := by
+  cases o
+  · exact Iv.mem_ofRat _ (by decide)
+  · exact Iv.mem_ofRat _ (by decide)
 
 private lemma iv_gt4 {val : ℝ} {A : Iv} (hA : A.Mem val) (hlt : 4 * SCALE < A.lo) : 4 < val := by
   have h4 : (4 : ℝ) < (A.lo : ℝ) / scaleR := by
@@ -225,7 +234,7 @@ private lemma capStrandDistSq_hasDeriv_and_cont (o_bf o_st : Bool) (cs_st : Int)
     let ut : ℝ → ℝ := fun t => umR + t * du
     let Dx : ℝ → ℝ := fun t => bfPos o_bf 1 (φt t) 0 - strandX o_st cs_st (ut t)
     let Dy : ℝ → ℝ := fun t => bfPos o_bf 1 (φt t) 1 - strandY o_st cs_st (ut t)
-    let Dz : ℝ → ℝ := fun t => bfPos o_bf 1 (φt t) 2 - strandZ o_st (ut t)
+    let Dz : ℝ → ℝ := fun t => bfPos o_bf 1 (φt t) 2 - strandZOf o_st cs_st (ut t)
     let Dx' : ℝ → ℝ := fun t =>
       dφ * (capQ o_bf * bfUnitVel o_bf 1 (φt t) 0) - du * strandVX o_st cs_st (ut t)
     let Dy' : ℝ → ℝ := fun t =>
@@ -274,7 +283,7 @@ private lemma capStrandDistSq_hasDeriv_and_cont (o_bf o_st : Bool) (cs_st : Int)
         dsimp only [Dy']; ring
       exact hv ▸ h
     have hdz : HasDerivAt Dz (Dz' t) t := by
-      have h := hbf2.sub ((hasDerivAt_strandZ o_st (ut t)).comp t hd_ut)
+      have h := hbf2.sub ((hasDerivAt_strandZOf o_st cs_st (ut t)).comp t hd_ut)
       have hv : dφ * (capQ o_bf * bfUnitVel o_bf 1 (φt t) 2) - strandVZ o_st (ut t) * du = Dz' t := by
         dsimp only [Dz']; ring
       exact hv ▸ h
@@ -282,11 +291,11 @@ private lemma capStrandDistSq_hasDeriv_and_cont (o_bf o_st : Bool) (cs_st : Int)
     dsimp only [f']; ring
   · have hφ_c : Continuous φt := continuous_const.add (continuous_id.mul continuous_const)
     have hu_c : Continuous ut := continuous_const.add (continuous_id.mul continuous_const)
-    have hv1x : Continuous (fun t => bfUnitVel o_bf 1 (φt t) 0) := by simp [bfUnitVel]; exact continuous_const
+    have hv1x : Continuous (fun t => bfUnitVel o_bf 1 (φt t) 0) := by simp [bfUnitVel, bfUnitVel1]; exact continuous_const
     have hv1y : Continuous (fun t => bfUnitVel o_bf 1 (φt t) 1) := by
-      simp [bfUnitVel]; exact continuous_const.mul (Real.continuous_sin.comp hφ_c)
+      simp [bfUnitVel, bfUnitVel1]; exact continuous_const.mul (Real.continuous_sin.comp hφ_c)
     have hv1z : Continuous (fun t => bfUnitVel o_bf 1 (φt t) 2) := by
-      simp [bfUnitVel]; exact Real.continuous_cos.comp hφ_c
+      simp [bfUnitVel, bfUnitVel1]; exact Real.continuous_cos.comp hφ_c
     have hp1 : Continuous (fun t => bfPos o_bf 1 (φt t)) :=
       (continuous_iff_continuousAt.mpr fun s => (hasDerivAt_bfPos o_bf 1 s).continuousAt).comp hφ_c
     have hv2x : Continuous (fun t => strandVX o_st cs_st (ut t)) :=
@@ -299,8 +308,8 @@ private lemma capStrandDistSq_hasDeriv_and_cont (o_bf o_st : Bool) (cs_st : Int)
       (continuous_iff_continuousAt.mpr fun s => (hasDerivAt_strandX o_st cs_st s).continuousAt).comp hu_c
     have hy2 : Continuous (fun t => strandY o_st cs_st (ut t)) :=
       (continuous_iff_continuousAt.mpr fun s => (hasDerivAt_strandY o_st cs_st s).continuousAt).comp hu_c
-    have hz2 : Continuous (fun t => strandZ o_st (ut t)) :=
-      (continuous_iff_continuousAt.mpr fun s => (hasDerivAt_strandZ o_st s).continuousAt).comp hu_c
+    have hz2 : Continuous (fun t => strandZOf o_st cs_st (ut t)) :=
+      (continuous_iff_continuousAt.mpr fun s => (hasDerivAt_strandZOf o_st cs_st s).continuousAt).comp hu_c
     have hDx_c : Continuous Dx := ((EuclideanSpace.proj (0 : Fin 3)).continuous.comp hp1).sub hx2
     have hDy_c : Continuous Dy := ((EuclideanSpace.proj (1 : Fin 3)).continuous.comp hp1).sub hy2
     have hDz_c : Continuous Dz := ((EuclideanSpace.proj (2 : Fin 3)).continuous.comp hp1).sub hz2
@@ -333,7 +342,7 @@ private lemma dist_sq_gt_four_of_checkCapLeaf2DWith {ev : Bool → Int → Iv �
     have hnorm : ‖bfPos o_bf 1 φ - strandPos o_st cs_st u‖ ^ 2 =
         (bfPos o_bf 1 φ 0 - strandX o_st cs_st u) * (bfPos o_bf 1 φ 0 - strandX o_st cs_st u) +
         (bfPos o_bf 1 φ 1 - strandY o_st cs_st u) * (bfPos o_bf 1 φ 1 - strandY o_st cs_st u) +
-        (bfPos o_bf 1 φ 2 - strandZ o_st u) * (bfPos o_bf 1 φ 2 - strandZ o_st u) := by
+        (bfPos o_bf 1 φ 2 - strandZOf o_st cs_st u) * (bfPos o_bf 1 φ 2 - strandZOf o_st cs_st u) := by
       rw [norm_sq_R3]
       simp only [PiLp.sub_apply, strandPos, Matrix.cons_val_zero,
         Matrix.cons_val_one, Matrix.cons_val]
@@ -378,7 +387,7 @@ private lemma dist_sq_gt_four_of_checkCapLeaf2DWith {ev : Bool → Int → Iv �
       exact ⟨sub_le_sub_right hu.1 _, sub_le_sub_right hu.2 _⟩
     let Dx : ℝ → ℝ := fun t => bfPos o_bf 1 (φt t) 0 - strandX o_st cs_st (ut t)
     let Dy : ℝ → ℝ := fun t => bfPos o_bf 1 (φt t) 1 - strandY o_st cs_st (ut t)
-    let Dz : ℝ → ℝ := fun t => bfPos o_bf 1 (φt t) 2 - strandZ o_st (ut t)
+    let Dz : ℝ → ℝ := fun t => bfPos o_bf 1 (φt t) 2 - strandZOf o_st cs_st (ut t)
     let Dx' : ℝ → ℝ := fun t =>
       dφ * (capQ o_bf * bfUnitVel o_bf 1 (φt t) 0) - du * strandVX o_st cs_st (ut t)
     let Dy' : ℝ → ℝ := fun t =>
@@ -449,7 +458,7 @@ private lemma dist_sq_gt_four_of_checkCapLeaf2DWith {ev : Bool → Int → Iv �
         have h1 := hf0_m.1
         have heq : f 0 = (bfPos o_bf 1 pmR 0 - strandX o_st cs_st umR) * (bfPos o_bf 1 pmR 0 - strandX o_st cs_st umR) +
             (bfPos o_bf 1 pmR 1 - strandY o_st cs_st umR) * (bfPos o_bf 1 pmR 1 - strandY o_st cs_st umR) +
-            (bfPos o_bf 1 pmR 2 - strandZ o_st umR) * (bfPos o_bf 1 pmR 2 - strandZ o_st umR) := by
+            (bfPos o_bf 1 pmR 2 - strandZOf o_st cs_st umR) * (bfPos o_bf 1 pmR 2 - strandZOf o_st cs_st umR) := by
           dsimp only [f, Dx, Dy, Dz, φt, ut]; rw [zero_mul, add_zero, zero_mul, add_zero]
         rw [heq]; exact h1
       have hlt : 4 * SCALE < f0Iv.lo + tailIv.lo := hcheck
@@ -474,14 +483,14 @@ lemma dist_sq_gt_four_of_capCover
     {xSlabs : List (Int × Int)} {cells : List RectCell}
     (hcheck : checkRectCover
       (checkCapCell (evCap0 o_bf).px (capQ_iv o_bf) (capCz_iv o_bf) (capSinθ_iv o_bf)
-        o_bf o_st cs_st (capθ_iv o_bf).hi (if o_bf then Iv.ofRat 213 100 else Iv.ofRat 35 100)
+        o_bf o_st cs_st (capθ_iv o_bf).hi (if o_bf then Iv.ofRat 190 100 else Iv.ofRat 46 100)
         skipArc)
       pLo pHi uLo uHi xSlabs cells = true) :
     ∀ φ u : ℝ, (⟨pLo, pHi⟩ : Iv).Mem φ → (⟨uLo, uHi⟩ : Iv).Mem u →
       (skipArc = true → Real.pi ≤ capQ o_bf * (capΘ o_bf - φ) + vMaxReal o_bf * u) →
-      φ ≤ capΘ o_bf → 0 ≤ u →
+      φ ≤ capΘ o_bf →
       4 < ‖bfPos o_bf 1 φ - strandPos o_st cs_st u‖ ^ 2 := by
-  intro φ u hφ hu hArc hφ_ub _hu_nn
+  intro φ u hφ hu hArc hφ_ub
   obtain ⟨c, _, hPc, hφc, huc⟩ := rectCover_sound hcheck hφ hu
   unfold checkCapCell at hPc
   cases hcflag : c.flag
@@ -503,10 +512,10 @@ lemma dist_sq_gt_four_of_capCover
       (Iv.mem_mul (mem_capQ o_bf) hdiff)
       (Iv.mem_mul (mem_vMaxReal o_bf) hu_pt)
     have hlt_pi : ((fadd (fmul (capQ_iv o_bf) ⟨0, (capθ_iv o_bf).hi - c.xLo⟩)
-        (fmul (if o_bf then Iv.ofRat 213 100 else Iv.ofRat 35 100) ⟨c.yHi, c.yHi⟩)).hi : ℝ) / scaleR <
+        (fmul (if o_bf then Iv.ofRat 190 100 else Iv.ofRat 46 100) ⟨c.yHi, c.yHi⟩)).hi : ℝ) / scaleR <
         Real.pi := by
       have h1 : (((fadd (fmul (capQ_iv o_bf) ⟨0, (capθ_iv o_bf).hi - c.xLo⟩)
-          (fmul (if o_bf then Iv.ofRat 213 100 else Iv.ofRat 35 100) ⟨c.yHi, c.yHi⟩)).hi : ℝ) / scaleR) <
+          (fmul (if o_bf then Iv.ofRat 190 100 else Iv.ofRat 46 100) ⟨c.yHi, c.yHi⟩)).hi : ℝ) / scaleR) <
           ((piIv.lo : ℝ) / scaleR) := by
         rw [div_lt_div_iff_of_pos_right scaleR_pos]
         exact_mod_cast hPc.2

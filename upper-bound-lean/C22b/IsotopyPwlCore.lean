@@ -2,6 +2,7 @@ module
 
 public import C22b.IsotopyElem
 import C22b.IsotopyFan
+import C22b.IsotopyTorusModel
 
 
 @[expose] public section

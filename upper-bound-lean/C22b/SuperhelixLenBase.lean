@@ -62,13 +62,14 @@ lemma norm_strandVel_shift (o : Bool) (cs : Int) (u : ℝ) (k : Int) :
       unfold strandTan'; rw [fourierSinDeriv_add_int_two_pi, fourierSinDeriv_add_int_two_pi]
     have hvz : strandVZ o (u + (k : ℝ) * (2 * Real.pi)) = strandVZ o u := by
       unfold strandVZ; rw [fourierSinDeriv_add_int_two_pi, fourierSinDeriv_add_int_two_pi]
+    have hph : strandPhase cs (u + (k : ℝ) * (2 * Real.pi)) = strandPhase cs u + δ := by
+      unfold strandPhase; dsimp only [δ]; split_ifs <;> ring
     have hxy : strandVX o cs (u + (k : ℝ) * (2 * Real.pi)) =
         strandVX o cs u * Real.cos δ + strandVY o cs u * Real.sin δ ∧
         strandVY o cs (u + (k : ℝ) * (2 * Real.pi)) =
         -strandVX o cs u * Real.sin δ + strandVY o cs u * Real.cos δ := by
       unfold strandVX strandVY; dsimp only
-      rw [hR, hR', hT, hT', show (u + (k : ℝ) * (2 * Real.pi)) * cinvN = u * cinvN + δ by dsimp only [δ]; ring,
-          Real.cos_add, Real.sin_add]
+      rw [hR, hR', hT, hT', hph, Real.cos_add, Real.sin_add]
       constructor <;> ring
     rw [hxy.1, hxy.2, hvz]
     have hcs : Real.cos δ ^ 2 + Real.sin δ ^ 2 = 1 := Real.cos_sq_add_sin_sq δ
@@ -115,22 +116,21 @@ lemma norm_cross3_strandVel_Acc_shift (o : Bool) (cs : Int) (u : ℝ) (k : Int) 
       unfold strandVZ; rw [fourierSinDeriv_add_int_two_pi, fourierSinDeriv_add_int_two_pi]
     have haz : strandAZ o (u + (k : ℝ) * (2 * Real.pi)) = strandAZ o u := by
       unfold strandAZ; rw [fourierSinDeriv2_add_int_two_pi, fourierSinDeriv2_add_int_two_pi]
+    have hph : strandPhase cs (u + (k : ℝ) * (2 * Real.pi)) = strandPhase cs u + δ := by
+      unfold strandPhase; dsimp only [δ]; split_ifs <;> ring
     have hvxy : strandVX o cs (u + (k : ℝ) * (2 * Real.pi)) =
         strandVX o cs u * Real.cos δ + strandVY o cs u * Real.sin δ ∧
         strandVY o cs (u + (k : ℝ) * (2 * Real.pi)) =
         -strandVX o cs u * Real.sin δ + strandVY o cs u * Real.cos δ := by
       unfold strandVX strandVY; dsimp only
-      rw [hR, hR', hT, hT', show (u + (k : ℝ) * (2 * Real.pi)) * cinvN = u * cinvN + δ by dsimp only [δ]; ring,
-          Real.cos_add, Real.sin_add]
+      rw [hR, hR', hT, hT', hph, Real.cos_add, Real.sin_add]
       constructor <;> ring
     have haxy : strandAX o cs (u + (k : ℝ) * (2 * Real.pi)) =
         strandAX o cs u * Real.cos δ + strandAY o cs u * Real.sin δ ∧
         strandAY o cs (u + (k : ℝ) * (2 * Real.pi)) =
         -strandAX o cs u * Real.sin δ + strandAY o cs u * Real.cos δ := by
       unfold strandAX strandAY; dsimp only
-      rw [hR, hR', hR'', hT, hT', hT'',
-          show (u + (k : ℝ) * (2 * Real.pi)) * cinvN = u * cinvN + δ by dsimp only [δ]; ring,
-          Real.cos_add, Real.sin_add]
+      rw [hR, hR', hR'', hT, hT', hT'', hph, Real.cos_add, Real.sin_add]
       constructor <;> ring
     rw [hvxy.1, hvxy.2, hvz, haxy.1, haxy.2, haz]
     exact cross3_rot_sq_eq _ _ _ _ _ _ _ _ (Real.cos_sq_add_sin_sq δ)
@@ -142,7 +142,19 @@ lemma norm_strandVel_neg_cs (o : Bool) (u : ℝ) :
   have hsq : ‖strandVel o (-1) u‖ ^ 2 = ‖strandVel o 1 u‖ ^ 2 := by
     rw [norm_sq_R3, norm_sq_R3]
     simp only [strandVel, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
-    unfold strandVX strandVY; push_cast; ring
+    let δ : ℝ := Real.pi * cinvN
+    have hph : strandPhase (-1) u = strandPhase 1 u + δ := by
+      unfold strandPhase; simp only [show ¬((-1 : Int) = 1) by decide, ↓reduceIte]; dsimp only [δ]; ring
+    have hxy : strandVX o (-1) u =
+        strandVX o 1 u * (-Real.cos δ) + strandVY o 1 u * (-Real.sin δ) ∧
+        strandVY o (-1) u =
+        -strandVX o 1 u * (-Real.sin δ) + strandVY o 1 u * (-Real.cos δ) := by
+      unfold strandVX strandVY; dsimp only
+      rw [hph, Real.cos_add, Real.sin_add]
+      push_cast; constructor <;> ring
+    rw [hxy.1, hxy.2]
+    have hcs : Real.cos δ ^ 2 + Real.sin δ ^ 2 = 1 := Real.cos_sq_add_sin_sq δ
+    linear_combination (strandVX o 1 u ^ 2 + strandVY o 1 u ^ 2) * hcs
   nlinarith [norm_nonneg (strandVel o (-1) u), norm_nonneg (strandVel o 1 u)]
 
 lemma norm_cross3_strandVel_Acc_neg_cs (o : Bool) (u : ℝ) :
@@ -151,7 +163,25 @@ lemma norm_cross3_strandVel_Acc_neg_cs (o : Bool) (u : ℝ) :
       ‖cross3 (strandVel o 1 u) (strandAcc o 1 u)‖ ^ 2 := by
     rw [norm_sq_R3, norm_sq_R3]
     simp only [cross3, strandVel, strandAcc, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
-    unfold strandVX strandVY strandAX strandAY; push_cast; ring
+    let δ : ℝ := Real.pi * cinvN
+    have hph : strandPhase (-1) u = strandPhase 1 u + δ := by
+      unfold strandPhase; simp only [show ¬((-1 : Int) = 1) by decide, ↓reduceIte]; dsimp only [δ]; ring
+    have hvxy : strandVX o (-1) u =
+        strandVX o 1 u * (-Real.cos δ) + strandVY o 1 u * (-Real.sin δ) ∧
+        strandVY o (-1) u =
+        -strandVX o 1 u * (-Real.sin δ) + strandVY o 1 u * (-Real.cos δ) := by
+      unfold strandVX strandVY; dsimp only
+      rw [hph, Real.cos_add, Real.sin_add]
+      push_cast; constructor <;> ring
+    have haxy : strandAX o (-1) u =
+        strandAX o 1 u * (-Real.cos δ) + strandAY o 1 u * (-Real.sin δ) ∧
+        strandAY o (-1) u =
+        -strandAX o 1 u * (-Real.sin δ) + strandAY o 1 u * (-Real.cos δ) := by
+      unfold strandAX strandAY; dsimp only
+      rw [hph, Real.cos_add, Real.sin_add]
+      push_cast; constructor <;> ring
+    rw [hvxy.1, hvxy.2, haxy.1, haxy.2]
+    exact cross3_rot_sq_eq _ _ _ _ _ _ (-Real.cos δ) (-Real.sin δ) (by have := Real.cos_sq_add_sin_sq δ; linarith)
   nlinarith [norm_nonneg (cross3 (strandVel o (-1) u) (strandAcc o (-1) u)),
              norm_nonneg (cross3 (strandVel o 1 u) (strandAcc o 1 u))]
 
@@ -256,8 +286,8 @@ private lemma continuous_strandAccs (isOuter : Bool) :
       cinvN ^ 2 * strandTan isOuter u) :=
     (h6.sub ((continuous_const.mul h3))).sub (continuous_const.mul h2)
   refine ⟨?_, ?_, ?_⟩
-  · unfold strandAX; exact continuous_const.mul ((hddR.mul hc).add (hddT.mul hs))
-  · unfold strandAY; exact continuous_const.mul ((hddR.neg.mul hs).add (hddT.mul hc))
+  · unfold strandAX strandPhase; simp only [↓reduceIte]; exact continuous_const.mul ((hddR.mul hc).add (hddT.mul hs))
+  · unfold strandAY strandPhase; simp only [↓reduceIte]; exact continuous_const.mul ((hddR.neg.mul hs).add (hddT.mul hc))
   · unfold strandAZ
     exact continuous_const.mul ((continuous_const.mul (continuous_fourierSinDeriv2 _)).add
       (continuous_const.mul (continuous_fourierSinDeriv2 _)))

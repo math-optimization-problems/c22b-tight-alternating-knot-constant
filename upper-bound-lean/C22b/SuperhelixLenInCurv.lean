@@ -3,7 +3,7 @@ module
 public import C22b.SuperhelixLenInA
 public import C22b.SuperhelixLenInB
 public import C22b.FlatCover
-import C22b.SuperhelixLenOutA
+import C22b.SuperhelixDistOI2b1
 
 @[expose] public section
 
@@ -12,7 +12,7 @@ open Real MeasureTheory
 namespace TightKnotC22b
 
 lemma strandLen_in_le :
-    ∫ u in (0 : ℝ)..(2 * Real.pi), ‖strandVel false 1 u‖ ≤ (594708178433126 : ℝ) / scaleR := by
+    ∫ u in (0 : ℝ)..(2 * Real.pi), ‖strandVel false 1 u‖ ≤ (663545009717210 : ℝ) / scaleR := by
   have h := combine_int_le (continuous_norm_strandVel false 1) strandLen_in_partA strandLen_in_partB
   have h0 : (2 * (0 : ℝ)) * Real.pi / (512 : ℝ) = 0 := by norm_num
   have h1 : (2 * ((512 : ℕ) : ℝ)) * Real.pi / (512 : ℝ) = 2 * Real.pi := by push_cast; ring
@@ -23,10 +23,10 @@ def Curv1DProp (isOuter : Bool) (v2Max : Int) (u : ℝ) : Prop :=
   0 < ‖strandVel isOuter 1 u‖ ∧
   ‖strandVel isOuter 1 u‖ ^ 2 ≤ (v2Max : ℝ) / scaleR ∧
   ‖cross3 (strandVel isOuter 1 u) (strandAcc isOuter 1 u)‖ < ‖strandVel isOuter 1 u‖ ^ 3 ∧
-  1 < clam * strandRad isOuter u
+  (4 / 5 : ℝ) < clam * strandRad isOuter u
 
-def v2MaxOut : Int := 1277023821838575
-def v2MaxIn : Int := 34480684647055
+def v2MaxOut : Int := 996911453166691
+def v2MaxIn : Int := 56893283748279
 
 private lemma curvOut_512_0 : checkCurv512Range true v2MaxOut 0 128 = true := by decide +kernel
 private lemma curvOut_512_1 : checkCurv512Range true v2MaxOut 128 128 = true := by decide +kernel
@@ -84,9 +84,9 @@ private lemma curv1d_all_of_512 (isOuter : Bool) (v2Max : Int)
 
 theorem strand_curv_speed_rad (isOuter : Bool) {cs : Int} (hcs : cs = 1 ∨ cs = -1) (u : ℝ) :
     0 < ‖strandVel isOuter cs u‖ ∧
-    ‖strandVel isOuter cs u‖ ≤ (if isOuter then (213 / 100 : ℝ) else (35 / 100 : ℝ)) ∧
+    ‖strandVel isOuter cs u‖ ≤ (if isOuter then (190 / 100 : ℝ) else (46 / 100 : ℝ)) ∧
     ‖cross3 (strandVel isOuter cs u) (strandAcc isOuter cs u)‖ < ‖strandVel isOuter cs u‖ ^ 3 ∧
-    1 < clam * strandRad isOuter u := by
+    (4 / 5 : ℝ) < clam * strandRad isOuter u := by
   have hv_eq : ‖strandVel isOuter cs u‖ = ‖strandVel isOuter 1 u‖ := by
     rcases hcs with rfl | rfl
     · rfl
@@ -99,15 +99,15 @@ theorem strand_curv_speed_rad (isOuter : Bool) {cs : Int} (hcs : cs = 1 ∨ cs =
   rw [hv_eq, hc_eq]
   cases isOuter
   · obtain ⟨hp, hv2, hcu, hrad⟩ := curv1d_all_of_512 false v2MaxIn curvIn_512_0 curvIn_512_1 curvIn_512_2 curvIn_512_3 u
-    have hsq : ‖strandVel false 1 u‖ ^ 2 ≤ (35 / 100 : ℝ) ^ 2 := by
-      have hnum : (v2MaxIn : ℝ) / scaleR ≤ (35 / 100 : ℝ) ^ 2 := by
+    have hsq : ‖strandVel false 1 u‖ ^ 2 ≤ (46 / 100 : ℝ) ^ 2 := by
+      have hnum : (v2MaxIn : ℝ) / scaleR ≤ (46 / 100 : ℝ) ^ 2 := by
         unfold v2MaxIn scaleR SCALE; norm_num
       exact hv2.trans hnum
     refine ⟨hp, ?_, hcu, hrad⟩
     simp only [Bool.false_eq_true, ↓reduceIte]; nlinarith [norm_nonneg (strandVel false 1 u)]
   · obtain ⟨hp, hv2, hcu, hrad⟩ := curv1d_all_of_512 true v2MaxOut curvOut_512_0 curvOut_512_1 curvOut_512_2 curvOut_512_3 u
-    have hsq : ‖strandVel true 1 u‖ ^ 2 ≤ (213 / 100 : ℝ) ^ 2 := by
-      have hnum : (v2MaxOut : ℝ) / scaleR ≤ (213 / 100 : ℝ) ^ 2 := by
+    have hsq : ‖strandVel true 1 u‖ ^ 2 ≤ (190 / 100 : ℝ) ^ 2 := by
+      have hnum : (v2MaxOut : ℝ) / scaleR ≤ (190 / 100 : ℝ) ^ 2 := by
         unfold v2MaxOut scaleR SCALE; norm_num
       exact hv2.trans hnum
     refine ⟨hp, ?_, hcu, hrad⟩

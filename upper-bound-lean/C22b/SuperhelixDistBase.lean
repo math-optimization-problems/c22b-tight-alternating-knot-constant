@@ -137,9 +137,9 @@ def zSlopeIv : Iv := (lam_iv.mul h_iv).mul invN_iv
 
 def zTailL (o1 o2 : Bool) : Int :=
   match o1, o2 with
-  | true, true => 10
-  | true, false => 9
-  | false, true => 9
+  | true, true => 13
+  | true, false => 10
+  | false, true => 10
   | false, false => 7
 
 private lemma zTail_cert (o1 o2 : Bool) :
@@ -180,7 +180,7 @@ lemma abs_strandZ_dev_le (o : Bool) (u : ℝ) :
   exact (mul_le_mul_of_nonneg_left htri hlam.le).trans hmem.2
 
 lemma dist_sq_gt_four_of_z_tail (o1 o2 : Bool) (c1 c2 : Int) (u L : ℝ)
-    (hL : (zTailL o1 o2 : ℝ) ≤ |L|) :
+    (hL : (zTailL o1 o2 : ℝ) ≤ |L + (if c2 = 1 then 0 else Real.pi) - (if c1 = 1 then 0 else Real.pi)|) :
     4 < ‖strandPos o1 c1 u - strandPos o2 c2 (u + L)‖ ^ 2 := by
   have hS : 0 < scaleR := scaleR_pos
   have hsl_mem : zSlopeIv.Mem (clam * ch * cinvN) := by
@@ -192,17 +192,18 @@ lemma dist_sq_gt_four_of_z_tail (o1 o2 : Bool) (c1 c2 : Int) (u L : ℝ)
   have hd2 := abs_strandZ_dev_le o2 (u + L)
   set dev1 : ℝ := strandZ o1 u - clam * ch * cinvN * u
   set dev2 : ℝ := strandZ o2 (u + L) - clam * ch * cinvN * (u + L)
-  have hzeq : strandZ o2 (u + L) - strandZ o1 u = clam * ch * cinvN * L + (dev2 - dev1) := by
-    dsimp only [dev1, dev2]; ring
-  have htri : clam * ch * cinvN * |L| - (|dev1| + |dev2|) ≤ |strandZ o1 u - strandZ o2 (u + L)| := by
-    rw [show |strandZ o1 u - strandZ o2 (u + L)| = |strandZ o2 (u + L) - strandZ o1 u| from abs_sub_comm _ _, hzeq]
-    have h1 := abs_sub_abs_le_abs_add (clam * ch * cinvN * L) (dev2 - dev1)
-    have h2 : |clam * ch * cinvN * L| = clam * ch * cinvN * |L| := by
+  set Leff : ℝ := L + (if c2 = 1 then 0 else Real.pi) - (if c1 = 1 then 0 else Real.pi)
+  have hzeq : strandZOf o2 c2 (u + L) - strandZOf o1 c1 u = clam * ch * cinvN * Leff + (dev2 - dev1) := by
+    unfold strandZOf z2Off; dsimp only [dev1, dev2, Leff]; split_ifs <;> ring
+  have htri : clam * ch * cinvN * |Leff| - (|dev1| + |dev2|) ≤ |strandZOf o1 c1 u - strandZOf o2 c2 (u + L)| := by
+    rw [show |strandZOf o1 c1 u - strandZOf o2 c2 (u + L)| = |strandZOf o2 c2 (u + L) - strandZOf o1 c1 u| from abs_sub_comm _ _, hzeq]
+    have h1 := abs_sub_abs_le_abs_add (clam * ch * cinvN * Leff) (dev2 - dev1)
+    have h2 : |clam * ch * cinvN * Leff| = clam * ch * cinvN * |Leff| := by
       rw [abs_mul, abs_of_pos hsl_pos]
     have h3 : |dev2 - dev1| ≤ |dev1| + |dev2| := by
       have := abs_sub dev2 dev1; linarith
     linarith [h1, h2, h3]
-  have hslope_mul : (zTailL o1 o2 : ℝ) * (clam * ch * cinvN) ≤ clam * ch * cinvN * |L| := by
+  have hslope_mul : (zTailL o1 o2 : ℝ) * (clam * ch * cinvN) ≤ clam * ch * cinvN * |Leff| := by
     nlinarith [mul_le_mul_of_nonneg_left hL hsl_pos.le]
   have hcert_mem : ((zSlopeIv.scaleInt (zTailL o1 o2)).sub
       ((zDevBoundIv o1).add (zDevBoundIv o2))).lo / scaleR ≤
@@ -215,14 +216,14 @@ lemma dist_sq_gt_four_of_z_tail (o1 o2 : Bool) (c1 c2 : Int) (u L : ℝ)
   have h2lt : (2 : ℝ) < (((zSlopeIv.scaleInt (zTailL o1 o2)).sub
       ((zDevBoundIv o1).add (zDevBoundIv o2))).lo : ℝ) / scaleR := by
     rw [lt_div_iff₀ hS]; unfold scaleR; exact_mod_cast zTail_cert o1 o2
-  have hz_gt2 : 2 < |strandZ o1 u - strandZ o2 (u + L)| := by linarith
-  have hnorm_ge : (strandZ o1 u - strandZ o2 (u + L)) ^ 2 ≤
+  have hz_gt2 : 2 < |strandZOf o1 c1 u - strandZOf o2 c2 (u + L)| := by linarith
+  have hnorm_ge : (strandZOf o1 c1 u - strandZOf o2 c2 (u + L)) ^ 2 ≤
       ‖strandPos o1 c1 u - strandPos o2 c2 (u + L)‖ ^ 2 := by
     rw [norm_sq_R3]
     simp only [PiLp.sub_apply, strandPos, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
     nlinarith [sq_nonneg (strandX o1 c1 u - strandX o2 c2 (u + L)),
                sq_nonneg (strandY o1 c1 u - strandY o2 c2 (u + L))]
-  have hsq_gt4 : 4 < (strandZ o1 u - strandZ o2 (u + L)) ^ 2 := by
+  have hsq_gt4 : 4 < (strandZOf o1 c1 u - strandZOf o2 c2 (u + L)) ^ 2 := by
     rw [← sq_abs]; nlinarith
   exact lt_of_lt_of_le hsq_gt4 hnorm_ge
 

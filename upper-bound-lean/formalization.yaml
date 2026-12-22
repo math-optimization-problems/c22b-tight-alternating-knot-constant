@@ -2,15 +2,15 @@
 version: "v0.4"
 
 project:
-  name: "Upper Bound C_{22b} <= 7.06780 on the Tight Alternating Knot Constant via Modulated Four-Strand Superhelices"
+  name: "Upper Bound C_{22b} <= 6.9688 on the Tight Alternating Knot Constant via Modulated Four-Strand Superhelices"
   description: >-
     Lean 4.36.0 formalization establishing an explicit family of simple closed
     curves of thickness at least 1 in R^3 ambient isotopic to the standard
-    alternating torus knots T(2, 4880*n + 3) for every integer n >= 1, with
-    contour length at most L_n <= (706780 / 100000) * (4880 * n + 3) + 1352 / 10.
+    alternating torus knots T(2, 64*n + 1) for every integer n >= 1, with
+    contour length at most L_n <= (69688 / 10000) * (64 * n + 1) + 145.
     Combined with Murasugi (1987, Theorems A and B) giving cr(T(2, c)) = c for
-    odd c >= 3, this implies R(T(2, 9763)) / 9763 < 7.081649 at n = 2 and the
-    limiting bound C_{22b} <= 706780 / 100000 = 7.06780 for
+    odd c >= 3, this implies R(T(2, 12801)) / 12801 < 6.98013 at n = 200 and
+    the limiting bound C_{22b} <= 69688 / 10000 = 6.9688 for
     teorth/optimizationproblems constant 22b.
   authors:
     - "G. Du"
@@ -157,6 +157,10 @@ sources:
       limiting on constant 22b (as of December 2026, per teorth/optimizationproblems).
   - title: "Optimization Problems: Constant 22b (Tight alternating knot constant)"
     contributors:
+      - name: "Damek Davis"
+        role: "maintainer"
+      - name: "Paata Ivanisvili"
+        role: "maintainer"
       - name: "Terence Tao"
         role: "maintainer"
     id: "https://teorth.github.io/optimizationproblems/constants/22b.html"
@@ -193,20 +197,28 @@ automation:
   methods:
     - method: "agent"
       prompting_notes: >-
-        Offline numerical optimization determined the 24-harmonic superhelix
-        and split-cap parameters outside Lean (optimization scripts not
-        included). AI assisted the Lean 4.36.0 formalization of the interval
-        arithmetic, thickness reduction, and ambient isotopy proofs.
+        Automated tooling ran offline numerical optimization to determine the
+        10-harmonic superhelix and split-cap parameters (search scripts not
+        included), generated the precomputed harmonic lookup tables, and
+        drafted and revised the Lean 4.36.0 interval arithmetic, thickness,
+        and ambient isotopy proof modules. G. Du set the target bound and
+        construction framework, verified upstream citations and provenance,
+        reviewed statement fidelity in Challenge.lean against constants/22b.md,
+        audited the sorry-free Solution closure and standard-axiom footprint,
+        and checked the final kernel verification results.
 
-related_formalizations: []
+related_formalizations:
+  - id: "https://github.com/math-optimization-problems/c22b-tight-alternating-knot-constant/tree/a5e0be0710eee623b469154579ba1b9b2c458d35/upper-bound-lean"
+    relationship: "supersedes"
+    note: "Prior v1 formalization [Du2026-22b] proving C_22b <= 706780/100000 = 7.06780. v2 lowers the certified bound to 69688/10000 = 6.9688 (-0.09900) via a 10-harmonic superhelix at N = 16 with T(2, 64*n + 1) split-cap closure."
 
 fidelity:
   divergences: |
     Compared to the informal definition of C_{22b} on teorth/optimizationproblems constants/22b.md:
-    (1) The Lean statement does not define C_{22b}, general knot ropelength R(K), minimal crossing number cr(K), or alternating knots; it proves existence of an explicit family of curves for T(2, 4880*n + 3), from which C_{22b} <= 7.06780 follows by dividing by 4880*n + 3 and taking n -> infinity (outside Lean).
+    (1) The Lean statement does not define C_{22b}, general knot ropelength R(K), minimal crossing number cr(K), or alternating knots; it proves existence of an explicit family of curves for T(2, 64*n + 1), from which C_{22b} <= 6.9688 follows by dividing by 64*n + 1 and taking n -> infinity (outside Lean).
     (2) The minimal crossing number cr(T(2, c)) = c for odd c >= 3 is cited from Murasugi (1987, Theorems A and B) rather than formalized in Lean.
     (3) Thickness is formalized via the 3-point circumradius inequality (ThickClosedCurve), matching the definition of constant 22b directly; for regular curves, its interpretation as normal injectivity radius is established in Cantarella-Kusner-Sullivan (2002, Lemma 2).
-    (4) Knot type is identified via an explicit global ambient isotopy in R^3 to the parameterized curve stdTorusKnot (4880*n + 3).
+    (4) Knot type is identified via an explicit global ambient isotopy in R^3 to the parameterized curve stdTorusKnot (64 * n + 1).
 
 review:
   status: "unreviewed"

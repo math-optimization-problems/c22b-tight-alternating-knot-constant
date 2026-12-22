@@ -10,7 +10,7 @@ open Real MeasureTheory Finset
 namespace TightKnotC22b
 
 def fevalStrandFastFromHarm (cs : Int) (U : Iv) (h : HarmAcc) : StrandIv :=
-  match fmul U invN_iv_lit with
+  match fphaseIv cs U with
   | ⟨tlo, thi⟩ =>
     let T_iv : Iv := ⟨tlo, thi⟩
     match fcosSinIv T_iv with
@@ -21,9 +21,9 @@ lemma mem_fevalStrandFastFromHarm (isOuter : Bool) (cs : Int) {u : ℝ} {U : Iv}
     (hU : U.Mem u) (hh : HarmMem isOuter u h) :
     (fevalStrandFastFromHarm cs U h).Mem u isOuter cs := by
   unfold fevalStrandFastFromHarm
-  rw [fmul_eq, scalar_iv_lit_eq.2.2.2.2.2.1]
-  have hT_iv : (U.mul invN_iv).Mem (u * cinvN) := Iv.mem_mul hU mem_invN_iv
-  cases hT : U.mul invN_iv with | mk tlo thi =>
+  rw [fphaseIv_eq]
+  have hT_iv : (phaseIv cs U).Mem (strandPhase cs u) := mem_phaseIv cs hU
+  cases hT : phaseIv cs U with | mk tlo thi =>
   rw [hT] at hT_iv
   dsimp only
   have hcst := mem_cosSinIv hT_iv
@@ -70,7 +70,8 @@ lemma mem_fevalStrandFastFromHarm (isOuter : Bool) (cs : Int) {u : ℝ} {U : Iv}
   · exact Iv.mem_mul hlamCs (Iv.mem_add (Iv.mem_mul hrad hcst.1) (Iv.mem_mul htan hcst.2))
   · convert Iv.mem_mul hlamCs (Iv.mem_add (Iv.mem_mul (Iv.mem_neg hrad) hcst.2) (Iv.mem_mul htan hcst.1)) using 1
     unfold strandY strandRad strandTan; ring
-  · exact Iv.mem_mul mem_lam_iv (Iv.mem_add (Iv.mem_add (Iv.mem_mul mem_h_iv hT_iv) (Iv.mem_mul mem_Rs_iv hB'))
+  · rw [strandZOf_eq]
+    exact Iv.mem_mul mem_lam_iv (Iv.mem_add (Iv.mem_add (Iv.mem_mul mem_h_iv hT_iv) (Iv.mem_mul mem_Rs_iv hB'))
       (Iv.mem_mul mem_hs_iv hT'))
   · exact Iv.mem_mul hlamCs (Iv.mem_add (Iv.mem_mul hdR hcst.1) (Iv.mem_mul hdT_v hcst.2))
   · convert Iv.mem_mul hlamCs (Iv.mem_add (Iv.mem_mul (Iv.mem_neg hdR) hcst.2) (Iv.mem_mul hdT_v hcst.1)) using 1
@@ -90,7 +91,7 @@ lemma mem_fevalStrandFastExact (isOuter : Bool) (cs : Int) {u : ℝ} {U : Iv} (h
   mem_fevalStrandFastFromHarm isOuter cs hU (mem_evalHarm24Fast isOuter hU)
 
 def fevalStrandFastTabFromHarm (cs : Int) (U : Iv) (h : HarmAcc) : StrandIv :=
-  match fmul U invN_iv_lit with
+  match fphaseIv cs U with
   | ⟨tlo, thi⟩ =>
     let T_iv : Iv := ⟨tlo, thi⟩
     match fcosSinTab T_iv with
@@ -101,9 +102,9 @@ lemma mem_fevalStrandFastTabFromHarm (isOuter : Bool) (cs : Int) {u : ℝ} {U : 
     (hU : U.Mem u) (hh : HarmMem isOuter u h) :
     (fevalStrandFastTabFromHarm cs U h).Mem u isOuter cs := by
   unfold fevalStrandFastTabFromHarm
-  rw [fmul_eq, scalar_iv_lit_eq.2.2.2.2.2.1]
-  have hT_iv : (U.mul invN_iv).Mem (u * cinvN) := Iv.mem_mul hU mem_invN_iv
-  cases hT : U.mul invN_iv with | mk tlo thi =>
+  rw [fphaseIv_eq]
+  have hT_iv : (phaseIv cs U).Mem (strandPhase cs u) := mem_phaseIv cs hU
+  cases hT : phaseIv cs U with | mk tlo thi =>
   rw [hT] at hT_iv; dsimp only
   have hcst := mem_fcosSinTab hT_iv
   cases hcs : fcosSinTab ⟨tlo, thi⟩ with | mk ct st =>
@@ -147,7 +148,8 @@ lemma mem_fevalStrandFastTabFromHarm (isOuter : Bool) (cs : Int) {u : ℝ} {U : 
   · exact Iv.mem_mul hlamCs (Iv.mem_add (Iv.mem_mul hrad hcst.1) (Iv.mem_mul htan hcst.2))
   · convert Iv.mem_mul hlamCs (Iv.mem_add (Iv.mem_mul (Iv.mem_neg hrad) hcst.2) (Iv.mem_mul htan hcst.1)) using 1
     unfold strandY strandRad strandTan; ring
-  · exact Iv.mem_mul mem_lam_iv (Iv.mem_add (Iv.mem_add (Iv.mem_mul mem_h_iv hT_iv) (Iv.mem_mul mem_Rs_iv hB'))
+  · rw [strandZOf_eq]
+    exact Iv.mem_mul mem_lam_iv (Iv.mem_add (Iv.mem_add (Iv.mem_mul mem_h_iv hT_iv) (Iv.mem_mul mem_Rs_iv hB'))
       (Iv.mem_mul mem_hs_iv hT'))
   · exact Iv.mem_mul hlamCs (Iv.mem_add (Iv.mem_mul hdR hcst.1) (Iv.mem_mul hdT_v hcst.2))
   · convert Iv.mem_mul hlamCs (Iv.mem_add (Iv.mem_mul (Iv.mem_neg hdR) hcst.2) (Iv.mem_mul hdT_v hcst.1)) using 1
@@ -275,7 +277,8 @@ lemma mem_evalRotInvFromHarm (isOuter : Bool) {u : ℝ} {H : HarmAcc} (hharm : H
   · have hv2_eq : ‖strandVel isOuter 1 u‖ ^ 2 = (clam * clam) * (dR_r * dR_r + dT_r * dT_r + vz0_r * vz0_r) := by
       rw [norm_sq_R3]
       simp only [strandVel, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
-      unfold strandVX strandVY strandVZ
+      unfold strandVX strandVY strandVZ strandPhase
+      simp only [↓reduceIte]
       dsimp only [dR_r, dT_r, vz0_r]
       have h1 : (clam * (1 : Int) * (dR_r * Real.cos (u * cinvN) + dT_r * Real.sin (u * cinvN))) ^ 2 +
           (clam * (1 : Int) * (-dR_r * Real.sin (u * cinvN) + dT_r * Real.cos (u * cinvN))) ^ 2 =
@@ -287,12 +290,13 @@ lemma mem_evalRotInvFromHarm (isOuter : Bool) {u : ℝ} {H : HarmAcc} (hharm : H
           (strandTan' isOuter u - cinvN * strandRad isOuter u) * Real.cos (u * cinvN))) ^ 2 =
           (clam * clam) * (dR_r * dR_r + dT_r * dT_r) := by
         dsimp only [dR_r, dT_r] at h1 ⊢; rw [h1, hcs2, mul_one]
-      linarith [h2]
+      rw [h2]; ring
     exact hv2_eq.symm ▸ hv2_m
   · have hgp_eq : 2 * (strandVX isOuter 1 u * strandAX isOuter 1 u +
         strandVY isOuter 1 u * strandAY isOuter 1 u + strandVZ isOuter u * strandAZ isOuter u) =
         ((2 : Int) : ℝ) * ((clam * clam) * (dR_r * dR'_r + dT_r * dT'_r + vz0_r * az0_r)) := by
-      unfold strandVX strandVY strandVZ strandAX strandAY strandAZ
+      unfold strandVX strandVY strandVZ strandAX strandAY strandAZ strandPhase
+      simp only [↓reduceIte]
       have hxy : (clam * ((1 : Int) : ℝ) * (dR_r * Real.cos (u * cinvN) + dT_r * Real.sin (u * cinvN))) *
           (clam * ((1 : Int) : ℝ) * ((dR'_r + cinvN * dT_r) * Real.cos (u * cinvN) + (dT'_r - cinvN * dR_r) * Real.sin (u * cinvN))) +
           (clam * ((1 : Int) : ℝ) * (-dR_r * Real.sin (u * cinvN) + dT_r * Real.cos (u * cinvN))) *
@@ -595,7 +599,7 @@ def checkCurvRotInvFromHarm (v2Max : Int) (H : HarmAcc) : Bool :=
           let cr2 := fmulSign (fsq lam2) (fadd (fadd (fsq cx0) (fsq cy0)) (fsq cz0))
           let km := fsub (fmul (fmul v2 v2) v2) cr2
           let lrad := fmulSign lam_iv_lit rad
-          ile 1 v2lo && ile v2hi v2Max && ile 1 km.lo && ile (Int.add SCALE 1) lrad.lo
+          ile 1 v2lo && ile v2hi v2Max && ile 1 km.lo && ile 225179981368525 lrad.lo
 
 private lemma rot_inv_vel_sq (lam dR dT vz c s : ℝ) (hcs : s ^ 2 + c ^ 2 = 1) :
     (lam * ((1 : Int) : ℝ) * (dR * c + dT * s)) ^ 2 +
@@ -640,7 +644,7 @@ lemma speed_curv_rad_of_checkCurvRotInvFromHarm (isOuter : Bool) {v2Max : Int} {
     0 < ‖strandVel isOuter 1 u‖ ∧
     ‖strandVel isOuter 1 u‖ ^ 2 ≤ (v2Max : ℝ) / scaleR ∧
     ‖cross3 (strandVel isOuter 1 u) (strandAcc isOuter 1 u)‖ < ‖strandVel isOuter 1 u‖ ^ 3 ∧
-    1 < clam * strandRad isOuter u := by
+    (4 / 5 : ℝ) < clam * strandRad isOuter u := by
   have hS : 0 < scaleR := scaleR_pos
   have hR_m : R_iv_lit.Mem cR := by rw [scalar_iv_lit_eq.1]; exact mem_R_iv
   have hlam_m : lam_iv_lit.Mem clam := by rw [scalar_iv_lit_eq.2.1]; exact mem_lam_iv
@@ -791,11 +795,12 @@ lemma speed_curv_rad_of_checkCurvRotInvFromHarm (isOuter : Bool) {v2Max : Int} {
       have hp : (‖strandVel isOuter 1 u‖ ^ 2) ^ 3 = (‖strandVel isOuter 1 u‖ ^ 3) ^ 2 := by ring
       linarith only [hkm_pos, hp]
     nlinarith only [hsq, norm_nonneg (cross3 (strandVel isOuter 1 u) (strandAcc isOuter 1 u)), pow_pos hv_pos 3]
-  have hrad_one : 1 < clam * strandRad isOuter u := by
-    have h1 : (1 : ℝ) < ((fmulSign lam_iv_lit ⟨r1, r2⟩).lo : ℝ) / scaleR := by
-      rw [lt_div_iff₀ hS, one_mul]; unfold scaleR
-      have hgt : SCALE < (fmulSign lam_iv_lit ⟨r1, r2⟩).lo := by change SCALE + 1 ≤ _ at hrad_gt; omega
-      exact_mod_cast hgt
+  have hrad_one : (4 / 5 : ℝ) < clam * strandRad isOuter u := by
+    have h1 : (4 / 5 : ℝ) < ((fmulSign lam_iv_lit ⟨r1, r2⟩).lo : ℝ) / scaleR := by
+      have hgt : (225179981368525 : Int) ≤ (fmulSign lam_iv_lit ⟨r1, r2⟩).lo := hrad_gt
+      have hgtR : (225179981368525 : ℝ) ≤ ((fmulSign lam_iv_lit ⟨r1, r2⟩).lo : ℝ) := by exact_mod_cast hgt
+      have hnum : (4 / 5 : ℝ) < (225179981368525 : ℝ) / scaleR := by unfold scaleR SCALE; norm_num
+      exact hnum.trans_le (div_le_div_of_nonneg_right hgtR hS.le)
     exact lt_of_lt_of_le h1 hlrad_m.1
   exact ⟨hv_pos, hv2_ub, hcurv, hrad_one⟩
 
@@ -812,7 +817,7 @@ lemma checkCurvSub_sound (isOuter : Bool) {v2Max : Int} :
       0 < ‖strandVel isOuter 1 u‖ ∧
       ‖strandVel isOuter 1 u‖ ^ 2 ≤ (v2Max : ℝ) / scaleR ∧
       ‖cross3 (strandVel isOuter 1 u) (strandAcc isOuter 1 u)‖ < ‖strandVel isOuter 1 u‖ ^ 3 ∧
-      1 < clam * strandRad isOuter u
+      (4 / 5 : ℝ) < clam * strandRad isOuter u
   | 0, lo, hi, u, h, hu => by
     unfold checkCurvSub at h
     exact speed_curv_rad_of_checkCurvRotInvFromHarm isOuter h (mem_evalHarm24Fast isOuter hu)
@@ -836,7 +841,7 @@ lemma checkCurvLeaf512_sound (isOuter : Bool) {v2Max : Int} (k : Nat) (hk : k < 
     0 < ‖strandVel isOuter 1 u‖ ∧
     ‖strandVel isOuter 1 u‖ ^ 2 ≤ (v2Max : ℝ) / scaleR ∧
     ‖cross3 (strandVel isOuter 1 u) (strandAcc isOuter 1 u)‖ < ‖strandVel isOuter 1 u‖ ^ 3 ∧
-    1 < clam * strandRad isOuter u := by
+    (4 / 5 : ℝ) < clam * strandRad isOuter u := by
   unfold checkCurvLeaf512 at hchk
   simp only [Bool.or_eq_true] at hchk
   rcases hchk with h1 | h2

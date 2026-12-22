@@ -9,14 +9,12 @@ open Real
 
 namespace TightKnotC22b
 
-noncomputable def cR0 : ℝ := cCenter - capX true
+noncomputable def cR0 : ℝ := capX true - cCenter
 
 lemma cR0_bounds : (3 : ℝ) / 2 < cR0 ∧ cR0 < (235 : ℝ) / 100 := by
   have hb := unwound_bounds 0
-  have hx : unwoundX true 0 = capX true := by
-    unfold unwoundX capX; rw [(strand_zero_bdy true 1).2.1, zero_mul, Real.cos_zero, Real.sin_zero]; ring
-  have hy : unwoundY true 0 = 0 := by
-    unfold unwoundY; rw [(strand_zero_bdy true 1).2.1, (strand_zero_bdy true 1).1, zero_mul, Real.sin_zero, Real.cos_zero]; ring
+  have hx : unwoundX true 0 = capX true := unwoundX_zero true
+  have hy : unwoundY true 0 = 0 := unwoundY_zero true
   have hdot : 1 < cR0 := by
     have h4 := hb.2.2.2.1
     rw [hx, hy, Real.cos_zero, Real.sin_zero] at h4; unfold cR0; linarith
@@ -31,7 +29,7 @@ noncomputable def outerAngErr (a : ℝ) : ℝ :=
   let dy := unwoundY true a
   let ux := dx * Real.cos a - dy * Real.sin a
   let uy := dx * Real.sin a + dy * Real.cos a
-  Real.arctan (uy / (-ux))
+  Real.arctan (-uy / ux)
 
 noncomputable def outerRad (a : ℝ) : ℝ :=
   Real.sqrt ((unwoundX true a - cCenter) ^ 2 + unwoundY true a ^ 2)
@@ -73,9 +71,9 @@ lemma continuous_outerAngErr : Continuous outerAngErr := by
     (hdx.mul Real.continuous_cos).sub (hdy.mul Real.continuous_sin)
   have huy : Continuous (fun a => (unwoundX true a - cCenter) * Real.sin a + unwoundY true a * Real.cos a) :=
     (hdx.mul Real.continuous_sin).add (hdy.mul Real.continuous_cos)
-  have hne : ∀ a, -((unwoundX true a - cCenter) * Real.cos a - unwoundY true a * Real.sin a) ≠ 0 := by
+  have hne : ∀ a, (unwoundX true a - cCenter) * Real.cos a - unwoundY true a * Real.sin a ≠ 0 := by
     intro a; have h := (unwound_bounds a).2.2.2.1; linarith
-  exact Real.continuous_arctan.comp (huy.div hux.neg hne)
+  exact Real.continuous_arctan.comp (huy.neg.div hux hne)
 
 lemma continuous_outerRad : Continuous outerRad :=
   (((continuous_unwoundX_true.sub continuous_const).pow 2).add (continuous_unwoundY_true.pow 2)).sqrt
@@ -84,9 +82,9 @@ lemma outer_at_zero_and_paramU (n : ℕ) :
     outerAngErr 0 = 0 ∧ outerAngErr (paramU n) = 0 ∧
     outerRad 0 = cR0 ∧ outerRad (paramU n) = cR0 := by
   have hx0 : unwoundX true 0 = capX true := by
-    unfold unwoundX capX; rw [(strand_zero_bdy true 1).2.1, zero_mul, Real.cos_zero, Real.sin_zero]; ring
+    unfold unwoundX capX; rw [(strand_zero_bdy true).2.1, zero_mul, Real.cos_zero, Real.sin_zero]; ring
   have hy0 : unwoundY true 0 = 0 := by
-    unfold unwoundY; rw [(strand_zero_bdy true 1).2.1, (strand_zero_bdy true 1).1, zero_mul, Real.sin_zero, Real.cos_zero]; ring
+    unfold unwoundY; rw [(strand_zero_bdy true).2.1, (strand_zero_bdy true).1, zero_mul, Real.sin_zero, Real.cos_zero]; ring
   have hsh : unwoundX true (paramU n) = capX true ∧ unwoundY true (paramU n) = 0 := by
     have hp := strandPos_add_paramU true 1 n 0
     have hxU : strandX true 1 (paramU n) = strandX true 1 0 := by
@@ -95,9 +93,9 @@ lemma outer_at_zero_and_paramU (n : ℕ) :
       have := congrArg (fun p : R3 => p 1) hp; simpa [strandPos] using this
     unfold unwoundX unwoundY
     rw [hxU, hyU, strandZ_paramU, paramZ_mul_cAlpha,
-      show ((31 * n : ℤ) : ℝ) * (2 * Real.pi) = 0 + ((31 * n : ℤ) : ℝ) * (2 * Real.pi) by ring,
+      show ((paramQ * n : ℤ) : ℝ) * (2 * Real.pi) = 0 + ((paramQ * n : ℤ) : ℝ) * (2 * Real.pi) by ring,
       Real.cos_add_int_mul_two_pi, Real.sin_add_int_mul_two_pi, Real.cos_zero, Real.sin_zero,
-      (strand_zero_bdy true 1).1]
+      (strand_zero_bdy true).1]
     exact ⟨by unfold capX; ring, by ring⟩
   have hcosU : Real.cos (paramU n) = 1 := by
     unfold paramU
@@ -118,38 +116,38 @@ lemma outer_at_zero_and_paramU (n : ℕ) :
 
 lemma rot_outer_exact (a : ℝ) :
     Real.cos (outerAngErr a) * (unwoundX true a - cCenter) -
-      Real.sin (outerAngErr a) * unwoundY true a = -outerRad a * Real.cos a ∧
+      Real.sin (outerAngErr a) * unwoundY true a = outerRad a * Real.cos a ∧
     Real.sin (outerAngErr a) * (unwoundX true a - cCenter) +
-      Real.cos (outerAngErr a) * unwoundY true a = outerRad a * Real.sin a := by
+      Real.cos (outerAngErr a) * unwoundY true a = -(outerRad a * Real.sin a) := by
   set dx := unwoundX true a - cCenter
   set dy := unwoundY true a
   set ux := dx * Real.cos a - dy * Real.sin a
   set uy := dx * Real.sin a + dy * Real.cos a
   set r := outerRad a
   have hr_pos : 0 < r := by linarith [(outerRad_bounds a).1]
-  have hux_neg : 0 < -ux := by have := (unwound_bounds a).2.2.2.1; dsimp only [ux, dx, dy]; linarith
+  have hux_pos : 0 < ux := by have := (unwound_bounds a).2.2.2.1; dsimp only [ux, dx, dy]; linarith
   have hsq : ux ^ 2 + uy ^ 2 = r ^ 2 := by
     have hr2 : r ^ 2 = dx ^ 2 + dy ^ 2 := Real.sq_sqrt (by positivity)
     rw [hr2]; dsimp only [ux, uy]; linear_combination (dx ^ 2 + dy ^ 2) * Real.cos_sq_add_sin_sq a
-  have hden : Real.sqrt (1 + (uy / (-ux)) ^ 2) = r / (-ux) := by
-    have hux_ne : ux ≠ 0 := by linarith
-    rw [Real.sqrt_eq_iff_eq_sq (by positivity) (div_nonneg hr_pos.le hux_neg.le)]
-    rw [div_pow, div_pow, ← hsq]; field_simp [hux_ne]
-  have hcos_d : Real.cos (outerAngErr a) = (-ux) / r := by
-    change Real.cos (Real.arctan (uy / (-ux))) = (-ux) / r
+  have hden : Real.sqrt (1 + (-uy / ux) ^ 2) = r / ux := by
+    have hux_ne : ux ≠ 0 := hux_pos.ne'
+    rw [Real.sqrt_eq_iff_eq_sq (by positivity) (div_nonneg hr_pos.le hux_pos.le)]
+    rw [div_pow, div_pow, neg_sq, ← hsq]; field_simp [hux_ne]
+  have hcos_d : Real.cos (outerAngErr a) = ux / r := by
+    change Real.cos (Real.arctan (-uy / ux)) = ux / r
     rw [Real.cos_arctan, hden, one_div_div]
-  have hsin_d : Real.sin (outerAngErr a) = uy / r := by
-    change Real.sin (Real.arctan (uy / (-ux))) = uy / r
-    rw [Real.sin_arctan, hden, div_div_div_cancel_right₀ hux_neg.ne']
+  have hsin_d : Real.sin (outerAngErr a) = -uy / r := by
+    change Real.sin (Real.arctan (-uy / ux)) = -uy / r
+    rw [Real.sin_arctan, hden, div_div_div_cancel_right₀ hux_pos.ne']
   rw [hcos_d, hsin_d]
-  have h1 : (-ux) / r * dx - uy / r * dy = -r * Real.cos a := by
-    have hnum : (-ux) * dx - uy * dy = -(dx ^ 2 + dy ^ 2) * Real.cos a := by dsimp only [ux, uy]; ring
+  have h1 : ux / r * dx - (-uy) / r * dy = r * Real.cos a := by
+    have hnum : ux * dx + uy * dy = (dx ^ 2 + dy ^ 2) * Real.cos a := by dsimp only [ux, uy]; ring
     have hr2 : dx ^ 2 + dy ^ 2 = r ^ 2 := (Real.sq_sqrt (by positivity)).symm
-    field_simp [hr_pos.ne']; linear_combination hnum - hr2 * Real.cos a
-  have h2 : uy / r * dx + (-ux) / r * dy = r * Real.sin a := by
-    have hnum : uy * dx + (-ux) * dy = (dx ^ 2 + dy ^ 2) * Real.sin a := by dsimp only [ux, uy]; ring
+    field_simp [hr_pos.ne']; linear_combination hnum + hr2 * Real.cos a
+  have h2 : (-uy) / r * dx + ux / r * dy = -(r * Real.sin a) := by
+    have hnum : (-uy) * dx + ux * dy = -(dx ^ 2 + dy ^ 2) * Real.sin a := by dsimp only [ux, uy]; ring
     have hr2 : dx ^ 2 + dy ^ 2 = r ^ 2 := (Real.sq_sqrt (by positivity)).symm
-    field_simp [hr_pos.ne']; linear_combination hnum + hr2 * Real.sin a
+    field_simp [hr_pos.ne']; linear_combination hnum - hr2 * Real.sin a
   exact ⟨h1, h2⟩
 
 private noncomputable def ringWeight (r : ℝ) : ℝ :=
@@ -184,25 +182,25 @@ private lemma ringWeight_mid {r : ℝ} (h1 : (7 : ℝ) / 5 ≤ r) (h2 : r ≤ (1
 noncomputable def bodyStep4Set (n : ℕ) : Set R3 :=
   {q | ∃ z ∈ Set.Icc 0 (paramZ n),
     let a := paramU n / paramZ n * z
-    q = WithLp.toLp 2 ![cCenter - cR0 * Real.cos a, cR0 * Real.sin a, z]} ∪
+    q = WithLp.toLp 2 ![cCenter + cR0 * Real.cos a, -(cR0 * Real.sin a), z]} ∪
   {q | ∃ z ∈ Set.Icc 0 (paramZ n), q = WithLp.toLp 2 ![capX false, 0, z]} ∪
   {q | ∃ z ∈ Set.Icc 0 (paramZ n),
     let a := paramU n / paramZ n * z
-    q = WithLp.toLp 2 ![-(cCenter - cR0 * Real.cos a), -(cR0 * Real.sin a), z]} ∪
+    q = WithLp.toLp 2 ![-(cCenter + cR0 * Real.cos a), cR0 * Real.sin a, z]} ∪
   {q | ∃ z ∈ Set.Icc 0 (paramZ n), q = WithLp.toLp 2 ![-capX false, 0, z]}
 
 noncomputable def bodyStep4aSet (n : ℕ) : Set R3 :=
   {q | ∃ z ∈ Set.Icc 0 (paramZ n),
     let a := paramU n / paramZ n * z
-    q = WithLp.toLp 2 ![cCenter - outerRad a * Real.cos a, outerRad a * Real.sin a, z]} ∪
+    q = WithLp.toLp 2 ![cCenter + outerRad a * Real.cos a, -(outerRad a * Real.sin a), z]} ∪
   {q | ∃ z ∈ Set.Icc 0 (paramZ n), q = WithLp.toLp 2 ![capX false, 0, z]} ∪
   {q | ∃ z ∈ Set.Icc 0 (paramZ n),
     let a := paramU n / paramZ n * z
-    q = WithLp.toLp 2 ![-(cCenter - outerRad a * Real.cos a), -(outerRad a * Real.sin a), z]} ∪
+    q = WithLp.toLp 2 ![-(cCenter + outerRad a * Real.cos a), outerRad a * Real.sin a, z]} ∪
   {q | ∃ z ∈ Set.Icc 0 (paramZ n), q = WithLp.toLp 2 ![-capX false, 0, z]}
 
 lemma body_step4a_ang_align (n : ℕ) (hn : 1 ≤ n) :
-    AmbientIsotopic (bodyStep3Set n ∪ capsReflected n) (bodyStep4aSet n ∪ capsReflected n) := by
+    AmbientIsotopic (bodyStep3Set n ∪ capsPre n) (bodyStep4aSet n ∪ capsPre n) := by
   have hZpos : 0 < paramZ n := by linarith [paramZ_gt_twenty hn]
   have hcc : (14 : ℝ) / 5 < cCenter := cCenter_gt_28
   let aOfZ : ℝ → ℝ := fun z => paramU n / paramZ n * min (paramZ n) (max 0 z)
@@ -225,15 +223,15 @@ lemma body_step4a_ang_align (n : ℕ) (hn : 1 ≤ n) :
   have hcap_bd : |capX false - cCenter| < (1 : ℝ) / 5 := by
     have hb := (unwound_bounds 0).1
     have hx : unwoundX false 0 = capX false := by
-      unfold unwoundX capX; rw [(strand_zero_bdy false 1).2.1, zero_mul, Real.cos_zero, Real.sin_zero]; ring
+      unfold unwoundX capX; rw [(strand_zero_bdy false).2.1, zero_mul, Real.cos_zero, Real.sin_zero]; ring
     have hy : unwoundY false 0 = 0 := by
-      unfold unwoundY; rw [(strand_zero_bdy false 1).2.1, (strand_zero_bdy false 1).1, zero_mul, Real.sin_zero, Real.cos_zero]; ring
+      unfold unwoundY; rw [(strand_zero_bdy false).2.1, (strand_zero_bdy false).1, zero_mul, Real.sin_zero, Real.cos_zero]; ring
     rw [hx, hy, zero_pow two_ne_zero, add_zero] at hb
     exact (sq_lt_sq.mp (by linarith : (capX false - cCenter) ^ 2 < ((1 : ℝ) / 5) ^ 2)).trans_eq (abs_of_pos (by norm_num))
-  have hfix_caps : ∀ (p : R3), p ∈ capsReflected n → Fp p = p ∧ Fm p = p := by
+  have hfix_caps : ∀ (p : R3), p ∈ capsPre n → Fp p = p ∧ Fm p = p := by
     intro p hp
     have hang0 : outerAngErr (aOfZ (p 2)) = 0 := by
-      rcases capsReflected_z_out hp with hle | hge
+      rcases capsPre_z_out n p hp with hle | hge
       · have : aOfZ (p 2) = 0 := by dsimp only [aOfZ]; rw [max_eq_left hle, min_eq_right hZpos.le, mul_zero]
         rw [this]; exact (outer_at_zero_and_paramU n).1
       · have : aOfZ (p 2) = paramU n := by
@@ -254,11 +252,11 @@ lemma body_step4a_ang_align (n : ℕ) (hn : 1 ≤ n) :
                         Real.cos (θ (Real.sqrt ((p 0 - cx) ^ 2 + p 1 ^ 2)) (p 2)) * p 1, p 2] = p := by
     intro cx p hr; have hw := ringWeight_le_one hr
     ext i; fin_cases i <;> simp [θ, hw]
-  have h1 := ambientIsotopic_rotZ_around (cx := cCenter) hθc (bodyStep3Set n ∪ capsReflected n)
-  have h2 := ambientIsotopic_rotZ_around (cx := -cCenter) hθc (Fp '' (bodyStep3Set n ∪ capsReflected n))
-  have himg : Fm '' (Fp '' (bodyStep3Set n ∪ capsReflected n)) = bodyStep4aSet n ∪ capsReflected n := by
+  have h1 := ambientIsotopic_rotZ_around (cx := cCenter) hθc (bodyStep3Set n ∪ capsPre n)
+  have h2 := ambientIsotopic_rotZ_around (cx := -cCenter) hθc (Fp '' (bodyStep3Set n ∪ capsPre n))
+  have himg : Fm '' (Fp '' (bodyStep3Set n ∪ capsPre n)) = bodyStep4aSet n ∪ capsPre n := by
     rw [← Set.image_comp]; unfold bodyStep3Set bodyStep4aSet; simp only [Set.image_union]
-    have hcaps : (Fm ∘ Fp) '' capsReflected n = capsReflected n := by
+    have hcaps : (Fm ∘ Fp) '' capsPre n = capsPre n := by
       ext q; constructor
       · rintro ⟨p, hp, rfl⟩; simp [(hfix_caps p hp).1, (hfix_caps p hp).2, hp]
       · intro hq; exact ⟨q, hq, by simp [(hfix_caps q hq).1, (hfix_caps q hq).2]⟩
@@ -294,11 +292,11 @@ lemma body_step4a_ang_align (n : ℕ) (hn : 1 ≤ n) :
     have hoP : (Fm ∘ Fp) '' {q | ∃ z ∈ Set.Icc 0 (paramZ n), let a := paramU n / paramZ n * z;
           q = WithLp.toLp 2 ![unwoundX true a, unwoundY true a, z]} =
         {q | ∃ z ∈ Set.Icc 0 (paramZ n), let a := paramU n / paramZ n * z;
-          q = WithLp.toLp 2 ![cCenter - outerRad a * Real.cos a, outerRad a * Real.sin a, z]} := by
+          q = WithLp.toLp 2 ![cCenter + outerRad a * Real.cos a, -(outerRad a * Real.sin a), z]} := by
       have hmap : ∀ z ∈ Set.Icc 0 (paramZ n),
           Fm (Fp (WithLp.toLp 2 ![unwoundX true (paramU n / paramZ n * z), unwoundY true (paramU n / paramZ n * z), z])) =
-            WithLp.toLp 2 ![cCenter - outerRad (paramU n / paramZ n * z) * Real.cos (paramU n / paramZ n * z),
-                            outerRad (paramU n / paramZ n * z) * Real.sin (paramU n / paramZ n * z), z] := by
+            WithLp.toLp 2 ![cCenter + outerRad (paramU n / paramZ n * z) * Real.cos (paramU n / paramZ n * z),
+                            -(outerRad (paramU n / paramZ n * z) * Real.sin (paramU n / paramZ n * z)), z] := by
         intro z hz
         set a := paramU n / paramZ n * z
         have ha_eq : aOfZ z = a := by dsimp only [aOfZ, a]; rw [max_eq_right hz.1, min_eq_right hz.2]
@@ -306,24 +304,24 @@ lemma body_step4a_ang_align (n : ℕ) (hn : 1 ≤ n) :
         have hw : ringWeight (outerRad a) = 1 := ringWeight_mid (by linarith) (by linarith)
         have hrot := rot_outer_exact a
         have hfp : Fp (WithLp.toLp 2 ![unwoundX true a, unwoundY true a, z]) =
-            WithLp.toLp 2 ![cCenter - outerRad a * Real.cos a, outerRad a * Real.sin a, z] := by
+            WithLp.toLp 2 ![cCenter + outerRad a * Real.cos a, -(outerRad a * Real.sin a), z] := by
           ext i; fin_cases i
           · change cCenter + Real.cos (θ (outerRad a) z) * (unwoundX true a - cCenter) -
-                Real.sin (θ (outerRad a) z) * unwoundY true a = cCenter - outerRad a * Real.cos a
+                Real.sin (θ (outerRad a) z) * unwoundY true a = cCenter + outerRad a * Real.cos a
             have hθe : θ (outerRad a) z = outerAngErr a := by simp [θ, hw, ha_eq]
             rw [hθe]; linarith [hrot.1]
           · change Real.sin (θ (outerRad a) z) * (unwoundX true a - cCenter) +
-                Real.cos (θ (outerRad a) z) * unwoundY true a = outerRad a * Real.sin a
+                Real.cos (θ (outerRad a) z) * unwoundY true a = -(outerRad a * Real.sin a)
             have hθe : θ (outerRad a) z = outerAngErr a := by simp [θ, hw, ha_eq]
             rw [hθe]; exact hrot.2
           · rfl
         rw [hfp]
-        have hrm : (11 : ℝ) / 4 ≤ Real.sqrt ((cCenter - outerRad a * Real.cos a - (-cCenter)) ^ 2 +
-            (outerRad a * Real.sin a) ^ 2) := by
-          have hpos : (11 : ℝ) / 4 ≤ 2 * cCenter - outerRad a * Real.cos a := by
-            have := mul_le_of_le_one_right (by linarith : 0 ≤ outerRad a) (Real.cos_le_one a); linarith
-          have hsq : ((11 : ℝ) / 4) ^ 2 ≤ (cCenter - outerRad a * Real.cos a - (-cCenter)) ^ 2 + (outerRad a * Real.sin a) ^ 2 := by
-            nlinarith [sq_nonneg (outerRad a * Real.sin a)]
+        have hrm : (11 : ℝ) / 4 ≤ Real.sqrt ((cCenter + outerRad a * Real.cos a - (-cCenter)) ^ 2 +
+            (-(outerRad a * Real.sin a)) ^ 2) := by
+          have hpos : (11 : ℝ) / 4 ≤ 2 * cCenter + outerRad a * Real.cos a := by
+            have := mul_le_mul_of_nonneg_left (Real.neg_one_le_cos a) (by linarith : 0 ≤ outerRad a); linarith
+          have hsq : ((11 : ℝ) / 4) ^ 2 ≤ (cCenter + outerRad a * Real.cos a - (-cCenter)) ^ 2 + (-(outerRad a * Real.sin a)) ^ 2 := by
+            nlinarith [sq_nonneg (-(outerRad a * Real.sin a))]
           exact (Real.sqrt_sq (by norm_num)).symm.trans_le (Real.sqrt_le_sqrt hsq)
         exact hfix_ge (-cCenter) _ hrm
       ext q; constructor
@@ -332,16 +330,16 @@ lemma body_step4a_ang_align (n : ℕ) (hn : 1 ≤ n) :
     have hoM : (Fm ∘ Fp) '' {q | ∃ z ∈ Set.Icc 0 (paramZ n), let a := paramU n / paramZ n * z;
           q = WithLp.toLp 2 ![-unwoundX true a, -unwoundY true a, z]} =
         {q | ∃ z ∈ Set.Icc 0 (paramZ n), let a := paramU n / paramZ n * z;
-          q = WithLp.toLp 2 ![-(cCenter - outerRad a * Real.cos a), -(outerRad a * Real.sin a), z]} := by
+          q = WithLp.toLp 2 ![-(cCenter + outerRad a * Real.cos a), outerRad a * Real.sin a, z]} := by
       have hmap : ∀ z ∈ Set.Icc 0 (paramZ n),
           Fm (Fp (WithLp.toLp 2 ![-unwoundX true (paramU n / paramZ n * z), -unwoundY true (paramU n / paramZ n * z), z])) =
-            WithLp.toLp 2 ![-(cCenter - outerRad (paramU n / paramZ n * z) * Real.cos (paramU n / paramZ n * z)),
-                            -(outerRad (paramU n / paramZ n * z) * Real.sin (paramU n / paramZ n * z)), z] := by
+            WithLp.toLp 2 ![-(cCenter + outerRad (paramU n / paramZ n * z) * Real.cos (paramU n / paramZ n * z)),
+                            outerRad (paramU n / paramZ n * z) * Real.sin (paramU n / paramZ n * z), z] := by
         intro z hz
         set a := paramU n / paramZ n * z
         have ha_eq : aOfZ z = a := by dsimp only [aOfZ, a]; rw [max_eq_right hz.1, min_eq_right hz.2]
         have hrp : (11 : ℝ) / 4 ≤ Real.sqrt ((-unwoundX true a - cCenter) ^ 2 + (-unwoundY true a) ^ 2) := by
-          have hx_gt := (unwound_bounds a).2.2.2.2
+          have hx_gt := (unwound_bounds a).2.2.2.2.1
           have hsq : ((11 : ℝ) / 4) ^ 2 ≤ (-unwoundX true a - cCenter) ^ 2 + (-unwoundY true a) ^ 2 := by
             nlinarith [sq_nonneg (-unwoundY true a)]
           exact (Real.sqrt_sq (by norm_num)).symm.trans_le (Real.sqrt_le_sqrt hsq)
@@ -357,14 +355,14 @@ lemma body_step4a_ang_align (n : ℕ) (hn : 1 ≤ n) :
         · change -cCenter + Real.cos (θ (Real.sqrt ((-unwoundX true a - (-cCenter)) ^ 2 + (-unwoundY true a) ^ 2)) z) *
               (-unwoundX true a - (-cCenter)) -
               Real.sin (θ (Real.sqrt ((-unwoundX true a - (-cCenter)) ^ 2 + (-unwoundY true a) ^ 2)) z) *
-              (-unwoundY true a) = -(cCenter - outerRad a * Real.cos a)
+              (-unwoundY true a) = -(cCenter + outerRad a * Real.cos a)
           rw [hrad_eq]
           have hθe : θ (outerRad a) z = outerAngErr a := by simp [θ, hw, ha_eq]
           rw [hθe]; linarith [hrot.1]
         · change Real.sin (θ (Real.sqrt ((-unwoundX true a - (-cCenter)) ^ 2 + (-unwoundY true a) ^ 2)) z) *
               (-unwoundX true a - (-cCenter)) +
               Real.cos (θ (Real.sqrt ((-unwoundX true a - (-cCenter)) ^ 2 + (-unwoundY true a) ^ 2)) z) *
-              (-unwoundY true a) = -(outerRad a * Real.sin a)
+              (-unwoundY true a) = outerRad a * Real.sin a
           rw [hrad_eq]
           have hθe : θ (outerRad a) z = outerAngErr a := by simp [θ, hw, ha_eq]
           rw [hθe]; linarith [hrot.2]

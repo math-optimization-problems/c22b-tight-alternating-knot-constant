@@ -146,25 +146,38 @@ noncomputable def strandRad'' (isOuter : Bool) (u : ℝ) : ℝ :=
 noncomputable def strandTan'' (isOuter : Bool) (u : ℝ) : ℝ :=
   chs * fourierSinDeriv2 (strandBs isOuter) u - cRs * fourierSinDeriv2 (strandTs isOuter) u
 
-noncomputable def strandX (isOuter : Bool) (cs : Int) (u : ℝ) : ℝ :=
-  let t := u * cinvN
-  clam * (cs : ℝ) * (strandRad isOuter u * Real.cos t + strandTan isOuter u * Real.sin t)
-
-noncomputable def strandY (isOuter : Bool) (cs : Int) (u : ℝ) : ℝ :=
-  let t := u * cinvN
-  clam * (cs : ℝ) * (-strandRad isOuter u * Real.sin t + strandTan isOuter u * Real.cos t)
+noncomputable def strandPhase (cs : Int) (u : ℝ) : ℝ :=
+  if cs = 1 then u * cinvN else (u + Real.pi) * cinvN
 
 noncomputable def strandZ (isOuter : Bool) (u : ℝ) : ℝ :=
   clam * (ch * (u * cinvN) + cRs * fourierSin (strandBs isOuter) u + chs * fourierSin (strandTs isOuter) u)
 
+noncomputable def z2Off : ℝ := clam * ch * Real.pi * cinvN
+
+noncomputable def strandZOf (isOuter : Bool) (cs : Int) (u : ℝ) : ℝ :=
+  if cs = 1 then strandZ isOuter u else strandZ isOuter u + z2Off
+
+lemma strandZOf_eq (isOuter : Bool) (cs : Int) (u : ℝ) :
+    strandZOf isOuter cs u =
+      clam * (ch * strandPhase cs u + cRs * fourierSin (strandBs isOuter) u + chs * fourierSin (strandTs isOuter) u) := by
+  unfold strandZOf strandZ z2Off strandPhase; split_ifs <;> ring
+
+noncomputable def strandX (isOuter : Bool) (cs : Int) (u : ℝ) : ℝ :=
+  let t := strandPhase cs u
+  clam * (cs : ℝ) * (strandRad isOuter u * Real.cos t + strandTan isOuter u * Real.sin t)
+
+noncomputable def strandY (isOuter : Bool) (cs : Int) (u : ℝ) : ℝ :=
+  let t := strandPhase cs u
+  clam * (cs : ℝ) * (-strandRad isOuter u * Real.sin t + strandTan isOuter u * Real.cos t)
+
 noncomputable def strandVX (isOuter : Bool) (cs : Int) (u : ℝ) : ℝ :=
-  let t := u * cinvN
+  let t := strandPhase cs u
   let dR := strandRad' isOuter u + cinvN * strandTan isOuter u
   let dT := strandTan' isOuter u - cinvN * strandRad isOuter u
   clam * (cs : ℝ) * (dR * Real.cos t + dT * Real.sin t)
 
 noncomputable def strandVY (isOuter : Bool) (cs : Int) (u : ℝ) : ℝ :=
-  let t := u * cinvN
+  let t := strandPhase cs u
   let dR := strandRad' isOuter u + cinvN * strandTan isOuter u
   let dT := strandTan' isOuter u - cinvN * strandRad isOuter u
   clam * (cs : ℝ) * (-dR * Real.sin t + dT * Real.cos t)
@@ -173,13 +186,13 @@ noncomputable def strandVZ (isOuter : Bool) (u : ℝ) : ℝ :=
   clam * (ch * cinvN + cRs * fourierSinDeriv (strandBs isOuter) u + chs * fourierSinDeriv (strandTs isOuter) u)
 
 noncomputable def strandAX (isOuter : Bool) (cs : Int) (u : ℝ) : ℝ :=
-  let t := u * cinvN
+  let t := strandPhase cs u
   let ddR := strandRad'' isOuter u + 2 * cinvN * strandTan' isOuter u - cinvN ^ 2 * strandRad isOuter u
   let ddT := strandTan'' isOuter u - 2 * cinvN * strandRad' isOuter u - cinvN ^ 2 * strandTan isOuter u
   clam * (cs : ℝ) * (ddR * Real.cos t + ddT * Real.sin t)
 
 noncomputable def strandAY (isOuter : Bool) (cs : Int) (u : ℝ) : ℝ :=
-  let t := u * cinvN
+  let t := strandPhase cs u
   let ddR := strandRad'' isOuter u + 2 * cinvN * strandTan' isOuter u - cinvN ^ 2 * strandRad isOuter u
   let ddT := strandTan'' isOuter u - 2 * cinvN * strandRad' isOuter u - cinvN ^ 2 * strandTan isOuter u
   clam * (cs : ℝ) * (-ddR * Real.sin t + ddT * Real.cos t)
@@ -188,7 +201,7 @@ noncomputable def strandAZ (isOuter : Bool) (u : ℝ) : ℝ :=
   clam * (cRs * fourierSinDeriv2 (strandBs isOuter) u + chs * fourierSinDeriv2 (strandTs isOuter) u)
 
 noncomputable def strandPos (isOuter : Bool) (cs : Int) (u : ℝ) : R3 :=
-  WithLp.toLp 2 ![strandX isOuter cs u, strandY isOuter cs u, strandZ isOuter u]
+  WithLp.toLp 2 ![strandX isOuter cs u, strandY isOuter cs u, strandZOf isOuter cs u]
 
 noncomputable def strandVel (isOuter : Bool) (cs : Int) (u : ℝ) : R3 :=
   WithLp.toLp 2 ![strandVX isOuter cs u, strandVY isOuter cs u, strandVZ isOuter u]
@@ -216,19 +229,13 @@ lemma hasDerivAt_strandTan' (isOuter : Bool) (u : ℝ) :
   ((hasDerivAt_fourierSinDeriv (strandBs isOuter) u).const_mul chs).sub
     ((hasDerivAt_fourierSinDeriv (strandTs isOuter) u).const_mul cRs)
 
-lemma hasDerivAt_strandX (isOuter : Bool) (cs : Int) (u : ℝ) :
-    HasDerivAt (strandX isOuter cs) (strandVX isOuter cs u) u := by
-  unfold strandX strandVX
-  have ht : HasDerivAt (fun x : ℝ => x * cinvN) cinvN u := by simpa using (hasDerivAt_id u).mul_const cinvN
-  have h1 := ((hasDerivAt_strandRad isOuter u).mul ht.cos).add ((hasDerivAt_strandTan isOuter u).mul ht.sin)
-  convert h1.const_mul (clam * (cs : ℝ)) using 1; ring
-
-lemma hasDerivAt_strandY (isOuter : Bool) (cs : Int) (u : ℝ) :
-    HasDerivAt (strandY isOuter cs) (strandVY isOuter cs u) u := by
-  unfold strandY strandVY
-  have ht : HasDerivAt (fun x : ℝ => x * cinvN) cinvN u := by simpa using (hasDerivAt_id u).mul_const cinvN
-  have h1 := ((hasDerivAt_strandRad isOuter u).neg.mul ht.sin).add ((hasDerivAt_strandTan isOuter u).mul ht.cos)
-  convert h1.const_mul (clam * (cs : ℝ)) using 1; simp only [Pi.neg_apply]; ring
+lemma hasDerivAt_strandPhase (cs : Int) (u : ℝ) :
+    HasDerivAt (strandPhase cs) cinvN u := by
+  unfold strandPhase
+  by_cases h : cs = 1
+  · simp only [h, ↓reduceIte]; simpa using (hasDerivAt_id u).mul_const cinvN
+  · simp only [h, ↓reduceIte]
+    simpa using ((hasDerivAt_id u).add_const Real.pi).mul_const cinvN
 
 lemma hasDerivAt_strandZ (isOuter : Bool) (u : ℝ) :
     HasDerivAt (strandZ isOuter) (strandVZ isOuter u) u := by
@@ -240,10 +247,31 @@ lemma hasDerivAt_strandZ (isOuter : Bool) (u : ℝ) :
     ((hasDerivAt_fourierSin (strandTs isOuter) u).const_mul chs)
   exact h1.const_mul clam
 
+lemma hasDerivAt_strandZOf (isOuter : Bool) (cs : Int) (u : ℝ) :
+    HasDerivAt (strandZOf isOuter cs) (strandVZ isOuter u) u := by
+  unfold strandZOf
+  by_cases h : cs = 1
+  · simp only [h, ↓reduceIte]; exact hasDerivAt_strandZ isOuter u
+  · simp only [h, ↓reduceIte]; exact (hasDerivAt_strandZ isOuter u).add_const z2Off
+
+lemma hasDerivAt_strandX (isOuter : Bool) (cs : Int) (u : ℝ) :
+    HasDerivAt (strandX isOuter cs) (strandVX isOuter cs u) u := by
+  unfold strandX strandVX
+  have ht := hasDerivAt_strandPhase cs u
+  have h1 := ((hasDerivAt_strandRad isOuter u).mul ht.cos).add ((hasDerivAt_strandTan isOuter u).mul ht.sin)
+  convert h1.const_mul (clam * (cs : ℝ)) using 1; ring
+
+lemma hasDerivAt_strandY (isOuter : Bool) (cs : Int) (u : ℝ) :
+    HasDerivAt (strandY isOuter cs) (strandVY isOuter cs u) u := by
+  unfold strandY strandVY
+  have ht := hasDerivAt_strandPhase cs u
+  have h1 := ((hasDerivAt_strandRad isOuter u).neg.mul ht.sin).add ((hasDerivAt_strandTan isOuter u).mul ht.cos)
+  convert h1.const_mul (clam * (cs : ℝ)) using 1; simp only [Pi.neg_apply]; ring
+
 lemma hasDerivAt_strandVX (isOuter : Bool) (cs : Int) (u : ℝ) :
     HasDerivAt (strandVX isOuter cs) (strandAX isOuter cs u) u := by
   unfold strandVX strandAX
-  have ht : HasDerivAt (fun x : ℝ => x * cinvN) cinvN u := by simpa using (hasDerivAt_id u).mul_const cinvN
+  have ht := hasDerivAt_strandPhase cs u
   have hdR : HasDerivAt (fun x => strandRad' isOuter x + cinvN * strandTan isOuter x)
       (strandRad'' isOuter u + cinvN * strandTan' isOuter u) u :=
     (hasDerivAt_strandRad' isOuter u).add ((hasDerivAt_strandTan isOuter u).const_mul cinvN)
@@ -256,7 +284,7 @@ lemma hasDerivAt_strandVX (isOuter : Bool) (cs : Int) (u : ℝ) :
 lemma hasDerivAt_strandVY (isOuter : Bool) (cs : Int) (u : ℝ) :
     HasDerivAt (strandVY isOuter cs) (strandAY isOuter cs u) u := by
   unfold strandVY strandAY
-  have ht : HasDerivAt (fun x : ℝ => x * cinvN) cinvN u := by simpa using (hasDerivAt_id u).mul_const cinvN
+  have ht := hasDerivAt_strandPhase cs u
   have hdR : HasDerivAt (fun x => strandRad' isOuter x + cinvN * strandTan isOuter x)
       (strandRad'' isOuter u + cinvN * strandTan' isOuter u) u :=
     (hasDerivAt_strandRad' isOuter u).add ((hasDerivAt_strandTan isOuter u).const_mul cinvN)
@@ -303,15 +331,17 @@ lemma dist_sq_strand_shift (o1 o2 : Bool) (c1 c2 : Int) (u1 u2 : ℝ) (k : Int) 
     unfold strandTan; rw [fourierSin_add_int_two_pi, fourierSin_add_int_two_pi]
   have hT2 : strandTan o2 (u2 + (k : ℝ) * (2 * Real.pi)) = strandTan o2 u2 := by
     unfold strandTan; rw [fourierSin_add_int_two_pi, fourierSin_add_int_two_pi]
-  have hz : strandZ o1 (u1 + (k : ℝ) * (2 * Real.pi)) - strandZ o2 (u2 + (k : ℝ) * (2 * Real.pi)) =
-      strandZ o1 u1 - strandZ o2 u2 := by
-    unfold strandZ
+  have hz : strandZOf o1 c1 (u1 + (k : ℝ) * (2 * Real.pi)) - strandZOf o2 c2 (u2 + (k : ℝ) * (2 * Real.pi)) =
+      strandZOf o1 c1 u1 - strandZOf o2 c2 u2 := by
+    unfold strandZOf strandZ
     rw [fourierSin_add_int_two_pi, fourierSin_add_int_two_pi,
         fourierSin_add_int_two_pi, fourierSin_add_int_two_pi]
-    ring
+    split_ifs <;> ring
   rw [hz]
   congr 1
   let δ : ℝ := (k : ℝ) * (2 * Real.pi) * cinvN
+  have hph : ∀ (c : Int) (u : ℝ), strandPhase c (u + (k : ℝ) * (2 * Real.pi)) = strandPhase c u + δ := by
+    intro c u; unfold strandPhase; dsimp only [δ]; split_ifs <;> ring
   have hxy : ∀ (o : Bool) (c : Int) (u : ℝ),
       strandX o c (u + (k : ℝ) * (2 * Real.pi)) =
         strandX o c u * Real.cos δ + strandY o c u * Real.sin δ ∧
@@ -323,24 +353,23 @@ lemma dist_sq_strand_shift (o1 o2 : Bool) (c1 c2 : Int) (u1 u2 : ℝ) (k : Int) 
       unfold strandRad; rw [fourierCos_add_int_two_pi]
     have hT : strandTan o (u + (k : ℝ) * (2 * Real.pi)) = strandTan o u := by
       unfold strandTan; rw [fourierSin_add_int_two_pi, fourierSin_add_int_two_pi]
-    rw [hR, hT, show (u + (k : ℝ) * (2 * Real.pi)) * cinvN = u * cinvN + δ by dsimp only [δ]; ring,
-        Real.cos_add, Real.sin_add]
+    rw [hR, hT, hph c u, Real.cos_add, Real.sin_add]
     constructor <;> ring
   rw [(hxy o1 c1 u1).1, (hxy o2 c2 u2).1, (hxy o1 c1 u1).2, (hxy o2 c2 u2).2]
   have hcs : Real.cos δ ^ 2 + Real.sin δ ^ 2 = 1 := Real.cos_sq_add_sin_sq δ
   linear_combination ((strandX o1 c1 u1 - strandX o2 c2 u2) ^ 2 +
     (strandY o1 c1 u1 - strandY o2 c2 u2) ^ 2) * hcs
 
-lemma strand_zero_bdy (isOuter : Bool) (cs : Int) :
-    strandY isOuter cs 0 = 0 ∧ strandZ isOuter 0 = 0 ∧ strandVX isOuter cs 0 = 0 := by
+lemma strand_zero_bdy (isOuter : Bool) :
+    strandY isOuter 1 0 = 0 ∧ strandZ isOuter 0 = 0 ∧ strandVX isOuter 1 0 = 0 := by
   have hsin0 : ∀ bs : List Int, fourierSin bs 0 = 0 := by
     intro bs; unfold fourierSin; apply Finset.sum_eq_zero; intro k _; simp
   have hcd0 : ∀ as : List Int, fourierCosDeriv as 0 = 0 := by
     intro as; unfold fourierCosDeriv; rw [neg_eq_zero]; apply Finset.sum_eq_zero; intro k _; simp
   refine ⟨?_, ?_, ?_⟩
-  · unfold strandY strandTan; simp [hsin0]
+  · unfold strandY strandTan strandPhase; simp [hsin0]
   · unfold strandZ; simp [hsin0]
-  · unfold strandVX strandRad' strandTan; simp [hsin0, hcd0]
+  · unfold strandVX strandRad' strandTan strandPhase; simp [hsin0, hcd0]
 
 
 structure HarmAcc where
@@ -388,8 +417,29 @@ structure StrandIv where
   az : Iv
   rad : Iv
 
+def phaseIv (cs : Int) (U : Iv) : Iv :=
+  if cs == 1 then U.mul invN_iv else (U.add piIv).mul invN_iv
+
+def fphaseIv (cs : Int) (U : Iv) : Iv :=
+  if cs == 1 then fmul U invN_iv_lit else fmul (fadd U piIv) invN_iv_lit
+
+lemma fphaseIv_eq (cs : Int) (U : Iv) : fphaseIv cs U = phaseIv cs U := by
+  unfold fphaseIv phaseIv
+  by_cases h : cs == 1
+  · simp only [h, ↓reduceIte, fmul_eq, scalar_iv_lit_eq.2.2.2.2.2.1]
+  · simp only [h, Bool.false_eq_true, ↓reduceIte, fmul_eq, fadd_eq, scalar_iv_lit_eq.2.2.2.2.2.1]
+
+lemma mem_phaseIv (cs : Int) {u : ℝ} {U : Iv} (hU : U.Mem u) :
+    (phaseIv cs U).Mem (strandPhase cs u) := by
+  unfold phaseIv strandPhase
+  by_cases h : cs = 1
+  · subst h; simp only [beq_self_eq_true, ↓reduceIte]; exact Iv.mem_mul hU mem_invN_iv
+  · have hb : (cs == 1) = false := beq_false_of_ne h
+    simp only [hb, h, Bool.false_eq_true, ↓reduceIte]
+    exact Iv.mem_mul (Iv.mem_add hU mem_piIv) mem_invN_iv
+
 def evalStrandIv (isOuter : Bool) (cs : Int) (U : Iv) : StrandIv :=
-  let T_iv := U.mul invN_iv
+  let T_iv := phaseIv cs U
   let (ct, st) := cosSinIv T_iv
   let z0 := Iv.ofInt 0
   let a0Iv := Iv.ofRat (strandA0 isOuter) D11
@@ -458,7 +508,7 @@ lemma taylor2_lower_bound {f f' f'' : ℝ → ℝ} {m : ℝ}
 
 
 def StrandIv.Mem (u : ℝ) (isOuter : Bool) (cs : Int) (S : StrandIv) : Prop :=
-  S.px.Mem (strandX isOuter cs u) ∧ S.py.Mem (strandY isOuter cs u) ∧ S.pz.Mem (strandZ isOuter u) ∧
+  S.px.Mem (strandX isOuter cs u) ∧ S.py.Mem (strandY isOuter cs u) ∧ S.pz.Mem (strandZOf isOuter cs u) ∧
   S.vx.Mem (strandVX isOuter cs u) ∧ S.vy.Mem (strandVY isOuter cs u) ∧ S.vz.Mem (strandVZ isOuter u) ∧
   S.ax.Mem (strandAX isOuter cs u) ∧ S.ay.Mem (strandAY isOuter cs u) ∧ S.az.Mem (strandAZ isOuter u) ∧
   S.rad.Mem (strandRad isOuter u)
@@ -610,7 +660,7 @@ lemma mem_evalStrandIv (isOuter : Bool) (cs : Int) {u : ℝ} {U : Iv} (hU : U.Me
     (evalStrandIv isOuter cs U).Mem u isOuter cs := by
   unfold evalStrandIv StrandIv.Mem
   dsimp only
-  have hT_iv : (U.mul invN_iv).Mem (u * cinvN) := Iv.mem_mul hU mem_invN_iv
+  have hT_iv : (phaseIv cs U).Mem (strandPhase cs u) := mem_phaseIv cs hU
   have hcst := mem_cosSinIv hT_iv
   have hD : 0 < D11 := by decide
   have hz0 : (Iv.ofInt 0).Mem (0 : ℝ) := by simpa using Iv.mem_ofInt 0
@@ -734,7 +784,8 @@ lemma mem_evalStrandIv (isOuter : Bool) (cs : Int) {u : ℝ} {U : Iv} (hU : U.Me
   · exact Iv.mem_mul hlamCs (Iv.mem_add (Iv.mem_mul hrad hcst.1) (Iv.mem_mul htan hcst.2))
   · convert Iv.mem_mul hlamCs (Iv.mem_add (Iv.mem_mul (Iv.mem_neg hrad) hcst.2) (Iv.mem_mul htan hcst.1)) using 1
     unfold strandY strandRad strandTan; ring
-  · exact Iv.mem_mul mem_lam_iv (Iv.mem_add (Iv.mem_add (Iv.mem_mul mem_h_iv hT_iv) (Iv.mem_mul mem_Rs_iv hB'))
+  · rw [strandZOf_eq]
+    exact Iv.mem_mul mem_lam_iv (Iv.mem_add (Iv.mem_add (Iv.mem_mul mem_h_iv hT_iv) (Iv.mem_mul mem_Rs_iv hB'))
       (Iv.mem_mul mem_hs_iv hT'))
   · exact Iv.mem_mul hlamCs (Iv.mem_add (Iv.mem_mul hdR hcst.1) (Iv.mem_mul hdT_v hcst.2))
   · convert Iv.mem_mul hlamCs (Iv.mem_add (Iv.mem_mul (Iv.mem_neg hdR) hcst.2) (Iv.mem_mul hdT_v hcst.1)) using 1
@@ -824,7 +875,7 @@ lemma dist_sq_gt_four_of_checkBox2DWith
     have hnorm : ‖strandPos o1 c1 u - strandPos o2 c2 (u + L)‖ ^ 2 =
         (strandX o1 c1 u - strandX o2 c2 (u + L)) * (strandX o1 c1 u - strandX o2 c2 (u + L)) +
         (strandY o1 c1 u - strandY o2 c2 (u + L)) * (strandY o1 c1 u - strandY o2 c2 (u + L)) +
-        (strandZ o1 u - strandZ o2 (u + L)) * (strandZ o1 u - strandZ o2 (u + L)) := by
+        (strandZOf o1 c1 u - strandZOf o2 c2 (u + L)) * (strandZOf o1 c1 u - strandZOf o2 c2 (u + L)) := by
       rw [norm_sq_R3]
       simp only [PiLp.sub_apply, strandPos, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
       ring
@@ -836,7 +887,7 @@ lemma dist_sq_gt_four_of_checkBox2DWith
     let vt : ℝ → ℝ := fun t => (um + lm) + t * (du + dl)
     let Dx : ℝ → ℝ := fun t => strandX o1 c1 (ut t) - strandX o2 c2 (vt t)
     let Dy : ℝ → ℝ := fun t => strandY o1 c1 (ut t) - strandY o2 c2 (vt t)
-    let Dz : ℝ → ℝ := fun t => strandZ o1 (ut t) - strandZ o2 (vt t)
+    let Dz : ℝ → ℝ := fun t => strandZOf o1 c1 (ut t) - strandZOf o2 c2 (vt t)
     let Dx' : ℝ → ℝ := fun t => du * (strandVX o1 c1 (ut t) - strandVX o2 c2 (vt t)) + dl * (-strandVX o2 c2 (vt t))
     let Dy' : ℝ → ℝ := fun t => du * (strandVY o1 c1 (ut t) - strandVY o2 c2 (vt t)) + dl * (-strandVY o2 c2 (vt t))
     let Dz' : ℝ → ℝ := fun t => du * (strandVZ o1 (ut t) - strandVZ o2 (vt t)) + dl * (-strandVZ o2 (vt t))
@@ -873,8 +924,8 @@ lemma dist_sq_gt_four_of_checkBox2DWith
         dsimp only [Dy']; ring
       exact hder ▸ h
     have hd_Dz : ∀ t : ℝ, HasDerivAt Dz (Dz' t) t := fun t => by
-      have h1 := (hasDerivAt_strandZ o1 (ut t)).comp t (hd_ut t)
-      have h2 := (hasDerivAt_strandZ o2 (vt t)).comp t (hd_vt t)
+      have h1 := (hasDerivAt_strandZOf o1 c1 (ut t)).comp t (hd_ut t)
+      have h2 := (hasDerivAt_strandZOf o2 c2 (vt t)).comp t (hd_vt t)
       have h := h1.sub h2
       have hder : strandVZ o1 (ut t) * du - strandVZ o2 (vt t) * (du + dl) = Dz' t := by
         dsimp only [Dz']; ring
@@ -932,9 +983,9 @@ lemma dist_sq_gt_four_of_checkBox2DWith
         have hcA : Continuous (fun t => strandAX o1 c1 (ut t)) ∧ Continuous (fun t => strandAX o2 c2 (vt t)) ∧
             Continuous (fun t => strandAY o1 c1 (ut t)) ∧ Continuous (fun t => strandAY o2 c2 (vt t)) ∧
             Continuous (fun t => strandAZ o1 (ut t)) ∧ Continuous (fun t => strandAZ o2 (vt t)) := by
-          unfold strandAX strandAY strandAZ strandRad'' strandTan'' strandRad' strandTan' strandRad strandTan
+          unfold strandAX strandAY strandAZ strandPhase strandRad'' strandTan'' strandRad' strandTan' strandRad strandTan
             fourierCos fourierCosDeriv fourierCosDeriv2 fourierSin fourierSinDeriv fourierSinDeriv2 ut vt
-          refine ⟨by fun_prop, by fun_prop, by fun_prop, by fun_prop, by fun_prop, by fun_prop⟩
+          split_ifs <;> refine ⟨by fun_prop, by fun_prop, by fun_prop, by fun_prop, by fun_prop, by fun_prop⟩
         have hcD'' : Continuous Dx'' ∧ Continuous Dy'' ∧ Continuous Dz'' :=
           ⟨by dsimp only [Dx'']; exact (continuous_const.mul (hcA.1.sub hcA.2.1)).add (continuous_const.mul hcA.2.1.neg),
            by dsimp only [Dy'']; exact (continuous_const.mul (hcA.2.2.1.sub hcA.2.2.2.1)).add (continuous_const.mul hcA.2.2.2.1.neg),
@@ -1001,13 +1052,13 @@ lemma dist_sq_gt_four_of_checkBox2DWith
     have hlin_eq : f 0 + f' 0 =
         ((strandX o1 c1 um - strandX o2 c2 (um + lm)) * (strandX o1 c1 um - strandX o2 c2 (um + lm)) +
          (strandY o1 c1 um - strandY o2 c2 (um + lm)) * (strandY o1 c1 um - strandY o2 c2 (um + lm)) +
-         (strandZ o1 um - strandZ o2 (um + lm)) * (strandZ o1 um - strandZ o2 (um + lm))) +
+         (strandZOf o1 c1 um - strandZOf o2 c2 (um + lm)) * (strandZOf o1 c1 um - strandZOf o2 c2 (um + lm))) +
         ((2 : Int) : ℝ) * ((strandX o1 c1 um - strandX o2 c2 (um + lm)) * (strandVX o1 c1 um - strandVX o2 c2 (um + lm)) +
          (strandY o1 c1 um - strandY o2 c2 (um + lm)) * (strandVY o1 c1 um - strandVY o2 c2 (um + lm)) +
-         (strandZ o1 um - strandZ o2 (um + lm)) * (strandVZ o1 um - strandVZ o2 (um + lm))) * du +
+         (strandZOf o1 c1 um - strandZOf o2 c2 (um + lm)) * (strandVZ o1 um - strandVZ o2 (um + lm))) * du +
         ((2 : Int) : ℝ) * ((strandX o1 c1 um - strandX o2 c2 (um + lm)) * (-strandVX o2 c2 (um + lm)) +
          (strandY o1 c1 um - strandY o2 c2 (um + lm)) * (-strandVY o2 c2 (um + lm)) +
-         (strandZ o1 um - strandZ o2 (um + lm)) * (-strandVZ o2 (um + lm))) * dl := by
+         (strandZOf o1 c1 um - strandZOf o2 c2 (um + lm)) * (-strandVZ o2 (um + lm))) * dl := by
       dsimp only [f, f', Dx, Dy, Dz, Dx', Dy', Dz', ut, vt]; push_cast; ring
     have hf1_eq : ‖strandPos o1 c1 u - strandPos o2 c2 (u + L)‖ ^ 2 = f 1 := by
       rw [norm_sq_R3]
@@ -1260,7 +1311,7 @@ def fevalStrandFromHarm (cs : Int) (T_iv ct st : Iv) : HarmAcc → StrandIv
           rad ⟩
 
 def fevalStrandIv (isOuter : Bool) (cs : Int) (U : Iv) : StrandIv :=
-  match fmul U invN_iv_lit with
+  match fphaseIv cs U with
   | ⟨tlo, thi⟩ =>
     let T_iv : Iv := ⟨tlo, thi⟩
     match fcosSinIv T_iv with
@@ -1307,8 +1358,8 @@ lemma fevalStrandIv_eq (isOuter : Bool) (cs : Int) (U : Iv) :
     fevalStrandIv isOuter cs U = evalStrandIv isOuter cs U := by
   unfold fevalStrandIv evalStrandIv
   have hz0 : (⟨0, 0⟩ : Iv) = Iv.ofInt 0 := rfl
-  rw [fmul_eq, scalar_iv_lit_eq.2.2.2.2.2.1]
-  cases U.mul invN_iv with | mk tlo thi =>
+  rw [fphaseIv_eq]
+  cases phaseIv cs U with | mk tlo thi =>
   dsimp only
   rw [fcosSinIv_eq]
   cases cosSinIv ⟨tlo, thi⟩ with | mk ct st =>
@@ -1741,7 +1792,7 @@ lemma mem_evalHarm24Fast (isOuter : Bool) {u : ℝ} {U : Iv} (hU : U.Mem u) :
     rw [list_iv_lit_eq.2.2.1, list_iv_lit_eq.2.2.2.2.2]; cases isOuter <;> rfl
   rw [ha0_eq, hmapA, hmapB, hmapT]
   have hcs24 := mem_evalCosSin24 hU
-  have hlenA : (strandAs isOuter).length = 24 := by cases isOuter <;> decide
+  have hlenA : (strandAs isOuter).length = 10 := by cases isOuter <;> decide
   have hlen1 : (strandAs isOuter).length = (strandBs isOuter).length := by cases isOuter <;> decide
   have hlen2 : (strandAs isOuter).length = (strandTs isOuter).length := by cases isOuter <;> decide
   have hcs_m : ∀ j < (evalCosSin24 U).length,

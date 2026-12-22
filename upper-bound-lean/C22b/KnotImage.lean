@@ -82,25 +82,27 @@ noncomputable def rawBodySet (n : ℕ) : Set R3 :=
 
 noncomputable def rawTop1Set (n : ℕ) : Set R3 :=
   (tfPos n true 1 '' Set.Icc 0 (capΘ true)) ∪
-  (tvPos n true 1 '' Set.Icc 0 (capZstar - capZ true)) ∪
+  (tvPos n true 1 '' Set.Icc 0 (tvLen true 1)) ∪
   (tsPos false n '' Set.Icc 0 Real.pi) ∪
-  (tvPos n false (-1) '' Set.Icc 0 (capZstar - capZ false)) ∪
+  (tvPos n false (-1) '' Set.Icc 0 (tvLen false (-1))) ∪
   (tfPos n false (-1) '' Set.Icc 0 (capΘ false))
 
 noncomputable def rawTop2Set (n : ℕ) : Set R3 :=
   (tfPos n false 1 '' Set.Icc 0 (capΘ false)) ∪
-  (tvPos n false 1 '' Set.Icc 0 (capZstar - capZ false)) ∪
+  (tvPos n false 1 '' Set.Icc 0 (tvLen false 1)) ∪
   (tsPos true n '' Set.Icc 0 Real.pi) ∪
-  (tvPos n true (-1) '' Set.Icc 0 (capZstar - capZ true)) ∪
+  (tvPos n true (-1) '' Set.Icc 0 (tvLen true (-1))) ∪
   (tfPos n true (-1) '' Set.Icc 0 (capΘ true))
 
 noncomputable def rawBotInSet : Set R3 :=
   (bfPos false (-1) '' Set.Icc 0 (capΘ false)) ∪
+  (brPos false '' Set.Icc 0 z2Off) ∪
   (bsPos false '' Set.Icc 0 Real.pi) ∪
   (bfPos false 1 '' Set.Icc 0 (capΘ false))
 
 noncomputable def rawBotOutSet : Set R3 :=
   (bfPos true (-1) '' Set.Icc 0 (capΘ true)) ∪
+  (brPos true '' Set.Icc 0 z2Off) ∪
   (bsPos true '' Set.Icc 0 Real.pi) ∪
   (bfPos true 1 '' Set.Icc 0 (capΘ true))
 
@@ -110,26 +112,28 @@ lemma rawLoop_image_Icc (n : ℕ) (hn : 1 ≤ n) :
   have hL : (rawLoop n hn).pos '' Set.Icc 0 (rawLoop n hn).len =
       ((((strandPos true 1 '' Set.Icc 0 (paramU n) ∪
           tfPos n true 1 '' Set.Icc 0 (capΘ true)) ∪
-         tvPos n true 1 '' Set.Icc 0 (capZstar - capZ true)) ∪
+         tvPos n true 1 '' Set.Icc 0 (tvLen true 1)) ∪
         tsPos false n '' Set.Icc 0 Real.pi) ∪
-       tvPos n false (-1) '' Set.Icc 0 (capZstar - capZ false)) ∪
-      ((((tfPos n false (-1) '' Set.Icc 0 (capΘ false) ∪
-          strandPos false (-1) '' Set.Icc 0 (paramU n)) ∪
-         bfPos false (-1) '' Set.Icc 0 (capΘ false)) ∪
+       tvPos n false (-1) '' Set.Icc 0 (tvLen false (-1))) ∪
+      (((((tfPos n false (-1) '' Set.Icc 0 (capΘ false) ∪
+           strandPos false (-1) '' Set.Icc 0 (paramU n)) ∪
+          bfPos false (-1) '' Set.Icc 0 (capΘ false)) ∪
+         brPos false '' Set.Icc 0 z2Off) ∪
         bsPos false '' Set.Icc 0 Real.pi) ∪
        bfPos false 1 '' Set.Icc 0 (capΘ false)) ∪
       (((((strandPos false 1 '' Set.Icc 0 (paramU n) ∪
            tfPos n false 1 '' Set.Icc 0 (capΘ false)) ∪
-          tvPos n false 1 '' Set.Icc 0 (capZstar - capZ false)) ∪
+          tvPos n false 1 '' Set.Icc 0 (tvLen false 1)) ∪
          tsPos true n '' Set.Icc 0 Real.pi) ∪
-        tvPos n true (-1) '' Set.Icc 0 (capZstar - capZ true)) ∪
-       ((((tfPos n true (-1) '' Set.Icc 0 (capΘ true) ∪
-           strandPos true (-1) '' Set.Icc 0 (paramU n)) ∪
-          bfPos true (-1) '' Set.Icc 0 (capΘ true)) ∪
+        tvPos n true (-1) '' Set.Icc 0 (tvLen true (-1))) ∪
+       (((((tfPos n true (-1) '' Set.Icc 0 (capΘ true) ∪
+            strandPos true (-1) '' Set.Icc 0 (paramU n)) ∪
+           bfPos true (-1) '' Set.Icc 0 (capΘ true)) ∪
+          brPos true '' Set.Icc 0 z2Off) ∪
          bsPos true '' Set.Icc 0 Real.pi) ∪
         bfPos true 1 '' Set.Icc 0 (capΘ true))) := by
     simp only [rawLoop, quadA, quadB, quadC, quadD, append_image_Icc, reverse_image_Icc,
-      pieceStrand_image_Icc, pieceBF, pieceTF, pieceTV, pieceBS, pieceTS, ofConstSpeed_image_Icc]
+      pieceStrand_image_Icc, pieceBF, pieceBR, pieceTF, pieceTV, pieceBS, pieceTS, ofConstSpeed_image_Icc]
   rw [hL]
   unfold rawBodySet rawTop1Set rawTop2Set rawBotInSet rawBotOutSet
   ext x; simp only [Set.mem_union]; tauto

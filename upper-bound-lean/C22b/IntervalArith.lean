@@ -1477,18 +1477,12 @@ def evalCosSin24 (U : Iv) : List (Iv × Iv) :=
                 match fcosSinIv (fscale 8 U) with
                 | (⟨c8a, c8b⟩, ⟨s8a, s8b⟩) =>
                   let p8 : Iv × Iv := (⟨c8a, c8b⟩, ⟨s8a, s8b⟩)
-                  match csDouble p8 with
-                  | (⟨c16a, c16b⟩, ⟨s16a, s16b⟩) =>
-                    let p16 : Iv × Iv := (⟨c16a, c16b⟩, ⟨s16a, s16b⟩)
-                    [p1, p2, p3, p4, p5, p6, p7, p8,
-                     csMul p8 p1, csMul p8 p2, csMul p8 p3, csMul p8 p4,
-                     csMul p8 p5, csMul p8 p6, csMul p8 p7, p16,
-                     csMul p16 p1, csMul p16 p2, csMul p16 p3, csMul p16 p4,
-                     csMul p16 p5, csMul p16 p6, csMul p16 p7, csMul p16 p8]
+                  [p1, p2, p3, p4, p5, p6, p7, p8,
+                   csMul p8 p1, csMul p8 p2]
 
 lemma mem_evalCosSin24 {u : ℝ} {U : Iv} (hU : U.Mem u) :
-    (evalCosSin24 U).length = 24 ∧
-    ∀ j, j < 24 →
+    (evalCosSin24 U).length = 10 ∧
+    ∀ j, j < 10 →
       let p := (evalCosSin24 U).getD j (⟨0, 0⟩, ⟨0, 0⟩)
       p.1.Mem (Real.cos (((j + 1 : ℕ) : ℝ) * u)) ∧
       p.2.Mem (Real.sin (((j + 1 : ℕ) : ℝ) * u)) := by
@@ -1545,12 +1539,6 @@ lemma mem_evalCosSin24 {u : ℝ} {U : Iv} (hU : U.Mem u) :
   have h8 : ((⟨c8a, c8b⟩, ⟨s8a, s8b⟩) : Iv × Iv).1.Mem (Real.cos (8 * u)) ∧
       ((⟨c8a, c8b⟩, ⟨s8a, s8b⟩) : Iv × Iv).2.Mem (Real.sin (8 * u)) := by rwa [hc8] at hp8_raw
   dsimp only
-  cases hc16 : csDouble (⟨c8a, c8b⟩, ⟨s8a, s8b⟩) with | mk c16 s16 =>
-  cases c16 with | mk c16a c16b => cases s16 with | mk s16a s16b =>
-  have hp16 : ((⟨c16a, c16b⟩, ⟨s16a, s16b⟩) : Iv × Iv).1.Mem (Real.cos (16 * u)) ∧
-      ((⟨c16a, c16b⟩, ⟨s16a, s16b⟩) : Iv × Iv).2.Mem (Real.sin (16 * u)) := by
-    have h := mem_csDouble h8; rw [hc16, show 2 * (8 * u) = 16 * u by ring] at h; exact h
-  dsimp only
   refine ⟨rfl, fun j hj => ?_⟩
   have hcomb : ∀ {a b : ℕ} {pa pb : Iv × Iv},
       (pa.1.Mem (Real.cos ((a : ℝ) * u)) ∧ pa.2.Mem (Real.sin ((a : ℝ) * u))) →
@@ -1572,20 +1560,6 @@ lemma mem_evalCosSin24 {u : ℝ} {U : Iv} (hU : U.Mem u) :
   | 7 => simpa using h8
   | 8 => simpa using hcomb (a := 8) (b := 1) (by simpa using h8) (by simpa using hp1)
   | 9 => simpa using hcomb (a := 8) (b := 2) (by simpa using h8) (by simpa using hp2)
-  | 10 => simpa using hcomb (a := 8) (b := 3) (by simpa using h8) (by simpa using hp3)
-  | 11 => simpa using hcomb (a := 8) (b := 4) (by simpa using h8) (by simpa using hp4)
-  | 12 => simpa using hcomb (a := 8) (b := 5) (by simpa using h8) (by simpa using hp5)
-  | 13 => simpa using hcomb (a := 8) (b := 6) (by simpa using h8) (by simpa using hp6)
-  | 14 => simpa using hcomb (a := 8) (b := 7) (by simpa using h8) (by simpa using hp7)
-  | 15 => simpa using hp16
-  | 16 => simpa using hcomb (a := 16) (b := 1) (by simpa using hp16) (by simpa using hp1)
-  | 17 => simpa using hcomb (a := 16) (b := 2) (by simpa using hp16) (by simpa using hp2)
-  | 18 => simpa using hcomb (a := 16) (b := 3) (by simpa using hp16) (by simpa using hp3)
-  | 19 => simpa using hcomb (a := 16) (b := 4) (by simpa using hp16) (by simpa using hp4)
-  | 20 => simpa using hcomb (a := 16) (b := 5) (by simpa using hp16) (by simpa using hp5)
-  | 21 => simpa using hcomb (a := 16) (b := 6) (by simpa using hp16) (by simpa using hp6)
-  | 22 => simpa using hcomb (a := 16) (b := 7) (by simpa using hp16) (by simpa using hp7)
-  | 23 => simpa using hcomb (a := 16) (b := 8) (by simpa using hp16) (by simpa using h8)
-  | j + 24 => omega
+  | j + 10 => omega
 
 end TightKnotC22b

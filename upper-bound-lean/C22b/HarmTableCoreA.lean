@@ -1,7 +1,6 @@
 module
 
 public import C22b.SuperhelixBase
-import C22b.IsotopyPwlCore
 
 @[expose] public section
 
@@ -222,7 +221,7 @@ def evalCosSin24Grid (oct : Nat → Iv × Iv) (j : Nat) : List (Iv × Iv) :=
   let rec go : Nat → Nat → List (Iv × Iv)
     | 0, _ => []
     | n + 1, acc => gridCosSinWith oct acc :: go n (Nat.add acc m0)
-  go 24 m0
+  go 10 m0
 
 private lemma mem_evalCosSin24Grid_go {oct : Nat → Iv × Iv}
     (hoct : ∀ r ≤ 128, (oct r).1.Mem (Real.cos ((r : ℝ) * (Real.pi / 512))) ∧
@@ -295,13 +294,13 @@ lemma mem_evalHarmGrid {oct : Nat → Iv × Iv}
     rw [list_iv_lit_eq.2.2.1, list_iv_lit_eq.2.2.2.2.2]; cases isOuter <;> rfl
   rw [ha0_eq, hmapA, hmapB, hmapT]
   set m0 := 2 * j + 1
-  have hcs24 := mem_evalCosSin24Grid_go hoct m0 24 1
-  have hgo : evalCosSin24Grid oct j = evalCosSin24Grid.go oct m0 24 (1 * m0) := by
+  have hcs24 := mem_evalCosSin24Grid_go hoct m0 10 1
+  have hgo : evalCosSin24Grid oct j = evalCosSin24Grid.go oct m0 10 (1 * m0) := by
     unfold evalCosSin24Grid; simp [m0]
-  have hlenA : (strandAs isOuter).length = 24 := by cases isOuter <;> decide
+  have hlenA : (strandAs isOuter).length = 10 := by cases isOuter <;> decide
   have hlen1 : (strandAs isOuter).length = (strandBs isOuter).length := by cases isOuter <;> decide
   have hlen2 : (strandAs isOuter).length = (strandTs isOuter).length := by cases isOuter <;> decide
-  have hcs_len : (evalCosSin24Grid oct j).length = 24 := by
+  have hcs_len : (evalCosSin24Grid oct j).length = 10 := by
     rw [hgo]; exact hcs24.1
   have hcs_m : ∀ i < (evalCosSin24Grid oct j).length,
       ((evalCosSin24Grid oct j).getD i (⟨0, 0⟩, ⟨0, 0⟩)).1.Mem

@@ -1,206 +1,244 @@
 module
 
-public import C22b.CapCertIO0
-public import C22b.CapCertIO1
-public import C22b.CapCertIO2
-public import C22b.CapCertIO3
-public import C22b.CapCertIO4
-public import C22b.CapCertIO5
-public import C22b.CapCertIO6
-public import C22b.CapCertIO7
-public import C22b.CapCertIO8
-public import C22b.CapCertIO9
-public import C22b.CapCertIO10
-public import C22b.CapCertIO11
-public import C22b.CapCertIO12
-public import C22b.CapCertIO13
-public import C22b.CapCertIO14
-public import C22b.CapCertIO15
-import C22b.CapCertOI6
-
+public import C22b.CapSepBase
+import C22b.LoopClose
 
 @[expose] public section
 
+open Real
+
 namespace TightKnotC22b
 
-private lemma iop_nd_0 : ∀ φ u : ℝ, (⟨7811850940397, 8332641003091⟩ : Iv).Mem φ → (⟨0, 19791209299968⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_sub_4 iop_sub_5
-private lemma iop_nd_1 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨0, 19791209299968⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_3 iop_nd_0
-private lemma iop_nd_2 : ∀ φ u : ℝ, (⟨7811850940397, 8332641003091⟩ : Iv).Mem φ → (⟨19791209299968, 39582418599936⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_sub_7 iop_sub_8
-private lemma iop_nd_3 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨19791209299968, 39582418599936⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_6 iop_nd_2
-private lemma iop_nd_4 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨0, 39582418599936⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_1 iop_nd_3
-private lemma iop_nd_5 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨0, 39582418599936⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_2 iop_nd_4
-private lemma iop_nd_6 : ∀ φ u : ℝ, (⟨7811850940397, 8332641003091⟩ : Iv).Mem φ → (⟨39582418599936, 59373627899904⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_sub_11 iop_sub_12
-private lemma iop_nd_7 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨39582418599936, 59373627899904⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_10 iop_nd_6
-private lemma iop_nd_8 : ∀ φ u : ℝ, (⟨7811850940397, 8332641003091⟩ : Iv).Mem φ → (⟨59373627899904, 79164837199872⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_sub_14 iop_sub_15
-private lemma iop_nd_9 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨59373627899904, 79164837199872⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_13 iop_nd_8
-private lemma iop_nd_10 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨39582418599936, 79164837199872⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_7 iop_nd_9
-private lemma iop_nd_11 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨39582418599936, 79164837199872⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_9 iop_nd_10
-private lemma iop_nd_12 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨0, 79164837199872⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_5 iop_nd_11
-private lemma iop_nd_13 : ∀ φ u : ℝ, (⟨4166320501545, 8332641003091⟩ : Iv).Mem φ → (⟨0, 79164837199872⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_1 iop_nd_12
-private lemma iop_nd_14 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨79164837199872, 98956046499840⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_18 iop_sub_19
-private lemma iop_nd_15 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨79164837199872, 118747255799808⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_14 iop_sub_20
-private lemma iop_nd_16 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨79164837199872, 118747255799808⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_17 iop_nd_15
-private lemma iop_nd_17 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨118747255799808, 158329674399744⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_sub_22 iop_sub_23
-private lemma iop_nd_18 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨118747255799808, 158329674399744⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_21 iop_nd_17
-private lemma iop_nd_19 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨79164837199872, 158329674399744⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_16 iop_nd_18
-private lemma iop_nd_20 : ∀ φ u : ℝ, (⟨4166320501545, 8332641003091⟩ : Iv).Mem φ → (⟨79164837199872, 158329674399744⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_16 iop_nd_19
-private lemma iop_nd_21 : ∀ φ u : ℝ, (⟨4166320501545, 8332641003091⟩ : Iv).Mem φ → (⟨0, 158329674399744⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_13 iop_nd_20
-private lemma iop_nd_22 : ∀ φ u : ℝ, (⟨0, 8332641003091⟩ : Iv).Mem φ → (⟨0, 158329674399744⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_0 iop_nd_21
-private lemma iop_nd_23 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨158329674399744, 197912092999680⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_26 iop_sub_27
-private lemma iop_nd_24 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨158329674399744, 237494511599616⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_23 iop_sub_28
-private lemma iop_nd_25 : ∀ φ u : ℝ, (⟨4166320501545, 8332641003091⟩ : Iv).Mem φ → (⟨158329674399744, 237494511599616⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_25 iop_nd_24
-private lemma iop_nd_26 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨237494511599616, 277076930199552⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_30 iop_sub_31
-private lemma iop_nd_27 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨277076930199552, 316659348799488⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_32 iop_sub_33
-private lemma iop_nd_28 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨237494511599616, 316659348799488⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_26 iop_nd_27
-private lemma iop_nd_29 : ∀ φ u : ℝ, (⟨4166320501545, 8332641003091⟩ : Iv).Mem φ → (⟨237494511599616, 316659348799488⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_29 iop_nd_28
-private lemma iop_nd_30 : ∀ φ u : ℝ, (⟨4166320501545, 8332641003091⟩ : Iv).Mem φ → (⟨158329674399744, 316659348799488⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_25 iop_nd_29
-private lemma iop_nd_31 : ∀ φ u : ℝ, (⟨0, 8332641003091⟩ : Iv).Mem φ → (⟨158329674399744, 316659348799488⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_24 iop_nd_30
-private lemma iop_nd_32 : ∀ φ u : ℝ, (⟨0, 8332641003091⟩ : Iv).Mem φ → (⟨0, 316659348799488⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_22 iop_nd_31
-private lemma iop_nd_33 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨316659348799488, 356241767399424⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_sub_37 iop_sub_38
-private lemma iop_nd_34 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨316659348799488, 356241767399424⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_36 iop_nd_33
-private lemma iop_nd_35 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨356241767399424, 376032976699392⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_40 iop_sub_41
-private lemma iop_nd_36 : ∀ φ u : ℝ, (⟨7811850940397, 8332641003091⟩ : Iv).Mem φ → (⟨376032976699392, 395824185999360⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_sub_43 iop_sub_44
-private lemma iop_nd_37 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨376032976699392, 395824185999360⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_42 iop_nd_36
-private lemma iop_nd_38 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨356241767399424, 395824185999360⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_35 iop_nd_37
-private lemma iop_nd_39 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨356241767399424, 395824185999360⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_39 iop_nd_38
-private lemma iop_nd_40 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨316659348799488, 395824185999360⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_34 iop_nd_39
-private lemma iop_nd_41 : ∀ φ u : ℝ, (⟨4166320501545, 8332641003091⟩ : Iv).Mem φ → (⟨316659348799488, 395824185999360⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_35 iop_nd_40
-private lemma iop_nd_42 : ∀ φ u : ℝ, (⟨7811850940397, 8332641003091⟩ : Iv).Mem φ → (⟨395824185999360, 405719790649344⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_48 iop_sub_49
-private lemma iop_nd_43 : ∀ φ u : ℝ, (⟨7811850940397, 8332641003091⟩ : Iv).Mem φ → (⟨405719790649344, 415615395299328⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_50 iop_sub_51
-private lemma iop_nd_44 : ∀ φ u : ℝ, (⟨7811850940397, 8332641003091⟩ : Iv).Mem φ → (⟨395824185999360, 415615395299328⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_42 iop_nd_43
-private lemma iop_nd_45 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨395824185999360, 415615395299328⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_47 iop_nd_44
-private lemma iop_nd_46 : ∀ φ u : ℝ, (⟨7811850940397, 8332641003091⟩ : Iv).Mem φ → (⟨415615395299328, 425510999949312⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_53 iop_sub_54
-private lemma iop_nd_47 : ∀ φ u : ℝ, (⟨8072245971744, 8332641003091⟩ : Iv).Mem φ → (⟨425510999949312, 435406604599296⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_sub_56 iop_sub_57
-private lemma iop_nd_48 : ∀ φ u : ℝ, (⟨7811850940397, 8332641003091⟩ : Iv).Mem φ → (⟨425510999949312, 435406604599296⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_55 iop_nd_47
-private lemma iop_nd_49 : ∀ φ u : ℝ, (⟨7811850940397, 8332641003091⟩ : Iv).Mem φ → (⟨415615395299328, 435406604599296⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_46 iop_nd_48
-private lemma iop_nd_50 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨415615395299328, 435406604599296⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_52 iop_nd_49
-private lemma iop_nd_51 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨395824185999360, 435406604599296⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_45 iop_nd_50
-private lemma iop_nd_52 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨395824185999360, 435406604599296⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_46 iop_nd_51
-private lemma iop_nd_53 : ∀ φ u : ℝ, (⟨8072245971744, 8332641003091⟩ : Iv).Mem φ → (⟨435406604599296, 445302209249280⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_sub_61 iop_sub_62
-private lemma iop_nd_54 : ∀ φ u : ℝ, (⟨7811850940397, 8332641003091⟩ : Iv).Mem φ → (⟨435406604599296, 445302209249280⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_60 iop_nd_53
-private lemma iop_nd_55 : ∀ φ u : ℝ, (⟨7811850940397, 8332641003091⟩ : Iv).Mem φ → (⟨445302209249280, 455197813899264⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_63 iop_sub_64
-private lemma iop_nd_56 : ∀ φ u : ℝ, (⟨7811850940397, 8332641003091⟩ : Iv).Mem φ → (⟨435406604599296, 455197813899264⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_54 iop_nd_55
-private lemma iop_nd_57 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨435406604599296, 455197813899264⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_59 iop_nd_56
-private lemma iop_nd_58 : ∀ φ u : ℝ, (⟨7811850940397, 8332641003091⟩ : Iv).Mem φ → (⟨455197813899264, 465093418549248⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_66 iop_sub_67
-private lemma iop_nd_59 : ∀ φ u : ℝ, (⟨7811850940397, 8332641003091⟩ : Iv).Mem φ → (⟨455197813899264, 474989023199232⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_58 iop_sub_68
-private lemma iop_nd_60 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨455197813899264, 474989023199232⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_65 iop_nd_59
-private lemma iop_nd_61 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨435406604599296, 474989023199232⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_57 iop_nd_60
-private lemma iop_nd_62 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨435406604599296, 474989023199232⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_58 iop_nd_61
-private lemma iop_nd_63 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨395824185999360, 474989023199232⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_52 iop_nd_62
-private lemma iop_nd_64 : ∀ φ u : ℝ, (⟨4166320501545, 8332641003091⟩ : Iv).Mem φ → (⟨395824185999360, 474989023199232⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_45 iop_nd_63
-private lemma iop_nd_65 : ∀ φ u : ℝ, (⟨4166320501545, 8332641003091⟩ : Iv).Mem φ → (⟨316659348799488, 474989023199232⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_41 iop_nd_64
-private lemma iop_nd_66 : ∀ φ u : ℝ, (⟨0, 8332641003091⟩ : Iv).Mem φ → (⟨316659348799488, 474989023199232⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_34 iop_nd_65
-private lemma iop_nd_67 : ∀ φ u : ℝ, (⟨7811850940397, 8332641003091⟩ : Iv).Mem φ → (⟨474989023199232, 494780232499200⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_sub_73 iop_sub_74
-private lemma iop_nd_68 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨474989023199232, 494780232499200⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_72 iop_nd_67
-private lemma iop_nd_69 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨494780232499200, 514571441799168⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_75 iop_sub_76
-private lemma iop_nd_70 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨474989023199232, 514571441799168⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_68 iop_nd_69
-private lemma iop_nd_71 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨474989023199232, 514571441799168⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_71 iop_nd_70
-private lemma iop_nd_72 : ∀ φ u : ℝ, (⟨7291060877704, 8332641003091⟩ : Iv).Mem φ → (⟨514571441799168, 554153860399104⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_sub_78 iop_sub_79
-private lemma iop_nd_73 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨514571441799168, 554153860399104⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_77 iop_nd_72
-private lemma iop_nd_74 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨474989023199232, 554153860399104⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_71 iop_nd_73
-private lemma iop_nd_75 : ∀ φ u : ℝ, (⟨4166320501545, 8332641003091⟩ : Iv).Mem φ → (⟨474989023199232, 554153860399104⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_70 iop_nd_74
-private lemma iop_nd_76 : ∀ φ u : ℝ, (⟨6249480752318, 8332641003091⟩ : Iv).Mem φ → (⟨554153860399104, 633318697598976⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_sub_81 iop_sub_82
-private lemma iop_nd_77 : ∀ φ u : ℝ, (⟨4166320501545, 8332641003091⟩ : Iv).Mem φ → (⟨554153860399104, 633318697598976⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_80 iop_nd_76
-private lemma iop_nd_78 : ∀ φ u : ℝ, (⟨4166320501545, 8332641003091⟩ : Iv).Mem φ → (⟨474989023199232, 633318697598976⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_75 iop_nd_77
-private lemma iop_nd_79 : ∀ φ u : ℝ, (⟨0, 8332641003091⟩ : Iv).Mem φ → (⟨474989023199232, 633318697598976⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_69 iop_nd_78
-private lemma iop_nd_80 : ∀ φ u : ℝ, (⟨0, 8332641003091⟩ : Iv).Mem φ → (⟨316659348799488, 633318697598976⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_66 iop_nd_79
-private lemma iop_nd_81 : ∀ φ u : ℝ, (⟨0, 8332641003091⟩ : Iv).Mem φ → (⟨0, 633318697598976⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_32 iop_nd_80
-private lemma iop_nd_82 : ∀ φ u : ℝ, (⟨4166320501545, 8332641003091⟩ : Iv).Mem φ → (⟨633318697598976, 712483534798848⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_84 iop_sub_85
-private lemma iop_nd_83 : ∀ φ u : ℝ, (⟨4166320501545, 8332641003091⟩ : Iv).Mem φ → (⟨633318697598976, 791648371998720⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_82 iop_sub_86
-private lemma iop_nd_84 : ∀ φ u : ℝ, (⟨0, 8332641003091⟩ : Iv).Mem φ → (⟨633318697598976, 791648371998720⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinX iop_sub_83 iop_nd_83
-private lemma iop_nd_85 : ∀ φ u : ℝ, (⟨0, 8332641003091⟩ : Iv).Mem φ → (⟨633318697598976, 949978046398464⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_84 iop_sub_87
-private lemma iop_nd_86 : ∀ φ u : ℝ, (⟨0, 8332641003091⟩ : Iv).Mem φ → (⟨633318697598976, 1266637395197952⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_85 iop_sub_88
-private lemma iop_nd_87 : ∀ φ u : ℝ, (⟨0, 8332641003091⟩ : Iv).Mem φ → (⟨0, 1266637395197952⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_81 iop_nd_86
-private lemma iop_nd_88 : ∀ φ u : ℝ, (⟨0, 8332641003091⟩ : Iv).Mem φ → (⟨0, 2533274790395904⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
-  cover2D_joinY iop_nd_87 iop_sub_89
-lemma capCert_IO_pos : ∀ φ u : ℝ, (⟨0, (capθ_iv false).hi⟩ : Iv).Mem φ → (⟨0, 9 * SCALE⟩ : Iv).Mem u → (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) → φ ≤ capΘ false → 0 ≤ u → 4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 := iop_nd_88
+private def cap_IO_pos_slabs : List (Int × Int) :=
+[
+  (0, 56382149816811), (56382149816811, 112764299633623), (112764299633623, 140955374542029), (140955374542029, 169146449450435),
+  (169146449450435, 183241986904638), (183241986904638, 197337524358841), (197337524358841, 204385293085942), (204385293085942, 211433061813044),
+  (211433061813044, 214956946176594), (214956946176594, 218480830540145), (218480830540145, 222004714903696), (222004714903696, 225528599267247)
+]
+
+private def cap_IO_pos_cells : List RectCell :=
+[
+  ⟨211433061813044, 218480830540145, 0, 10995116277760, false⟩, ⟨218480830540145, 225528599267247, 0, 10995116277760, false⟩,
+  ⟨183241986904638, 197337524358841, 0, 21990232555520, false⟩, ⟨197337524358841, 211433061813044, 0, 21990232555520, false⟩,
+  ⟨140955374542029, 169146449450435, 0, 43980465111040, false⟩, ⟨169146449450435, 183241986904638, 0, 43980465111040, false⟩,
+  ⟨56382149816811, 112764299633623, 0, 87960930222080, false⟩, ⟨112764299633623, 140955374542029, 0, 87960930222080, false⟩,
+  ⟨0, 56382149816811, 0, 175921860444160, false⟩, ⟨211433061813044, 218480830540145, 10995116277760, 21990232555520, false⟩,
+  ⟨218480830540145, 225528599267247, 10995116277760, 21990232555520, false⟩, ⟨211433061813044, 218480830540145, 21990232555520, 32985348833280, false⟩,
+  ⟨218480830540145, 225528599267247, 21990232555520, 32985348833280, false⟩, ⟨183241986904638, 197337524358841, 21990232555520, 43980465111040, false⟩,
+  ⟨197337524358841, 204385293085942, 21990232555520, 43980465111040, false⟩, ⟨204385293085942, 211433061813044, 21990232555520, 43980465111040, false⟩,
+  ⟨211433061813044, 218480830540145, 32985348833280, 43980465111040, false⟩, ⟨218480830540145, 225528599267247, 32985348833280, 43980465111040, false⟩,
+  ⟨211433061813044, 218480830540145, 43980465111040, 54975581388800, false⟩, ⟨218480830540145, 225528599267247, 43980465111040, 54975581388800, false⟩,
+  ⟨183241986904638, 197337524358841, 43980465111040, 65970697666560, false⟩, ⟨197337524358841, 204385293085942, 43980465111040, 65970697666560, false⟩,
+  ⟨204385293085942, 211433061813044, 43980465111040, 65970697666560, false⟩, ⟨140955374542029, 169146449450435, 43980465111040, 87960930222080, false⟩,
+  ⟨169146449450435, 183241986904638, 43980465111040, 87960930222080, false⟩, ⟨211433061813044, 218480830540145, 54975581388800, 65970697666560, false⟩,
+  ⟨218480830540145, 225528599267247, 54975581388800, 65970697666560, false⟩, ⟨211433061813044, 218480830540145, 65970697666560, 76965813944320, false⟩,
+  ⟨218480830540145, 225528599267247, 65970697666560, 76965813944320, false⟩, ⟨183241986904638, 197337524358841, 65970697666560, 87960930222080, false⟩,
+  ⟨197337524358841, 204385293085942, 65970697666560, 87960930222080, false⟩, ⟨204385293085942, 211433061813044, 65970697666560, 87960930222080, false⟩,
+  ⟨211433061813044, 218480830540145, 76965813944320, 87960930222080, false⟩, ⟨218480830540145, 225528599267247, 76965813944320, 87960930222080, false⟩,
+  ⟨211433061813044, 218480830540145, 87960930222080, 98956046499840, false⟩, ⟨218480830540145, 225528599267247, 87960930222080, 98956046499840, false⟩,
+  ⟨183241986904638, 197337524358841, 87960930222080, 109951162777600, false⟩, ⟨197337524358841, 204385293085942, 87960930222080, 109951162777600, false⟩,
+  ⟨204385293085942, 211433061813044, 87960930222080, 109951162777600, false⟩, ⟨140955374542029, 169146449450435, 87960930222080, 131941395333120, false⟩,
+  ⟨169146449450435, 183241986904638, 87960930222080, 131941395333120, false⟩, ⟨56382149816811, 112764299633623, 87960930222080, 175921860444160, false⟩,
+  ⟨112764299633623, 140955374542029, 87960930222080, 175921860444160, false⟩, ⟨211433061813044, 218480830540145, 98956046499840, 109951162777600, false⟩,
+  ⟨218480830540145, 225528599267247, 98956046499840, 109951162777600, false⟩, ⟨204385293085942, 211433061813044, 109951162777600, 120946279055360, false⟩,
+  ⟨211433061813044, 218480830540145, 109951162777600, 120946279055360, false⟩, ⟨218480830540145, 225528599267247, 109951162777600, 120946279055360, false⟩,
+  ⟨183241986904638, 197337524358841, 109951162777600, 131941395333120, false⟩, ⟨197337524358841, 204385293085942, 109951162777600, 131941395333120, false⟩,
+  ⟨204385293085942, 211433061813044, 120946279055360, 131941395333120, false⟩, ⟨211433061813044, 218480830540145, 120946279055360, 131941395333120, false⟩,
+  ⟨218480830540145, 225528599267247, 120946279055360, 131941395333120, false⟩, ⟨204385293085942, 211433061813044, 131941395333120, 142936511610880, false⟩,
+  ⟨211433061813044, 218480830540145, 131941395333120, 142936511610880, false⟩, ⟨218480830540145, 225528599267247, 131941395333120, 142936511610880, false⟩,
+  ⟨183241986904638, 197337524358841, 131941395333120, 153931627888640, false⟩, ⟨197337524358841, 204385293085942, 131941395333120, 153931627888640, false⟩,
+  ⟨140955374542029, 169146449450435, 131941395333120, 175921860444160, false⟩, ⟨169146449450435, 183241986904638, 131941395333120, 175921860444160, false⟩,
+  ⟨204385293085942, 211433061813044, 142936511610880, 153931627888640, false⟩, ⟨211433061813044, 218480830540145, 142936511610880, 153931627888640, false⟩,
+  ⟨218480830540145, 225528599267247, 142936511610880, 153931627888640, false⟩, ⟨204385293085942, 211433061813044, 153931627888640, 164926744166400, false⟩
+] ++
+[
+  ⟨211433061813044, 218480830540145, 153931627888640, 164926744166400, false⟩, ⟨218480830540145, 225528599267247, 153931627888640, 164926744166400, false⟩,
+  ⟨183241986904638, 197337524358841, 153931627888640, 175921860444160, false⟩, ⟨197337524358841, 204385293085942, 153931627888640, 175921860444160, false⟩,
+  ⟨204385293085942, 211433061813044, 164926744166400, 175921860444160, false⟩, ⟨211433061813044, 218480830540145, 164926744166400, 175921860444160, false⟩,
+  ⟨218480830540145, 225528599267247, 164926744166400, 175921860444160, false⟩, ⟨204385293085942, 211433061813044, 175921860444160, 186916976721920, false⟩,
+  ⟨211433061813044, 218480830540145, 175921860444160, 186916976721920, false⟩, ⟨218480830540145, 225528599267247, 175921860444160, 186916976721920, false⟩,
+  ⟨183241986904638, 197337524358841, 175921860444160, 197912092999680, false⟩, ⟨197337524358841, 204385293085942, 175921860444160, 197912092999680, false⟩,
+  ⟨140955374542029, 169146449450435, 175921860444160, 219902325555200, false⟩, ⟨169146449450435, 183241986904638, 175921860444160, 219902325555200, false⟩,
+  ⟨56382149816811, 112764299633623, 175921860444160, 263882790666240, false⟩, ⟨112764299633623, 140955374542029, 175921860444160, 263882790666240, false⟩,
+  ⟨0, 56382149816811, 175921860444160, 351843720888320, false⟩, ⟨204385293085942, 211433061813044, 186916976721920, 197912092999680, false⟩,
+  ⟨211433061813044, 218480830540145, 186916976721920, 197912092999680, false⟩, ⟨218480830540145, 225528599267247, 186916976721920, 197912092999680, false⟩,
+  ⟨204385293085942, 211433061813044, 197912092999680, 208907209277440, false⟩, ⟨211433061813044, 218480830540145, 197912092999680, 208907209277440, false⟩,
+  ⟨218480830540145, 225528599267247, 197912092999680, 208907209277440, false⟩, ⟨183241986904638, 197337524358841, 197912092999680, 219902325555200, false⟩,
+  ⟨197337524358841, 204385293085942, 197912092999680, 219902325555200, false⟩, ⟨204385293085942, 211433061813044, 208907209277440, 219902325555200, false⟩,
+  ⟨211433061813044, 218480830540145, 208907209277440, 219902325555200, false⟩, ⟨218480830540145, 225528599267247, 208907209277440, 219902325555200, false⟩,
+  ⟨204385293085942, 211433061813044, 219902325555200, 230897441832960, false⟩, ⟨211433061813044, 214956946176594, 219902325555200, 230897441832960, false⟩,
+  ⟨214956946176594, 218480830540145, 219902325555200, 230897441832960, false⟩, ⟨218480830540145, 222004714903696, 219902325555200, 230897441832960, false⟩,
+  ⟨222004714903696, 225528599267247, 219902325555200, 230897441832960, false⟩, ⟨183241986904638, 197337524358841, 219902325555200, 241892558110720, false⟩,
+  ⟨197337524358841, 204385293085942, 219902325555200, 241892558110720, false⟩, ⟨140955374542029, 169146449450435, 219902325555200, 263882790666240, false⟩,
+  ⟨169146449450435, 183241986904638, 219902325555200, 263882790666240, false⟩, ⟨204385293085942, 211433061813044, 230897441832960, 241892558110720, false⟩,
+  ⟨211433061813044, 214956946176594, 230897441832960, 241892558110720, false⟩, ⟨214956946176594, 218480830540145, 230897441832960, 241892558110720, false⟩,
+  ⟨218480830540145, 222004714903696, 230897441832960, 241892558110720, false⟩, ⟨222004714903696, 225528599267247, 230897441832960, 241892558110720, false⟩,
+  ⟨204385293085942, 211433061813044, 241892558110720, 252887674388480, false⟩, ⟨211433061813044, 214956946176594, 241892558110720, 252887674388480, false⟩,
+  ⟨214956946176594, 218480830540145, 241892558110720, 252887674388480, false⟩, ⟨218480830540145, 222004714903696, 241892558110720, 252887674388480, false⟩,
+  ⟨222004714903696, 225528599267247, 241892558110720, 252887674388480, false⟩, ⟨183241986904638, 197337524358841, 241892558110720, 263882790666240, false⟩,
+  ⟨197337524358841, 204385293085942, 241892558110720, 263882790666240, false⟩, ⟨204385293085942, 211433061813044, 252887674388480, 263882790666240, false⟩,
+  ⟨211433061813044, 214956946176594, 252887674388480, 263882790666240, false⟩, ⟨214956946176594, 218480830540145, 252887674388480, 263882790666240, false⟩,
+  ⟨218480830540145, 222004714903696, 252887674388480, 263882790666240, false⟩, ⟨222004714903696, 225528599267247, 252887674388480, 263882790666240, false⟩,
+  ⟨204385293085942, 211433061813044, 263882790666240, 274877906944000, false⟩, ⟨211433061813044, 214956946176594, 263882790666240, 274877906944000, false⟩,
+  ⟨214956946176594, 218480830540145, 263882790666240, 274877906944000, false⟩, ⟨218480830540145, 222004714903696, 263882790666240, 274877906944000, false⟩,
+  ⟨222004714903696, 225528599267247, 263882790666240, 274877906944000, false⟩, ⟨183241986904638, 197337524358841, 263882790666240, 285873023221760, false⟩,
+  ⟨197337524358841, 204385293085942, 263882790666240, 285873023221760, false⟩, ⟨140955374542029, 169146449450435, 263882790666240, 307863255777280, false⟩,
+  ⟨169146449450435, 183241986904638, 263882790666240, 307863255777280, false⟩, ⟨56382149816811, 112764299633623, 263882790666240, 351843720888320, false⟩
+] ++
+[
+  ⟨112764299633623, 140955374542029, 263882790666240, 351843720888320, false⟩, ⟨204385293085942, 211433061813044, 274877906944000, 285873023221760, false⟩,
+  ⟨211433061813044, 214956946176594, 274877906944000, 285873023221760, false⟩, ⟨214956946176594, 218480830540145, 274877906944000, 285873023221760, false⟩,
+  ⟨218480830540145, 222004714903696, 274877906944000, 285873023221760, false⟩, ⟨222004714903696, 225528599267247, 274877906944000, 285873023221760, false⟩,
+  ⟨218480830540145, 222004714903696, 285873023221760, 291370581360640, false⟩, ⟨222004714903696, 225528599267247, 285873023221760, 291370581360640, false⟩,
+  ⟨204385293085942, 211433061813044, 285873023221760, 296868139499520, false⟩, ⟨211433061813044, 214956946176594, 285873023221760, 296868139499520, false⟩,
+  ⟨214956946176594, 218480830540145, 285873023221760, 296868139499520, false⟩, ⟨183241986904638, 197337524358841, 285873023221760, 307863255777280, false⟩,
+  ⟨197337524358841, 204385293085942, 285873023221760, 307863255777280, false⟩, ⟨218480830540145, 222004714903696, 291370581360640, 296868139499520, false⟩,
+  ⟨222004714903696, 225528599267247, 291370581360640, 296868139499520, false⟩, ⟨214956946176594, 218480830540145, 296868139499520, 302365697638400, false⟩,
+  ⟨218480830540145, 222004714903696, 296868139499520, 302365697638400, false⟩, ⟨222004714903696, 225528599267247, 296868139499520, 302365697638400, false⟩,
+  ⟨204385293085942, 211433061813044, 296868139499520, 307863255777280, false⟩, ⟨211433061813044, 214956946176594, 296868139499520, 307863255777280, false⟩,
+  ⟨214956946176594, 218480830540145, 302365697638400, 307863255777280, false⟩, ⟨218480830540145, 222004714903696, 302365697638400, 307863255777280, false⟩,
+  ⟨222004714903696, 225528599267247, 302365697638400, 307863255777280, false⟩, ⟨218480830540145, 222004714903696, 307863255777280, 313360813916160, false⟩,
+  ⟨222004714903696, 225528599267247, 307863255777280, 313360813916160, false⟩, ⟨204385293085942, 211433061813044, 307863255777280, 318858372055040, false⟩,
+  ⟨211433061813044, 214956946176594, 307863255777280, 318858372055040, false⟩, ⟨214956946176594, 218480830540145, 307863255777280, 318858372055040, false⟩,
+  ⟨183241986904638, 197337524358841, 307863255777280, 329853488332800, false⟩, ⟨197337524358841, 204385293085942, 307863255777280, 329853488332800, false⟩,
+  ⟨140955374542029, 169146449450435, 307863255777280, 351843720888320, false⟩, ⟨169146449450435, 183241986904638, 307863255777280, 351843720888320, false⟩,
+  ⟨218480830540145, 222004714903696, 313360813916160, 318858372055040, false⟩, ⟨222004714903696, 225528599267247, 313360813916160, 318858372055040, false⟩,
+  ⟨218480830540145, 222004714903696, 318858372055040, 324355930193920, false⟩, ⟨222004714903696, 225528599267247, 318858372055040, 324355930193920, false⟩,
+  ⟨204385293085942, 211433061813044, 318858372055040, 329853488332800, false⟩, ⟨211433061813044, 214956946176594, 318858372055040, 329853488332800, false⟩,
+  ⟨214956946176594, 218480830540145, 318858372055040, 329853488332800, false⟩, ⟨218480830540145, 222004714903696, 324355930193920, 329853488332800, false⟩,
+  ⟨222004714903696, 225528599267247, 324355930193920, 329853488332800, false⟩, ⟨218480830540145, 222004714903696, 329853488332800, 335351046471680, false⟩,
+  ⟨222004714903696, 225528599267247, 329853488332800, 335351046471680, false⟩, ⟨204385293085942, 211433061813044, 329853488332800, 340848604610560, false⟩,
+  ⟨211433061813044, 214956946176594, 329853488332800, 340848604610560, false⟩, ⟨214956946176594, 218480830540145, 329853488332800, 340848604610560, false⟩,
+  ⟨183241986904638, 197337524358841, 329853488332800, 351843720888320, false⟩, ⟨197337524358841, 204385293085942, 329853488332800, 351843720888320, false⟩,
+  ⟨218480830540145, 222004714903696, 335351046471680, 340848604610560, false⟩, ⟨222004714903696, 225528599267247, 335351046471680, 340848604610560, false⟩,
+  ⟨218480830540145, 222004714903696, 340848604610560, 346346162749440, false⟩, ⟨222004714903696, 225528599267247, 340848604610560, 346346162749440, false⟩,
+  ⟨204385293085942, 211433061813044, 340848604610560, 351843720888320, false⟩, ⟨211433061813044, 214956946176594, 340848604610560, 351843720888320, false⟩,
+  ⟨214956946176594, 218480830540145, 340848604610560, 351843720888320, false⟩, ⟨218480830540145, 222004714903696, 346346162749440, 351843720888320, false⟩,
+  ⟨222004714903696, 225528599267247, 346346162749440, 351843720888320, false⟩, ⟨214956946176594, 218480830540145, 351843720888320, 357341279027200, false⟩,
+  ⟨218480830540145, 222004714903696, 351843720888320, 357341279027200, false⟩, ⟨222004714903696, 225528599267247, 351843720888320, 357341279027200, false⟩,
+  ⟨204385293085942, 211433061813044, 351843720888320, 362838837166080, false⟩, ⟨211433061813044, 214956946176594, 351843720888320, 362838837166080, false⟩,
+  ⟨183241986904638, 197337524358841, 351843720888320, 373833953443840, false⟩, ⟨197337524358841, 204385293085942, 351843720888320, 373833953443840, false⟩
+] ++
+[
+  ⟨140955374542029, 169146449450435, 351843720888320, 395824185999360, false⟩, ⟨169146449450435, 183241986904638, 351843720888320, 395824185999360, false⟩,
+  ⟨112764299633623, 140955374542029, 351843720888320, 439804651110400, false⟩, ⟨0, 112764299633623, 351843720888320, 527765581332480, false⟩,
+  ⟨214956946176594, 218480830540145, 357341279027200, 362838837166080, false⟩, ⟨218480830540145, 222004714903696, 357341279027200, 362838837166080, false⟩,
+  ⟨222004714903696, 225528599267247, 357341279027200, 362838837166080, false⟩, ⟨218480830540145, 222004714903696, 362838837166080, 368336395304960, false⟩,
+  ⟨222004714903696, 225528599267247, 362838837166080, 368336395304960, false⟩, ⟨204385293085942, 211433061813044, 362838837166080, 373833953443840, false⟩,
+  ⟨211433061813044, 214956946176594, 362838837166080, 373833953443840, false⟩, ⟨214956946176594, 218480830540145, 362838837166080, 373833953443840, false⟩,
+  ⟨218480830540145, 222004714903696, 368336395304960, 373833953443840, false⟩, ⟨222004714903696, 225528599267247, 368336395304960, 373833953443840, false⟩,
+  ⟨218480830540145, 222004714903696, 373833953443840, 379331511582720, false⟩, ⟨222004714903696, 225528599267247, 373833953443840, 379331511582720, false⟩,
+  ⟨204385293085942, 211433061813044, 373833953443840, 384829069721600, false⟩, ⟨211433061813044, 214956946176594, 373833953443840, 384829069721600, false⟩,
+  ⟨214956946176594, 218480830540145, 373833953443840, 384829069721600, false⟩, ⟨183241986904638, 197337524358841, 373833953443840, 395824185999360, false⟩,
+  ⟨197337524358841, 204385293085942, 373833953443840, 395824185999360, false⟩, ⟨218480830540145, 222004714903696, 379331511582720, 384829069721600, false⟩,
+  ⟨222004714903696, 225528599267247, 379331511582720, 384829069721600, false⟩, ⟨218480830540145, 222004714903696, 384829069721600, 390326627860480, false⟩,
+  ⟨222004714903696, 225528599267247, 384829069721600, 390326627860480, false⟩, ⟨204385293085942, 211433061813044, 384829069721600, 395824185999360, false⟩,
+  ⟨211433061813044, 214956946176594, 384829069721600, 395824185999360, false⟩, ⟨214956946176594, 218480830540145, 384829069721600, 395824185999360, false⟩,
+  ⟨218480830540145, 222004714903696, 390326627860480, 395824185999360, false⟩, ⟨222004714903696, 225528599267247, 390326627860480, 395824185999360, false⟩,
+  ⟨218480830540145, 222004714903696, 395824185999360, 401321744138240, false⟩, ⟨222004714903696, 225528599267247, 395824185999360, 401321744138240, false⟩,
+  ⟨204385293085942, 211433061813044, 395824185999360, 406819302277120, false⟩, ⟨211433061813044, 214956946176594, 395824185999360, 406819302277120, false⟩,
+  ⟨214956946176594, 218480830540145, 395824185999360, 406819302277120, false⟩, ⟨183241986904638, 197337524358841, 395824185999360, 417814418554880, false⟩,
+  ⟨197337524358841, 204385293085942, 395824185999360, 417814418554880, false⟩, ⟨140955374542029, 169146449450435, 395824185999360, 439804651110400, false⟩,
+  ⟨169146449450435, 183241986904638, 395824185999360, 439804651110400, false⟩, ⟨218480830540145, 222004714903696, 401321744138240, 406819302277120, false⟩,
+  ⟨222004714903696, 225528599267247, 401321744138240, 406819302277120, false⟩, ⟨218480830540145, 222004714903696, 406819302277120, 412316860416000, false⟩,
+  ⟨222004714903696, 225528599267247, 406819302277120, 412316860416000, false⟩, ⟨204385293085942, 211433061813044, 406819302277120, 417814418554880, false⟩,
+  ⟨211433061813044, 214956946176594, 406819302277120, 417814418554880, false⟩, ⟨214956946176594, 218480830540145, 406819302277120, 417814418554880, false⟩,
+  ⟨218480830540145, 222004714903696, 412316860416000, 417814418554880, false⟩, ⟨222004714903696, 225528599267247, 412316860416000, 417814418554880, false⟩,
+  ⟨218480830540145, 222004714903696, 417814418554880, 423311976693760, false⟩, ⟨222004714903696, 225528599267247, 417814418554880, 423311976693760, false⟩,
+  ⟨211433061813044, 214956946176594, 417814418554880, 428809534832640, false⟩, ⟨214956946176594, 218480830540145, 417814418554880, 428809534832640, false⟩,
+  ⟨183241986904638, 197337524358841, 417814418554880, 439804651110400, false⟩, ⟨197337524358841, 204385293085942, 417814418554880, 439804651110400, false⟩,
+  ⟨204385293085942, 211433061813044, 417814418554880, 439804651110400, false⟩, ⟨218480830540145, 222004714903696, 423311976693760, 428809534832640, false⟩,
+  ⟨222004714903696, 225528599267247, 423311976693760, 428809534832640, false⟩, ⟨218480830540145, 222004714903696, 428809534832640, 434307092971520, false⟩,
+  ⟨222004714903696, 225528599267247, 428809534832640, 434307092971520, false⟩, ⟨211433061813044, 214956946176594, 428809534832640, 439804651110400, false⟩,
+  ⟨214956946176594, 218480830540145, 428809534832640, 439804651110400, false⟩, ⟨218480830540145, 222004714903696, 434307092971520, 439804651110400, false⟩,
+  ⟨222004714903696, 225528599267247, 434307092971520, 439804651110400, false⟩, ⟨218480830540145, 222004714903696, 439804651110400, 445302209249280, false⟩
+] ++
+[
+  ⟨222004714903696, 225528599267247, 439804651110400, 445302209249280, false⟩, ⟨211433061813044, 218480830540145, 439804651110400, 450799767388160, false⟩,
+  ⟨197337524358841, 204385293085942, 439804651110400, 461794883665920, false⟩, ⟨204385293085942, 211433061813044, 439804651110400, 461794883665920, false⟩,
+  ⟨169146449450435, 183241986904638, 439804651110400, 483785116221440, false⟩, ⟨183241986904638, 197337524358841, 439804651110400, 483785116221440, false⟩,
+  ⟨112764299633623, 140955374542029, 439804651110400, 527765581332480, false⟩, ⟨140955374542029, 169146449450435, 439804651110400, 527765581332480, false⟩,
+  ⟨218480830540145, 222004714903696, 445302209249280, 450799767388160, false⟩, ⟨222004714903696, 225528599267247, 445302209249280, 450799767388160, false⟩,
+  ⟨222004714903696, 225528599267247, 450799767388160, 456297325527040, false⟩, ⟨211433061813044, 218480830540145, 450799767388160, 461794883665920, false⟩,
+  ⟨218480830540145, 222004714903696, 450799767388160, 461794883665920, false⟩, ⟨222004714903696, 225528599267247, 456297325527040, 461794883665920, false⟩,
+  ⟨222004714903696, 225528599267247, 461794883665920, 467292441804800, false⟩, ⟨211433061813044, 218480830540145, 461794883665920, 472789999943680, false⟩,
+  ⟨218480830540145, 222004714903696, 461794883665920, 472789999943680, false⟩, ⟨197337524358841, 204385293085942, 461794883665920, 483785116221440, false⟩,
+  ⟨204385293085942, 211433061813044, 461794883665920, 483785116221440, false⟩, ⟨222004714903696, 225528599267247, 467292441804800, 472789999943680, false⟩,
+  ⟨222004714903696, 225528599267247, 472789999943680, 478287558082560, false⟩, ⟨211433061813044, 218480830540145, 472789999943680, 483785116221440, false⟩,
+  ⟨218480830540145, 222004714903696, 472789999943680, 483785116221440, false⟩, ⟨222004714903696, 225528599267247, 478287558082560, 483785116221440, false⟩,
+  ⟨222004714903696, 225528599267247, 483785116221440, 489282674360320, false⟩, ⟨211433061813044, 218480830540145, 483785116221440, 494780232499200, false⟩,
+  ⟨218480830540145, 222004714903696, 483785116221440, 494780232499200, false⟩, ⟨197337524358841, 204385293085942, 483785116221440, 505775348776960, false⟩,
+  ⟨204385293085942, 211433061813044, 483785116221440, 505775348776960, false⟩, ⟨169146449450435, 183241986904638, 483785116221440, 527765581332480, false⟩,
+  ⟨183241986904638, 197337524358841, 483785116221440, 527765581332480, false⟩, ⟨222004714903696, 225528599267247, 489282674360320, 494780232499200, false⟩,
+  ⟨222004714903696, 225528599267247, 494780232499200, 500277790638080, false⟩, ⟨211433061813044, 218480830540145, 494780232499200, 505775348776960, false⟩,
+  ⟨218480830540145, 222004714903696, 494780232499200, 505775348776960, false⟩, ⟨222004714903696, 225528599267247, 500277790638080, 505775348776960, false⟩,
+  ⟨222004714903696, 225528599267247, 505775348776960, 511272906915840, false⟩, ⟨211433061813044, 218480830540145, 505775348776960, 516770465054720, false⟩,
+  ⟨218480830540145, 222004714903696, 505775348776960, 516770465054720, false⟩, ⟨197337524358841, 211433061813044, 505775348776960, 527765581332480, false⟩,
+  ⟨222004714903696, 225528599267247, 511272906915840, 516770465054720, false⟩, ⟨211433061813044, 218480830540145, 516770465054720, 527765581332480, false⟩,
+  ⟨218480830540145, 222004714903696, 516770465054720, 527765581332480, false⟩, ⟨222004714903696, 225528599267247, 516770465054720, 527765581332480, false⟩,
+  ⟨211433061813044, 218480830540145, 527765581332480, 538760697610240, false⟩, ⟨218480830540145, 222004714903696, 527765581332480, 538760697610240, false⟩,
+  ⟨222004714903696, 225528599267247, 527765581332480, 538760697610240, false⟩, ⟨197337524358841, 211433061813044, 527765581332480, 549755813888000, false⟩,
+  ⟨169146449450435, 183241986904638, 527765581332480, 571746046443520, false⟩, ⟨183241986904638, 197337524358841, 527765581332480, 571746046443520, false⟩,
+  ⟨112764299633623, 140955374542029, 527765581332480, 615726511554560, false⟩, ⟨140955374542029, 169146449450435, 527765581332480, 615726511554560, false⟩,
+  ⟨0, 112764299633623, 527765581332480, 703687441776640, false⟩, ⟨211433061813044, 218480830540145, 538760697610240, 549755813888000, false⟩,
+  ⟨218480830540145, 222004714903696, 538760697610240, 549755813888000, false⟩, ⟨222004714903696, 225528599267247, 538760697610240, 549755813888000, false⟩,
+  ⟨218480830540145, 222004714903696, 549755813888000, 560750930165760, false⟩, ⟨222004714903696, 225528599267247, 549755813888000, 560750930165760, false⟩,
+  ⟨197337524358841, 211433061813044, 549755813888000, 571746046443520, false⟩, ⟨211433061813044, 218480830540145, 549755813888000, 571746046443520, false⟩,
+  ⟨218480830540145, 225528599267247, 560750930165760, 571746046443520, false⟩, ⟨218480830540145, 225528599267247, 571746046443520, 582741162721280, false⟩,
+  ⟨197337524358841, 211433061813044, 571746046443520, 593736278999040, false⟩, ⟨211433061813044, 218480830540145, 571746046443520, 593736278999040, false⟩
+] ++
+[
+  ⟨169146449450435, 183241986904638, 571746046443520, 615726511554560, false⟩, ⟨183241986904638, 197337524358841, 571746046443520, 615726511554560, false⟩,
+  ⟨218480830540145, 225528599267247, 582741162721280, 593736278999040, false⟩, ⟨218480830540145, 225528599267247, 593736278999040, 604731395276800, false⟩,
+  ⟨197337524358841, 211433061813044, 593736278999040, 615726511554560, false⟩, ⟨211433061813044, 218480830540145, 593736278999040, 615726511554560, false⟩,
+  ⟨218480830540145, 225528599267247, 604731395276800, 615726511554560, false⟩, ⟨218480830540145, 225528599267247, 615726511554560, 626721627832320, false⟩,
+  ⟨197337524358841, 211433061813044, 615726511554560, 637716744110080, false⟩, ⟨211433061813044, 218480830540145, 615726511554560, 637716744110080, false⟩,
+  ⟨169146449450435, 197337524358841, 615726511554560, 659706976665600, false⟩, ⟨112764299633623, 140955374542029, 615726511554560, 703687441776640, false⟩,
+  ⟨140955374542029, 169146449450435, 615726511554560, 703687441776640, false⟩, ⟨218480830540145, 225528599267247, 626721627832320, 637716744110080, false⟩,
+  ⟨197337524358841, 211433061813044, 637716744110080, 659706976665600, false⟩, ⟨211433061813044, 218480830540145, 637716744110080, 659706976665600, false⟩,
+  ⟨218480830540145, 225528599267247, 637716744110080, 659706976665600, false⟩, ⟨211433061813044, 218480830540145, 659706976665600, 681697209221120, false⟩,
+  ⟨218480830540145, 225528599267247, 659706976665600, 681697209221120, false⟩, ⟨169146449450435, 197337524358841, 659706976665600, 703687441776640, false⟩,
+  ⟨197337524358841, 211433061813044, 659706976665600, 703687441776640, false⟩, ⟨211433061813044, 218480830540145, 681697209221120, 703687441776640, false⟩,
+  ⟨218480830540145, 225528599267247, 681697209221120, 703687441776640, false⟩, ⟨211433061813044, 225528599267247, 703687441776640, 725677674332160, false⟩,
+  ⟨169146449450435, 197337524358841, 703687441776640, 747667906887680, false⟩, ⟨197337524358841, 211433061813044, 703687441776640, 747667906887680, false⟩,
+  ⟨112764299633623, 140955374542029, 703687441776640, 791648371998720, false⟩, ⟨140955374542029, 169146449450435, 703687441776640, 791648371998720, false⟩,
+  ⟨0, 112764299633623, 703687441776640, 879609302220800, false⟩, ⟨211433061813044, 225528599267247, 725677674332160, 747667906887680, false⟩,
+  ⟨211433061813044, 225528599267247, 747667906887680, 769658139443200, false⟩, ⟨169146449450435, 197337524358841, 747667906887680, 791648371998720, false⟩,
+  ⟨197337524358841, 211433061813044, 747667906887680, 791648371998720, false⟩, ⟨211433061813044, 225528599267247, 769658139443200, 791648371998720, false⟩,
+  ⟨211433061813044, 225528599267247, 791648371998720, 813638604554240, false⟩, ⟨169146449450435, 197337524358841, 791648371998720, 835628837109760, false⟩,
+  ⟨197337524358841, 211433061813044, 791648371998720, 835628837109760, false⟩, ⟨112764299633623, 169146449450435, 791648371998720, 879609302220800, false⟩,
+  ⟨211433061813044, 225528599267247, 813638604554240, 835628837109760, false⟩, ⟨169146449450435, 197337524358841, 835628837109760, 879609302220800, false⟩,
+  ⟨197337524358841, 211433061813044, 835628837109760, 879609302220800, false⟩, ⟨211433061813044, 225528599267247, 835628837109760, 879609302220800, false⟩,
+  ⟨197337524358841, 225528599267247, 879609302220800, 923589767331840, false⟩, ⟨112764299633623, 169146449450435, 879609302220800, 967570232442880, false⟩,
+  ⟨169146449450435, 197337524358841, 879609302220800, 967570232442880, false⟩, ⟨0, 112764299633623, 879609302220800, 1055531162664960, false⟩,
+  ⟨197337524358841, 225528599267247, 923589767331840, 967570232442880, false⟩, ⟨197337524358841, 225528599267247, 967570232442880, 1011550697553920, false⟩,
+  ⟨112764299633623, 169146449450435, 967570232442880, 1055531162664960, false⟩, ⟨169146449450435, 197337524358841, 967570232442880, 1055531162664960, false⟩,
+  ⟨197337524358841, 225528599267247, 1011550697553920, 1055531162664960, false⟩, ⟨112764299633623, 169146449450435, 1055531162664960, 1143492092887040, false⟩,
+  ⟨169146449450435, 197337524358841, 1055531162664960, 1143492092887040, false⟩, ⟨197337524358841, 225528599267247, 1055531162664960, 1143492092887040, false⟩,
+  ⟨0, 112764299633623, 1055531162664960, 1407374883553280, false⟩, ⟨112764299633623, 169146449450435, 1143492092887040, 1231453023109120, false⟩,
+  ⟨169146449450435, 197337524358841, 1143492092887040, 1231453023109120, false⟩, ⟨197337524358841, 225528599267247, 1143492092887040, 1231453023109120, false⟩,
+  ⟨112764299633623, 225528599267247, 1231453023109120, 1407374883553280, false⟩, ⟨169146449450435, 225528599267247, 1407374883553280, 1495335813775360, false⟩,
+  ⟨112764299633623, 169146449450435, 1407374883553280, 1583296743997440, false⟩, ⟨0, 112764299633623, 1407374883553280, 1759218604441600, false⟩,
+  ⟨169146449450435, 225528599267247, 1495335813775360, 1583296743997440, false⟩, ⟨112764299633623, 225528599267247, 1583296743997440, 1759218604441600, false⟩
+] ++
+[
+  ⟨112764299633623, 225528599267247, 1759218604441600, 1935140464885760, false⟩, ⟨0, 112764299633623, 1759218604441600, 2111062325329920, false⟩,
+  ⟨112764299633623, 225528599267247, 1935140464885760, 2111062325329920, false⟩, ⟨0, 225528599267247, 2111062325329920, 2462906046218240, false⟩,
+  ⟨0, 112764299633623, 2462906046218240, 2814749767106560, false⟩, ⟨112764299633623, 225528599267247, 2462906046218240, 2814749767106560, false⟩
+]
+
+private lemma cap_IO_pos_decide :
+    checkRectCover
+      (checkCapCell (evCap0 false).px (capQ_iv false) (capCz_iv false) (capSinθ_iv false)
+        false true 1 (capθ_iv false).hi (Iv.ofRat 46 100) false)
+      0 (capθ_iv false).hi (0) (2814749767106560) cap_IO_pos_slabs cap_IO_pos_cells = true := by
+  decide +kernel
+
+lemma capCert_IO_pos :
+    ∀ φ u : ℝ, (⟨0, (capθ_iv false).hi⟩ : Iv).Mem φ → (⟨0, 2814749767106560⟩ : Iv).Mem u →
+      (false = true → Real.pi ≤ capQ false * (capΘ false - φ) + vMaxReal false * u) →
+      φ ≤ capΘ false →
+      4 < ‖bfPos false 1 φ - strandPos true 1 u‖ ^ 2 :=
+  dist_sq_gt_four_of_capCover cap_IO_pos_decide
 
 end TightKnotC22b

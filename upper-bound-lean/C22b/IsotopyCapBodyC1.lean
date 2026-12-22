@@ -238,14 +238,14 @@ lemma ambientIsotopic_pwl2X_interior {lo hi : ℝ} {a1 a2 b1 b2 : ℝ → ℝ �
 
 lemma capX_false_sub_cCenter_lt : |capX false - cCenter| < (1 : ℝ) / 5 := by
   have hx : unwoundX false 0 = capX false := by
-    unfold unwoundX capX; rw [(strand_zero_bdy false 1).2.1, zero_mul, Real.cos_zero, Real.sin_zero]; ring
+    unfold unwoundX capX; rw [(strand_zero_bdy false).2.1, zero_mul, Real.cos_zero, Real.sin_zero]; ring
   have hy : unwoundY false 0 = 0 := by
-    unfold unwoundY; rw [(strand_zero_bdy false 1).2.1, (strand_zero_bdy false 1).1, zero_mul, Real.sin_zero, Real.cos_zero]; ring
+    unfold unwoundY; rw [(strand_zero_bdy false).2.1, (strand_zero_bdy false).1, zero_mul, Real.sin_zero, Real.cos_zero]; ring
   have hb := (unwound_bounds 0).1; rw [hx, hy, zero_pow two_ne_zero, add_zero] at hb
   exact (sq_lt_sq.mp (by linarith : (capX false - cCenter) ^ 2 < ((1 : ℝ) / 5) ^ 2)).trans_eq (abs_of_pos (by norm_num))
 
 lemma body_step4b_rad_align (n : ℕ) (hn : 1 ≤ n) :
-    AmbientIsotopic (bodyStep4aSet n ∪ capsReflected n) (bodyStep4Set n ∪ capsReflected n) := by
+    AmbientIsotopic (bodyStep4aSet n ∪ capsPre n) (bodyStep4Set n ∪ capsPre n) := by
   have hZpos : 0 < paramZ n := by linarith [paramZ_gt_twenty hn]
   have hcc : (14 : ℝ) / 5 < cCenter := cCenter_gt_28
   have hcap_bd : |capX false - cCenter| < (1 : ℝ) / 5 := capX_false_sub_cCenter_lt
@@ -264,9 +264,9 @@ lemma body_step4b_rad_align (n : ℕ) (hn : 1 ≤ n) :
   have hgehi : ∀ z r, (11 : ℝ) / 4 ≤ r → radScale 1 ((11 : ℝ) / 4) (rFrom z) cR0 r = 1 := fun z r hr => by
     unfold radScale; simp only [show ¬ r ≤ 1 by linarith, ↓reduceIte]
     rw [pwl1_of_hi_le (by norm_num) (hrf2 z).le (fun h => by linarith [hrf2 z]) hr, div_self (by linarith)]
-  have hfix_caps : ∀ p ∈ capsReflected n, Fcx cCenter p = p ∧ Fcx (-cCenter) p = p := fun p hp => by
+  have hfix_caps : ∀ p ∈ capsPre n, Fcx cCenter p = p ∧ Fcx (-cCenter) p = p := fun p hp => by
     have hreq : rFrom (p 2) = cR0 := by
-      rcases capsReflected_z_out hp with hle | hge
+      rcases capsPre_z_out n p hp with hle | hge
       · have : aOfZ (p 2) = 0 := by dsimp [aOfZ]; rw [max_eq_left hle, min_eq_right hZpos.le, mul_zero]
         dsimp [rFrom]; rw [this]; exact (outer_at_zero_and_paramU n).2.2.1
       · have : aOfZ (p 2) = paramU n := by dsimp [aOfZ]; rw [max_eq_right (hZpos.le.trans hge), min_eq_left hge, div_mul_cancel₀ _ hZpos.ne']
@@ -274,11 +274,11 @@ lemma body_step4b_rad_align (n : ℕ) (hn : 1 ≤ n) :
     have hsc1 : ∀ r, radScale 1 ((11 : ℝ) / 4) (rFrom (p 2)) cR0 r = 1 := fun r => by
       unfold radScale; split_ifs with hle <;> [rfl; (rw [hreq, pwl1_self, div_self (by linarith)])]
     exact ⟨hfix1 cCenter p (hsc1 _), hfix1 (-cCenter) p (hsc1 _)⟩
-  have h1 := ambientIsotopic_radPwl1_around (cx := cCenter) zero_lt_one (by norm_num) hrf_c continuous_const hrf1 hrf2 hrt1 hrt2 (bodyStep4aSet n ∪ capsReflected n)
-  have h2 := ambientIsotopic_radPwl1_around (cx := -cCenter) zero_lt_one (by norm_num) hrf_c continuous_const hrf1 hrf2 hrt1 hrt2 (Fcx cCenter '' (bodyStep4aSet n ∪ capsReflected n))
-  have himg : Fcx (-cCenter) '' (Fcx cCenter '' (bodyStep4aSet n ∪ capsReflected n)) = bodyStep4Set n ∪ capsReflected n := by
+  have h1 := ambientIsotopic_radPwl1_around (cx := cCenter) zero_lt_one (by norm_num) hrf_c continuous_const hrf1 hrf2 hrt1 hrt2 (bodyStep4aSet n ∪ capsPre n)
+  have h2 := ambientIsotopic_radPwl1_around (cx := -cCenter) zero_lt_one (by norm_num) hrf_c continuous_const hrf1 hrf2 hrt1 hrt2 (Fcx cCenter '' (bodyStep4aSet n ∪ capsPre n))
+  have himg : Fcx (-cCenter) '' (Fcx cCenter '' (bodyStep4aSet n ∪ capsPre n)) = bodyStep4Set n ∪ capsPre n := by
     rw [← Set.image_comp]; unfold bodyStep4aSet bodyStep4Set; simp only [Set.image_union]
-    have hcaps : (Fcx (-cCenter) ∘ Fcx cCenter) '' capsReflected n = capsReflected n := by
+    have hcaps : (Fcx (-cCenter) ∘ Fcx cCenter) '' capsPre n = capsPre n := by
       ext q; exact ⟨by rintro ⟨p, hp, rfl⟩; simp [(hfix_caps p hp).1, (hfix_caps p hp).2, hp], fun hq => ⟨q, hq, by simp [(hfix_caps q hq).1, (hfix_caps q hq).2]⟩⟩
     have hnear_far : ∀ (sgn : ℝ), (sgn = 1 ∨ sgn = -1) → ∀ z,
         Fcx (-cCenter) (Fcx cCenter (mkPt (sgn * capX false) 0 z)) = mkPt (sgn * capX false) 0 z := fun sgn hsgn z => by
@@ -298,8 +298,8 @@ lemma body_step4b_rad_align (n : ℕ) (hn : 1 ≤ n) :
         exact hfix1 (-cCenter) _ (by simp only [Matrix.cons_val_zero, Matrix.cons_val_one, radScale, hr_same, ↓reduceIte])
     have hout_map : ∀ (sgn : ℝ), (sgn = 1 ∨ sgn = -1) → ∀ z ∈ Set.Icc 0 (paramZ n),
         let a := paramU n / paramZ n * z
-        Fcx (-cCenter) (Fcx cCenter (mkPt (sgn * (cCenter - outerRad a * Real.cos a)) (sgn * (outerRad a * Real.sin a)) z)) =
-          mkPt (sgn * (cCenter - cR0 * Real.cos a)) (sgn * (cR0 * Real.sin a)) z := fun sgn hsgn z hz => by
+        Fcx (-cCenter) (Fcx cCenter (mkPt (sgn * (cCenter + outerRad a * Real.cos a)) (sgn * (-(outerRad a * Real.sin a))) z)) =
+          mkPt (sgn * (cCenter + cR0 * Real.cos a)) (sgn * (-(cR0 * Real.sin a))) z := fun sgn hsgn z hz => by
       dsimp only; set a := paramU n / paramZ n * z
       have ha_eq : aOfZ z = a := by dsimp [aOfZ, a]; rw [max_eq_right hz.1, min_eq_right hz.2]
       have hrp_pos : 0 < outerRad a := by linarith [(outerRad_bounds a).1]
@@ -307,27 +307,27 @@ lemma body_step4b_rad_align (n : ℕ) (hn : 1 ≤ n) :
         unfold radScale; simp only [show ¬ outerRad a ≤ 1 by linarith [(outerRad_bounds a).1], ↓reduceIte]
         dsimp [rFrom]; rw [ha_eq, pwl1_at_a (by linarith [(outerRad_bounds a).1]) (fun h => by linarith [(outerRad_bounds a).1])]
       have hhit : ∀ r0 : ℝ, r0 = outerRad a →
-          Fcx (sgn * cCenter) (mkPt (sgn * (cCenter - r0 * Real.cos a)) (sgn * (r0 * Real.sin a)) z) =
-            mkPt (sgn * (cCenter - cR0 * Real.cos a)) (sgn * (cR0 * Real.sin a)) z := fun r0 hr0 => by
+          Fcx (sgn * cCenter) (mkPt (sgn * (cCenter + r0 * Real.cos a)) (sgn * (-(r0 * Real.sin a))) z) =
+            mkPt (sgn * (cCenter + cR0 * Real.cos a)) (sgn * (-(cR0 * Real.sin a))) z := fun r0 hr0 => by
         subst hr0
-        have hrad : Real.sqrt ((sgn * (cCenter - outerRad a * Real.cos a) - sgn * cCenter) ^ 2 + (sgn * (outerRad a * Real.sin a)) ^ 2) = outerRad a := by
-          have hsq : (sgn * (cCenter - outerRad a * Real.cos a) - sgn * cCenter) ^ 2 + (sgn * (outerRad a * Real.sin a)) ^ 2 = outerRad a ^ 2 := by
+        have hrad : Real.sqrt ((sgn * (cCenter + outerRad a * Real.cos a) - sgn * cCenter) ^ 2 + (sgn * (-(outerRad a * Real.sin a))) ^ 2) = outerRad a := by
+          have hsq : (sgn * (cCenter + outerRad a * Real.cos a) - sgn * cCenter) ^ 2 + (sgn * (-(outerRad a * Real.sin a))) ^ 2 = outerRad a ^ 2 := by
             rcases hsgn with rfl | rfl <;> linear_combination outerRad a ^ 2 * Real.cos_sq_add_sin_sq a
           rw [hsq, Real.sqrt_sq hrp_pos.le]
         ext i; fin_cases i
         · change sgn * cCenter + radScale 1 ((11 : ℝ) / 4) (rFrom z) cR0
-              (Real.sqrt ((sgn * (cCenter - outerRad a * Real.cos a) - sgn * cCenter) ^ 2 + (sgn * (outerRad a * Real.sin a)) ^ 2)) *
-              (sgn * (cCenter - outerRad a * Real.cos a) - sgn * cCenter) = sgn * (cCenter - cR0 * Real.cos a)
+              (Real.sqrt ((sgn * (cCenter + outerRad a * Real.cos a) - sgn * cCenter) ^ 2 + (sgn * (-(outerRad a * Real.sin a))) ^ 2)) *
+              (sgn * (cCenter + outerRad a * Real.cos a) - sgn * cCenter) = sgn * (cCenter + cR0 * Real.cos a)
           rw [hrad, hsc_hit]; field_simp [hrp_pos.ne']; ring
         · change radScale 1 ((11 : ℝ) / 4) (rFrom z) cR0
-              (Real.sqrt ((sgn * (cCenter - outerRad a * Real.cos a) - sgn * cCenter) ^ 2 + (sgn * (outerRad a * Real.sin a)) ^ 2)) *
-              (sgn * (outerRad a * Real.sin a)) = sgn * (cR0 * Real.sin a)
+              (Real.sqrt ((sgn * (cCenter + outerRad a * Real.cos a) - sgn * cCenter) ^ 2 + (sgn * (-(outerRad a * Real.sin a))) ^ 2)) *
+              (sgn * (-(outerRad a * Real.sin a))) = sgn * (-(cR0 * Real.sin a))
           rw [hrad, hsc_hit]; field_simp [hrp_pos.ne']
         · rfl
       have hfar : ∀ R : ℝ, (1 : ℝ) < R → R < (11 : ℝ) / 4 →
-          (11 : ℝ) / 4 ≤ Real.sqrt ((sgn * (cCenter - R * Real.cos a) - (-sgn) * cCenter) ^ 2 + (sgn * (R * Real.sin a)) ^ 2) := fun R hR1 hR2 => by
-        have hpos : (11 : ℝ) / 4 ≤ 2 * cCenter - R * Real.cos a := by
-          have := mul_le_of_le_one_right (by linarith : 0 ≤ R) (Real.cos_le_one a); linarith
+          (11 : ℝ) / 4 ≤ Real.sqrt ((sgn * (cCenter + R * Real.cos a) - (-sgn) * cCenter) ^ 2 + (sgn * (-(R * Real.sin a))) ^ 2) := fun R hR1 hR2 => by
+        have hpos : (11 : ℝ) / 4 ≤ 2 * cCenter + R * Real.cos a := by
+          have := mul_le_mul_of_nonneg_left (Real.neg_one_le_cos a) (by linarith : 0 ≤ R); linarith
         refine (Real.sqrt_sq (by norm_num)).symm.trans_le (Real.sqrt_le_sqrt ?_)
         rcases hsgn with rfl | rfl <;> nlinarith [sq_nonneg (R * Real.sin a)]
       rcases hsgn with rfl | rfl
@@ -336,8 +336,8 @@ lemma body_step4b_rad_align (n : ℕ) (hn : 1 ≤ n) :
         simp only [one_mul]; rw [hA]; exact hfix1 (-cCenter) _ (hgehi _ _ hB)
       · have hA := hfar (outerRad a) (by linarith [(outerRad_bounds a).1]) (by linarith [(outerRad_bounds a).2])
         simp only [neg_one_mul, neg_neg, one_mul] at hA
-        have hB := hhit (outerRad a) rfl; simp only [neg_one_mul] at hB
-        simp only [neg_one_mul]; rw [hfix1 cCenter _ (hgehi _ _ hA)]; exact hB
+        have hB := hhit (outerRad a) rfl; simp only [neg_one_mul, neg_neg] at hB
+        simp only [neg_one_mul, neg_neg]; rw [hfix1 cCenter _ (hgehi _ _ hA)]; exact hB
     have hi : ∀ (sgn : ℝ), (sgn = 1 ∨ sgn = -1) →
         (Fcx (-cCenter) ∘ Fcx cCenter) '' {q | ∃ z ∈ Set.Icc 0 (paramZ n), q = mkPt (sgn * capX false) 0 z} =
           {q | ∃ z ∈ Set.Icc 0 (paramZ n), q = mkPt (sgn * capX false) 0 z} := fun sgn hsgn => by
@@ -345,14 +345,14 @@ lemma body_step4b_rad_align (n : ℕ) (hn : 1 ≤ n) :
         by rintro ⟨z, hz, rfl⟩; exact ⟨_, ⟨z, hz, rfl⟩, hnear_far sgn hsgn z⟩⟩
     have ho : ∀ (sgn : ℝ), (sgn = 1 ∨ sgn = -1) →
         (Fcx (-cCenter) ∘ Fcx cCenter) '' {q | ∃ z ∈ Set.Icc 0 (paramZ n), let a := paramU n / paramZ n * z;
-            q = mkPt (sgn * (cCenter - outerRad a * Real.cos a)) (sgn * (outerRad a * Real.sin a)) z} =
+            q = mkPt (sgn * (cCenter + outerRad a * Real.cos a)) (sgn * (-(outerRad a * Real.sin a))) z} =
           {q | ∃ z ∈ Set.Icc 0 (paramZ n), let a := paramU n / paramZ n * z;
-            q = mkPt (sgn * (cCenter - cR0 * Real.cos a)) (sgn * (cR0 * Real.sin a)) z} := fun sgn hsgn => by
+            q = mkPt (sgn * (cCenter + cR0 * Real.cos a)) (sgn * (-(cR0 * Real.sin a))) z} := fun sgn hsgn => by
       ext q; exact ⟨by rintro ⟨_, ⟨z, hz, rfl⟩, rfl⟩; exact ⟨z, hz, hout_map sgn hsgn z hz⟩,
         by rintro ⟨z, hz, rfl⟩; exact ⟨_, ⟨z, hz, rfl⟩, hout_map sgn hsgn z hz⟩⟩
     have hiP := hi 1 (Or.inl rfl); have hiM := hi (-1) (Or.inr rfl)
     have hoP := ho 1 (Or.inl rfl); have hoM := ho (-1) (Or.inr rfl)
-    simp only [one_mul, neg_one_mul] at hiP hiM hoP hoM
+    simp only [one_mul, neg_one_mul, neg_neg] at hiP hiM hoP hoM
     rw [hcaps, hiP, hiM, hoP, hoM]
   exact ambientIsotopic_trans h1 (himg ▸ h2)
 

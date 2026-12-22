@@ -38,8 +38,8 @@ def AmbientIsotopic (S₁ S₂ : Set R3) : Prop :=
       Continuous G ∧ (∀ x, G (H s x) = x) ∧ (∀ x, H s (G x) = x)) ∧
     H 1 '' S₁ = S₂
 
-noncomputable def c22bLimBound : ℝ := (706780 : ℝ) / 100000
+noncomputable def c22bLimBound : ℝ := (69688 : ℝ) / 10000
 
-noncomputable def c22bCapOverhead : ℝ := (1352 : ℝ) / 10
+noncomputable def c22bCapOverhead : ℝ := 145
 
 end TightKnotC22b

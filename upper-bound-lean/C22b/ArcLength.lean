@@ -87,14 +87,16 @@ lemma arcLen_strand_neg_cs (o : Bool) (u : ℝ) :
 inductive RawPt (n : ℕ) where
   | strand (o : Bool) (cs : Int) (hcs : cs = 1 ∨ cs = -1) (u : ℝ) (hu : u ∈ Set.Icc 0 (paramU n))
   | bf (o : Bool) (cs : Int) (hcs : cs = 1 ∨ cs = -1) (φ : ℝ) (hφ : φ ∈ Set.Icc 0 (capΘ o))
+  | br (o : Bool) (s : ℝ) (hs : s ∈ Set.Icc 0 z2Off)
   | bs (o : Bool) (α : ℝ) (hα : α ∈ Set.Icc 0 Real.pi)
   | tf (o : Bool) (cs : Int) (hcs : cs = 1 ∨ cs = -1) (φ : ℝ) (hφ : φ ∈ Set.Icc 0 (capΘ o))
-  | tv (o : Bool) (cs : Int) (hcs : cs = 1 ∨ cs = -1) (s : ℝ) (hs : s ∈ Set.Icc 0 (capZstar - capZ o))
+  | tv (o : Bool) (cs : Int) (hcs : cs = 1 ∨ cs = -1) (s : ℝ) (hs : s ∈ Set.Icc 0 (tvLen o cs))
   | ts (second : Bool) (α : ℝ) (hα : α ∈ Set.Icc 0 Real.pi)
 
 noncomputable def RawPt.pos {n : ℕ} : RawPt n → R3
   | .strand o cs _ u _ => strandPos o cs u
   | .bf o cs _ φ _ => bfPos o cs φ
+  | .br o s _ => brPos o s
   | .bs o α _ => bsPos o α
   | .tf o cs _ φ _ => tfPos n o cs φ
   | .tv o cs _ s _ => tvPos n o cs s
@@ -106,85 +108,118 @@ noncomputable def RawPt.param {n : ℕ} (_hn : 1 ≤ n) : RawPt n → ℝ
     let Li := arcLenFn (strandVel false 1) (paramU n)
     let Fo := capQ true * capΘ true
     let Fi := capQ false * capΘ false
-    let Vo := capZstar - capZ true
-    let Vi := capZstar - capZ false
-    let Ts := (capNormUp / 2) * Real.pi
+    let Vo1 := tvLen true 1
+    let Vo2 := tvLen true (-1)
+    let Vi1 := tvLen false 1
+    let Vi2 := tvLen false (-1)
+    let Ts0 := (capNormUp false / 2) * Real.pi
+    let Ts1 := (capNormUp true / 2) * Real.pi
     let Bi := capD false * Real.pi
     match o, decide (cs = 1) with
     | true, true   => arcLenFn (strandVel true 1) u
-    | false, false => Lo + Fo + Vo + Ts + Vi + Fi + (Li - arcLenFn (strandVel false 1) u)
-    | false, true  => Lo + Fo + Vo + Ts + Vi + Fi + Li + Fi + Bi + Fi + arcLenFn (strandVel false 1) u
-    | true, false  => Lo + Fo + Vo + Ts + Vi + Fi + Li + Fi + Bi + Fi + Li + Fi + Vi + Ts + Vo + Fo +
+    | false, false => Lo + Fo + Vo1 + Ts0 + Vi2 + Fi + (Li - arcLenFn (strandVel false 1) u)
+    | false, true  => Lo + Fo + Vo1 + Ts0 + Vi2 + Fi + Li + Fi + z2Off + Bi + Fi + arcLenFn (strandVel false 1) u
+    | true, false  => Lo + Fo + Vo1 + Ts0 + Vi2 + Fi + Li + Fi + z2Off + Bi + Fi + Li + Fi + Vi1 + Ts1 + Vo2 + Fo +
                         (Lo - arcLenFn (strandVel true 1) u)
   | .tf o cs _ φ _ =>
     let Lo := arcLenFn (strandVel true 1) (paramU n)
     let Li := arcLenFn (strandVel false 1) (paramU n)
     let Fo := capQ true * capΘ true
     let Fi := capQ false * capΘ false
-    let Vo := capZstar - capZ true
-    let Vi := capZstar - capZ false
-    let Ts := (capNormUp / 2) * Real.pi
+    let Vo1 := tvLen true 1
+    let Vo2 := tvLen true (-1)
+    let Vi1 := tvLen false 1
+    let Vi2 := tvLen false (-1)
+    let Ts0 := (capNormUp false / 2) * Real.pi
+    let Ts1 := (capNormUp true / 2) * Real.pi
     let Bi := capD false * Real.pi
     match o, decide (cs = 1) with
     | true, true   => Lo + (Fo - capQ true * φ)
-    | false, false => Lo + Fo + Vo + Ts + Vi + capQ false * φ
-    | false, true  => Lo + Fo + Vo + Ts + Vi + Fi + Li + Fi + Bi + Fi + Li + (Fi - capQ false * φ)
-    | true, false  => Lo + Fo + Vo + Ts + Vi + Fi + Li + Fi + Bi + Fi + Li + Fi + Vi + Ts + Vo + capQ true * φ
+    | false, false => Lo + Fo + Vo1 + Ts0 + Vi2 + capQ false * φ
+    | false, true  => Lo + Fo + Vo1 + Ts0 + Vi2 + Fi + Li + Fi + z2Off + Bi + Fi + Li + (Fi - capQ false * φ)
+    | true, false  => Lo + Fo + Vo1 + Ts0 + Vi2 + Fi + Li + Fi + z2Off + Bi + Fi + Li + Fi + Vi1 + Ts1 + Vo2 + capQ true * φ
   | .tv o cs _ s _ =>
     let Lo := arcLenFn (strandVel true 1) (paramU n)
     let Li := arcLenFn (strandVel false 1) (paramU n)
     let Fo := capQ true * capΘ true
     let Fi := capQ false * capΘ false
-    let Vo := capZstar - capZ true
-    let Vi := capZstar - capZ false
-    let Ts := (capNormUp / 2) * Real.pi
+    let Vo1 := tvLen true 1
+    let Vo2 := tvLen true (-1)
+    let Vi1 := tvLen false 1
+    let Vi2 := tvLen false (-1)
+    let Ts0 := (capNormUp false / 2) * Real.pi
+    let Ts1 := (capNormUp true / 2) * Real.pi
     let Bi := capD false * Real.pi
     match o, decide (cs = 1) with
     | true, true   => Lo + Fo + s
-    | false, false => Lo + Fo + Vo + Ts + (Vi - s)
-    | false, true  => Lo + Fo + Vo + Ts + Vi + Fi + Li + Fi + Bi + Fi + Li + Fi + s
-    | true, false  => Lo + Fo + Vo + Ts + Vi + Fi + Li + Fi + Bi + Fi + Li + Fi + Vi + Ts + (Vo - s)
+    | false, false => Lo + Fo + Vo1 + Ts0 + (Vi2 - s)
+    | false, true  => Lo + Fo + Vo1 + Ts0 + Vi2 + Fi + Li + Fi + z2Off + Bi + Fi + Li + Fi + s
+    | true, false  => Lo + Fo + Vo1 + Ts0 + Vi2 + Fi + Li + Fi + z2Off + Bi + Fi + Li + Fi + Vi1 + Ts1 + (Vo2 - s)
   | .ts second α _ =>
     let Lo := arcLenFn (strandVel true 1) (paramU n)
     let Li := arcLenFn (strandVel false 1) (paramU n)
     let Fo := capQ true * capΘ true
     let Fi := capQ false * capΘ false
-    let Vo := capZstar - capZ true
-    let Vi := capZstar - capZ false
-    let Ts := (capNormUp / 2) * Real.pi
+    let Vo1 := tvLen true 1
+    let Vi1 := tvLen false 1
+    let Vi2 := tvLen false (-1)
+    let Ts0 := (capNormUp false / 2) * Real.pi
+    let Ts1 := (capNormUp true / 2) * Real.pi
     let Bi := capD false * Real.pi
     if second then
-      Lo + Fo + Vo + Ts + Vi + Fi + Li + Fi + Bi + Fi + Li + Fi + Vi + (Ts - (capNormUp / 2) * α)
+      Lo + Fo + Vo1 + Ts0 + Vi2 + Fi + Li + Fi + z2Off + Bi + Fi + Li + Fi + Vi1 + (Ts1 - (capNormUp true / 2) * α)
     else
-      Lo + Fo + Vo + (capNormUp / 2) * α
+      Lo + Fo + Vo1 + (capNormUp false / 2) * α
   | .bf o cs _ φ _ =>
     let Lo := arcLenFn (strandVel true 1) (paramU n)
     let Li := arcLenFn (strandVel false 1) (paramU n)
     let Fo := capQ true * capΘ true
     let Fi := capQ false * capΘ false
-    let Vo := capZstar - capZ true
-    let Vi := capZstar - capZ false
-    let Ts := (capNormUp / 2) * Real.pi
+    let Vo1 := tvLen true 1
+    let Vo2 := tvLen true (-1)
+    let Vi1 := tvLen false 1
+    let Vi2 := tvLen false (-1)
+    let Ts0 := (capNormUp false / 2) * Real.pi
+    let Ts1 := (capNormUp true / 2) * Real.pi
     let Bi := capD false * Real.pi
     let Bo := capD true * Real.pi
     match o, decide (cs = 1) with
-    | false, false => Lo + Fo + Vo + Ts + Vi + Fi + Li + (Fi - capQ false * φ)
-    | false, true  => Lo + Fo + Vo + Ts + Vi + Fi + Li + Fi + Bi + capQ false * φ
-    | true, false  => Lo + Fo + Vo + Ts + Vi + Fi + Li + Fi + Bi + Fi + Li + Fi + Vi + Ts + Vo + Fo + Lo + (Fo - capQ true * φ)
-    | true, true   => Lo + Fo + Vo + Ts + Vi + Fi + Li + Fi + Bi + Fi + Li + Fi + Vi + Ts + Vo + Fo + Lo + Fo + Bo + capQ true * φ
+    | false, false => Lo + Fo + Vo1 + Ts0 + Vi2 + Fi + Li + (Fi - capQ false * φ)
+    | false, true  => Lo + Fo + Vo1 + Ts0 + Vi2 + Fi + Li + Fi + z2Off + Bi + capQ false * φ
+    | true, false  => Lo + Fo + Vo1 + Ts0 + Vi2 + Fi + Li + Fi + z2Off + Bi + Fi + Li + Fi + Vi1 + Ts1 + Vo2 + Fo + Lo + (Fo - capQ true * φ)
+    | true, true   => Lo + Fo + Vo1 + Ts0 + Vi2 + Fi + Li + Fi + z2Off + Bi + Fi + Li + Fi + Vi1 + Ts1 + Vo2 + Fo + Lo + Fo + z2Off + Bo + capQ true * φ
+  | .br o s _ =>
+    let Lo := arcLenFn (strandVel true 1) (paramU n)
+    let Li := arcLenFn (strandVel false 1) (paramU n)
+    let Fo := capQ true * capΘ true
+    let Fi := capQ false * capΘ false
+    let Vo1 := tvLen true 1
+    let Vo2 := tvLen true (-1)
+    let Vi1 := tvLen false 1
+    let Vi2 := tvLen false (-1)
+    let Ts0 := (capNormUp false / 2) * Real.pi
+    let Ts1 := (capNormUp true / 2) * Real.pi
+    let Bi := capD false * Real.pi
+    if o then
+      Lo + Fo + Vo1 + Ts0 + Vi2 + Fi + Li + Fi + z2Off + Bi + Fi + Li + Fi + Vi1 + Ts1 + Vo2 + Fo + Lo + Fo + s
+    else
+      Lo + Fo + Vo1 + Ts0 + Vi2 + Fi + Li + Fi + s
   | .bs o α _ =>
     let Lo := arcLenFn (strandVel true 1) (paramU n)
     let Li := arcLenFn (strandVel false 1) (paramU n)
     let Fo := capQ true * capΘ true
     let Fi := capQ false * capΘ false
-    let Vo := capZstar - capZ true
-    let Vi := capZstar - capZ false
-    let Ts := (capNormUp / 2) * Real.pi
+    let Vo1 := tvLen true 1
+    let Vo2 := tvLen true (-1)
+    let Vi1 := tvLen false 1
+    let Vi2 := tvLen false (-1)
+    let Ts0 := (capNormUp false / 2) * Real.pi
+    let Ts1 := (capNormUp true / 2) * Real.pi
     let Bi := capD false * Real.pi
     if o then
-      Lo + Fo + Vo + Ts + Vi + Fi + Li + Fi + Bi + Fi + Li + Fi + Vi + Ts + Vo + Fo + Lo + Fo + capD true * α
+      Lo + Fo + Vo1 + Ts0 + Vi2 + Fi + Li + Fi + z2Off + Bi + Fi + Li + Fi + Vi1 + Ts1 + Vo2 + Fo + Lo + Fo + z2Off + capD true * α
     else
-      Lo + Fo + Vo + Ts + Vi + Fi + Li + Fi + capD false * α
+      Lo + Fo + Vo1 + Ts0 + Vi2 + Fi + Li + Fi + z2Off + capD false * α
 
 private lemma append_split (P Q : ArcPiece) (hp hv) {s : ℝ}
     (hs : s ∈ Set.Icc 0 (P.append Q hp hv).len) :
@@ -213,11 +248,8 @@ lemma decodeRaw {n : ℕ} (hn : 1 ≤ n) {s : ℝ} (hs : s ∈ Set.Icc 0 (rawLoo
     · rw [← arcLen_strand_neg_cs]; exact hsp.2
   have hQ_pos := capQ_pos
   have hD_pos := capD_pos
-  have hN_pos : 0 < capNormUp / 2 := by linarith [capNormUp_pos]
-  have hLo_neg : (pieceStrand n hn true (-1) (Or.inr rfl)).len = arcLenFn (strandVel true 1) (paramU n) :=
-    arcLen_strand_neg_cs true (paramU n)
-  have hLi_neg : (pieceStrand n hn false (-1) (Or.inr rfl)).len = arcLenFn (strandVel false 1) (paramU n) :=
-    arcLen_strand_neg_cs false (paramU n)
+  have hN0_pos : 0 < capNormUp false / 2 := by linarith [capNormUp_pos false]
+  have hN1_pos : 0 < capNormUp true / 2 := by linarith [capNormUp_pos true]
   unfold rawLoop at hs ⊢
   rcases append_split _ _ _ _ hs with ⟨hAB, hposAB⟩ | ⟨sCD, hsCD, rfl, hposCD⟩
   · rw [hposAB]
@@ -243,13 +275,13 @@ lemma decodeRaw {n : ℕ} (hn : 1 ≤ n) {s : ℝ} (hs : s ∈ Set.Icc 0 (rawLoo
               by rw [hp2]; simp only [RawPt.pos, pieceTV, ArcPiece.ofConstSpeed, div_one], ?_⟩
             simp [RawPt.param, ArcPiece.append, ArcPiece.reverse, pieceStrand, ArcPiece.ofSmooth,
               pieceTF, ArcPiece.ofConstSpeed]
-        · refine ⟨.ts false (t3 / (capNormUp / 2))
-            ⟨div_nonneg ht3.1 hN_pos.le, (div_le_iff₀ hN_pos).mpr (by simpa [pieceTS, ArcPiece.ofConstSpeed, mul_comm] using ht3.2)⟩,
+        · refine ⟨.ts false (t3 / (capNormUp false / 2))
+            ⟨div_nonneg ht3.1 hN0_pos.le, (div_le_iff₀ hN0_pos).mpr (by simpa [pieceTS, ArcPiece.ofConstSpeed, mul_comm] using ht3.2)⟩,
             by rw [hp3]; rfl, ?_⟩
           simp only [RawPt.param, Bool.false_eq_true, ↓reduceIte, ArcPiece.append, ArcPiece.reverse,
             pieceStrand, ArcPiece.ofSmooth, pieceTF, pieceTV, ArcPiece.ofConstSpeed, one_mul]
-          field_simp [capNormUp_pos.ne']
-      · refine ⟨.tv false (-1) (Or.inr rfl) ((capZstar - capZ false) - t4)
+          field_simp [(capNormUp_pos false).ne']
+      · refine ⟨.tv false (-1) (Or.inr rfl) (tvLen false (-1) - t4)
           ⟨by simp [ArcPiece.reverse, pieceTV, ArcPiece.ofConstSpeed] at ht4; linarith [ht4.2],
            by linarith [ht4.1]⟩,
           by rw [hp4]; simp only [RawPt.pos, ArcPiece.reverse, pieceTV, ArcPiece.ofConstSpeed, one_mul, div_one], ?_⟩
@@ -258,50 +290,57 @@ lemma decodeRaw {n : ℕ} (hn : 1 ≤ n) {s : ℝ} (hs : s ∈ Set.Icc 0 (rawLoo
     · rw [hposB]; unfold quadB at hsB ⊢
       rcases append_split _ _ _ _ hsB with ⟨h58, hp58⟩ | ⟨t9, ht9, rfl, hp9⟩
       · rw [hp58]
-        rcases append_split _ _ _ _ h58 with ⟨h57, hp57⟩ | ⟨t8, ht8, rfl, hp8⟩
-        · rw [hp57]
-          rcases append_split _ _ _ _ h57 with ⟨h56, hp56⟩ | ⟨t7, ht7, rfl, hp7⟩
-          · rw [hp56]
-            rcases append_split _ _ _ _ h56 with ⟨h5, hp5⟩ | ⟨t6, ht6, rfl, hp6⟩
-            · refine ⟨.tf false (-1) (Or.inr rfl) (sB / capQ false)
-                ⟨div_nonneg h5.1 (hQ_pos false).le, (div_le_iff₀ (hQ_pos false)).mpr (by simpa [pieceTF, ArcPiece.ofConstSpeed, mul_comm] using h5.2)⟩,
-                by rw [hp5]; rfl, ?_⟩
+        rcases append_split _ _ _ _ h58 with ⟨h57b, hp57b⟩ | ⟨t8, ht8, rfl, hp8⟩
+        · rw [hp57b]
+          rcases append_split _ _ _ _ h57b with ⟨h57, hp57⟩ | ⟨t7b, ht7b, rfl, hp7b⟩
+          · rw [hp57]
+            rcases append_split _ _ _ _ h57 with ⟨h56, hp56⟩ | ⟨t7, ht7, rfl, hp7⟩
+            · rw [hp56]
+              rcases append_split _ _ _ _ h56 with ⟨h5, hp5⟩ | ⟨t6, ht6, rfl, hp6⟩
+              · refine ⟨.tf false (-1) (Or.inr rfl) (sB / capQ false)
+                  ⟨div_nonneg h5.1 (hQ_pos false).le, (div_le_iff₀ (hQ_pos false)).mpr (by simpa [pieceTF, ArcPiece.ofConstSpeed, mul_comm] using h5.2)⟩,
+                  by rw [hp5]; rfl, ?_⟩
+                simp only [RawPt.param, quadA, ArcPiece.append, ArcPiece.reverse, pieceStrand,
+                  ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, ArcPiece.ofConstSpeed,
+                  show decide ((-1 : Int) = 1) = false by decide, one_mul]
+                field_simp [(hQ_pos false).ne']
+              · have ht6' : (pieceStrand n hn false (-1) (Or.inr rfl)).len - t6 ∈
+                    Set.Icc 0 (pieceStrand n hn false (-1) (Or.inr rfl)).len := by
+                  simp only [ArcPiece.reverse] at ht6
+                  exact ⟨by linarith [ht6.2], by linarith [ht6.1]⟩
+                rcases hstrand_dec false (-1) (Or.inr rfl) _ ht6' with ⟨u, hu, hpu, htu⟩
+                refine ⟨.strand false (-1) (Or.inr rfl) u hu, by rw [hp6]; exact hpu.symm, ?_⟩
+                simp only [RawPt.param, quadA, ArcPiece.append, ArcPiece.reverse, pieceStrand,
+                  ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, ArcPiece.ofConstSpeed,
+                  show decide ((-1 : Int) = 1) = false by decide, one_mul]
+                rw [htu]
+                simp only [pieceStrand, ArcPiece.ofSmooth, arcLen_strand_neg_cs]; ring
+            · refine ⟨.bf false (-1) (Or.inr rfl) (capΘ false - t7 / capQ false)
+                ⟨by rw [sub_nonneg, div_le_iff₀ (hQ_pos false)]; simp only [ArcPiece.reverse, pieceBF, ArcPiece.ofConstSpeed] at ht7; linarith [ht7.2],
+                 by linarith [div_nonneg ht7.1 (hQ_pos false).le]⟩,
+                by rw [hp7]; simp only [RawPt.pos, ArcPiece.reverse, pieceBF, ArcPiece.ofConstSpeed, sub_div,
+                  mul_div_cancel_left₀ _ (hQ_pos false).ne'], ?_⟩
               simp only [RawPt.param, quadA, ArcPiece.append, ArcPiece.reverse, pieceStrand,
                 ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, ArcPiece.ofConstSpeed,
-                show decide ((-1 : Int) = 1) = false by decide, one_mul]
-              field_simp [(hQ_pos false).ne']
-            · have ht6' : (pieceStrand n hn false (-1) (Or.inr rfl)).len - t6 ∈
-                  Set.Icc 0 (pieceStrand n hn false (-1) (Or.inr rfl)).len := by
-                simp only [ArcPiece.reverse] at ht6
-                exact ⟨by linarith [ht6.2], by linarith [ht6.1]⟩
-              rcases hstrand_dec false (-1) (Or.inr rfl) _ ht6' with ⟨u, hu, hpu, htu⟩
-              refine ⟨.strand false (-1) (Or.inr rfl) u hu, by rw [hp6]; exact hpu.symm, ?_⟩
-              simp only [RawPt.param, quadA, ArcPiece.append, ArcPiece.reverse, pieceStrand,
-                ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, ArcPiece.ofConstSpeed,
-                show decide ((-1 : Int) = 1) = false by decide, one_mul]
-              rw [htu]
-              simp only [pieceStrand, ArcPiece.ofSmooth, arcLen_strand_neg_cs]; ring
-          · refine ⟨.bf false (-1) (Or.inr rfl) (capΘ false - t7 / capQ false)
-              ⟨by rw [sub_nonneg, div_le_iff₀ (hQ_pos false)]; simp only [ArcPiece.reverse, pieceBF, ArcPiece.ofConstSpeed] at ht7; linarith [ht7.2],
-               by linarith [div_nonneg ht7.1 (hQ_pos false).le]⟩,
-              by rw [hp7]; simp only [RawPt.pos, ArcPiece.reverse, pieceBF, ArcPiece.ofConstSpeed, sub_div,
-                mul_div_cancel_left₀ _ (hQ_pos false).ne'], ?_⟩
+                show decide ((-1 : Int) = 1) = false by decide, one_mul, arcLen_strand_neg_cs]
+              field_simp [(hQ_pos false).ne']; ring
+          · refine ⟨.br false t7b (by simpa [pieceBR, ArcPiece.ofConstSpeed] using ht7b),
+              by rw [hp7b]; simp only [RawPt.pos, pieceBR, ArcPiece.ofConstSpeed, div_one], ?_⟩
             simp only [RawPt.param, quadA, ArcPiece.append, ArcPiece.reverse, pieceStrand,
-              ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, ArcPiece.ofConstSpeed,
-              show decide ((-1 : Int) = 1) = false by decide, one_mul, arcLen_strand_neg_cs]
-            field_simp [(hQ_pos false).ne']; ring
+              ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, ArcPiece.ofConstSpeed,
+              Bool.false_eq_true, ↓reduceIte, one_mul, arcLen_strand_neg_cs]; ring
         · refine ⟨.bs false (t8 / capD false)
             ⟨div_nonneg ht8.1 (hD_pos false).le, (div_le_iff₀ (hD_pos false)).mpr (by simpa [pieceBS, ArcPiece.ofConstSpeed, mul_comm] using ht8.2)⟩,
             by rw [hp8]; rfl, ?_⟩
           simp only [RawPt.param, quadA, ArcPiece.append, ArcPiece.reverse, pieceStrand,
-            ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, ArcPiece.ofConstSpeed,
+            ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBR, ArcPiece.ofConstSpeed,
             Bool.false_eq_true, ↓reduceIte, one_mul, arcLen_strand_neg_cs]
           field_simp [(hD_pos false).ne']; ring
       · refine ⟨.bf false 1 (Or.inl rfl) (t9 / capQ false)
           ⟨div_nonneg ht9.1 (hQ_pos false).le, (div_le_iff₀ (hQ_pos false)).mpr (by simpa [pieceBF, ArcPiece.ofConstSpeed, mul_comm] using ht9.2)⟩,
           by rw [hp9]; rfl, ?_⟩
         simp only [RawPt.param, quadA, ArcPiece.append, ArcPiece.reverse, pieceStrand,
-          ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBS, ArcPiece.ofConstSpeed,
+          ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBR, pieceBS, ArcPiece.ofConstSpeed,
           decide_true, one_mul, arcLen_strand_neg_cs]
         field_simp [(hQ_pos false).ne']; ring
   · rw [hposCD]
@@ -317,7 +356,7 @@ lemma decodeRaw {n : ℕ} (hn : 1 ≤ n) {s : ℝ} (hs : s ∈ Set.Icc 0 (rawLoo
             · rcases hstrand_dec false 1 (Or.inl rfl) sCD h10 with ⟨u, hu, hpu, htu⟩
               refine ⟨.strand false 1 (Or.inl rfl) u hu, by rw [hp10, hpu]; rfl, ?_⟩
               simp only [RawPt.param, quadA, quadB, ArcPiece.append, ArcPiece.reverse, pieceStrand,
-                ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBS, ArcPiece.ofConstSpeed,
+                ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBR, pieceBS, ArcPiece.ofConstSpeed,
                 decide_true, one_mul, arcLen_strand_neg_cs, htu]; ring
             · refine ⟨.tf false 1 (Or.inl rfl) (capΘ false - t11 / capQ false)
                 ⟨by rw [sub_nonneg, div_le_iff₀ (hQ_pos false)]; simp only [ArcPiece.reverse, pieceTF, ArcPiece.ofConstSpeed] at ht11; linarith [ht11.2],
@@ -325,77 +364,84 @@ lemma decodeRaw {n : ℕ} (hn : 1 ≤ n) {s : ℝ} (hs : s ∈ Set.Icc 0 (rawLoo
                 by rw [hp11]; simp only [RawPt.pos, ArcPiece.reverse, pieceTF, ArcPiece.ofConstSpeed, sub_div,
                   mul_div_cancel_left₀ _ (hQ_pos false).ne'], ?_⟩
               simp only [RawPt.param, quadA, quadB, ArcPiece.append, ArcPiece.reverse, pieceStrand,
-                ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBS, ArcPiece.ofConstSpeed,
+                ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBR, pieceBS, ArcPiece.ofConstSpeed,
                 decide_true, one_mul, arcLen_strand_neg_cs]
               field_simp [(hQ_pos false).ne']; ring
           · refine ⟨.tv false 1 (Or.inl rfl) t12 (by simpa [pieceTV, ArcPiece.ofConstSpeed] using ht12),
               by rw [hp12]; simp only [RawPt.pos, pieceTV, ArcPiece.ofConstSpeed, div_one], ?_⟩
             simp only [RawPt.param, quadA, quadB, ArcPiece.append, ArcPiece.reverse, pieceStrand,
-              ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBS, ArcPiece.ofConstSpeed,
+              ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBR, pieceBS, ArcPiece.ofConstSpeed,
               decide_true, one_mul, arcLen_strand_neg_cs]; ring
-        · refine ⟨.ts true (Real.pi - t13 / (capNormUp / 2))
-            ⟨by rw [sub_nonneg, div_le_iff₀ hN_pos]; simpa [ArcPiece.reverse, pieceTS, ArcPiece.ofConstSpeed, mul_comm] using ht13.2,
-             by linarith [div_nonneg ht13.1 hN_pos.le]⟩,
+        · refine ⟨.ts true (Real.pi - t13 / (capNormUp true / 2))
+            ⟨by rw [sub_nonneg, div_le_iff₀ hN1_pos]; simpa [ArcPiece.reverse, pieceTS, ArcPiece.ofConstSpeed, mul_comm] using ht13.2,
+             by linarith [div_nonneg ht13.1 hN1_pos.le]⟩,
             by rw [hp13]; simp only [RawPt.pos, ArcPiece.reverse, pieceTS, ArcPiece.ofConstSpeed, sub_div,
-              mul_div_cancel_left₀ _ hN_pos.ne'], ?_⟩
+              mul_div_cancel_left₀ _ hN1_pos.ne'], ?_⟩
           simp only [RawPt.param, quadA, quadB, ArcPiece.append, ArcPiece.reverse, pieceStrand,
-            ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBS, ArcPiece.ofConstSpeed,
+            ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBR, pieceBS, ArcPiece.ofConstSpeed,
             ↓reduceIte, one_mul, arcLen_strand_neg_cs]
-          field_simp [capNormUp_pos.ne']; ring
-      · refine ⟨.tv true (-1) (Or.inr rfl) ((capZstar - capZ true) - t14)
+          field_simp [(capNormUp_pos true).ne']; ring
+      · refine ⟨.tv true (-1) (Or.inr rfl) (tvLen true (-1) - t14)
           ⟨by simp [ArcPiece.reverse, pieceTV, ArcPiece.ofConstSpeed] at ht14; linarith [ht14.2],
            by linarith [ht14.1]⟩,
           by rw [hp14]; simp only [RawPt.pos, ArcPiece.reverse, pieceTV, ArcPiece.ofConstSpeed, one_mul, div_one], ?_⟩
         simp only [RawPt.param, quadA, quadB, ArcPiece.append, ArcPiece.reverse, pieceStrand,
-          ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBS, ArcPiece.ofConstSpeed,
+          ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBR, pieceBS, ArcPiece.ofConstSpeed,
           show decide ((-1 : Int) = 1) = false by decide, one_mul, arcLen_strand_neg_cs]; ring
     · rw [hposD]; unfold quadD at hsD ⊢
       rcases append_split _ _ _ _ hsD with ⟨h58, hp58⟩ | ⟨t19, ht19, rfl, hp19⟩
       · rw [hp58]
-        rcases append_split _ _ _ _ h58 with ⟨h57, hp57⟩ | ⟨t18, ht18, rfl, hp18⟩
-        · rw [hp57]
-          rcases append_split _ _ _ _ h57 with ⟨h56, hp56⟩ | ⟨t17, ht17, rfl, hp17⟩
-          · rw [hp56]
-            rcases append_split _ _ _ _ h56 with ⟨h15, hp15⟩ | ⟨t16, ht16, rfl, hp16⟩
-            · refine ⟨.tf true (-1) (Or.inr rfl) (sD / capQ true)
-                ⟨div_nonneg h15.1 (hQ_pos true).le, (div_le_iff₀ (hQ_pos true)).mpr (by simpa [pieceTF, ArcPiece.ofConstSpeed, mul_comm] using h15.2)⟩,
-                by rw [hp15]; rfl, ?_⟩
+        rcases append_split _ _ _ _ h58 with ⟨h57b, hp57b⟩ | ⟨t18, ht18, rfl, hp18⟩
+        · rw [hp57b]
+          rcases append_split _ _ _ _ h57b with ⟨h57, hp57⟩ | ⟨t17b, ht17b, rfl, hp17b⟩
+          · rw [hp57]
+            rcases append_split _ _ _ _ h57 with ⟨h56, hp56⟩ | ⟨t17, ht17, rfl, hp17⟩
+            · rw [hp56]
+              rcases append_split _ _ _ _ h56 with ⟨h15, hp15⟩ | ⟨t16, ht16, rfl, hp16⟩
+              · refine ⟨.tf true (-1) (Or.inr rfl) (sD / capQ true)
+                  ⟨div_nonneg h15.1 (hQ_pos true).le, (div_le_iff₀ (hQ_pos true)).mpr (by simpa [pieceTF, ArcPiece.ofConstSpeed, mul_comm] using h15.2)⟩,
+                  by rw [hp15]; rfl, ?_⟩
+                simp only [RawPt.param, quadA, quadB, quadC, ArcPiece.append, ArcPiece.reverse,
+                  pieceStrand, ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBR, pieceBS,
+                  ArcPiece.ofConstSpeed, show decide ((-1 : Int) = 1) = false by decide, one_mul, arcLen_strand_neg_cs]
+                field_simp [(hQ_pos true).ne']; ring
+              · have ht16' : (pieceStrand n hn true (-1) (Or.inr rfl)).len - t16 ∈
+                    Set.Icc 0 (pieceStrand n hn true (-1) (Or.inr rfl)).len := by
+                  simp only [ArcPiece.reverse] at ht16
+                  exact ⟨by linarith [ht16.2], by linarith [ht16.1]⟩
+                rcases hstrand_dec true (-1) (Or.inr rfl) _ ht16' with ⟨u, hu, hpu, htu⟩
+                refine ⟨.strand true (-1) (Or.inr rfl) u hu, by rw [hp16]; exact hpu.symm, ?_⟩
+                simp only [RawPt.param, quadA, quadB, quadC, ArcPiece.append, ArcPiece.reverse,
+                  pieceStrand, ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBR, pieceBS,
+                  ArcPiece.ofConstSpeed, show decide ((-1 : Int) = 1) = false by decide, one_mul, arcLen_strand_neg_cs]
+                rw [htu]
+                simp only [pieceStrand, ArcPiece.ofSmooth, arcLen_strand_neg_cs]; ring
+            · refine ⟨.bf true (-1) (Or.inr rfl) (capΘ true - t17 / capQ true)
+                ⟨by rw [sub_nonneg, div_le_iff₀ (hQ_pos true)]; simp only [ArcPiece.reverse, pieceBF, ArcPiece.ofConstSpeed] at ht17; linarith [ht17.2],
+                 by linarith [div_nonneg ht17.1 (hQ_pos true).le]⟩,
+                by rw [hp17]; simp only [RawPt.pos, ArcPiece.reverse, pieceBF, ArcPiece.ofConstSpeed, sub_div,
+                  mul_div_cancel_left₀ _ (hQ_pos true).ne'], ?_⟩
               simp only [RawPt.param, quadA, quadB, quadC, ArcPiece.append, ArcPiece.reverse,
-                pieceStrand, ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBS,
+                pieceStrand, ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBR, pieceBS,
                 ArcPiece.ofConstSpeed, show decide ((-1 : Int) = 1) = false by decide, one_mul, arcLen_strand_neg_cs]
               field_simp [(hQ_pos true).ne']; ring
-            · have ht16' : (pieceStrand n hn true (-1) (Or.inr rfl)).len - t16 ∈
-                  Set.Icc 0 (pieceStrand n hn true (-1) (Or.inr rfl)).len := by
-                simp only [ArcPiece.reverse] at ht16
-                exact ⟨by linarith [ht16.2], by linarith [ht16.1]⟩
-              rcases hstrand_dec true (-1) (Or.inr rfl) _ ht16' with ⟨u, hu, hpu, htu⟩
-              refine ⟨.strand true (-1) (Or.inr rfl) u hu, by rw [hp16]; exact hpu.symm, ?_⟩
-              simp only [RawPt.param, quadA, quadB, quadC, ArcPiece.append, ArcPiece.reverse,
-                pieceStrand, ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBS,
-                ArcPiece.ofConstSpeed, show decide ((-1 : Int) = 1) = false by decide, one_mul, arcLen_strand_neg_cs]
-              rw [htu]
-              simp only [pieceStrand, ArcPiece.ofSmooth, arcLen_strand_neg_cs]; ring
-          · refine ⟨.bf true (-1) (Or.inr rfl) (capΘ true - t17 / capQ true)
-              ⟨by rw [sub_nonneg, div_le_iff₀ (hQ_pos true)]; simp only [ArcPiece.reverse, pieceBF, ArcPiece.ofConstSpeed] at ht17; linarith [ht17.2],
-               by linarith [div_nonneg ht17.1 (hQ_pos true).le]⟩,
-              by rw [hp17]; simp only [RawPt.pos, ArcPiece.reverse, pieceBF, ArcPiece.ofConstSpeed, sub_div,
-                mul_div_cancel_left₀ _ (hQ_pos true).ne'], ?_⟩
+          · refine ⟨.br true t17b (by simpa [pieceBR, ArcPiece.ofConstSpeed] using ht17b),
+              by rw [hp17b]; simp only [RawPt.pos, pieceBR, ArcPiece.ofConstSpeed, div_one], ?_⟩
             simp only [RawPt.param, quadA, quadB, quadC, ArcPiece.append, ArcPiece.reverse,
-              pieceStrand, ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBS,
-              ArcPiece.ofConstSpeed, show decide ((-1 : Int) = 1) = false by decide, one_mul, arcLen_strand_neg_cs]
-            field_simp [(hQ_pos true).ne']; ring
+              pieceStrand, ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBR, pieceBS,
+              ArcPiece.ofConstSpeed, ↓reduceIte, one_mul, arcLen_strand_neg_cs]; ring
         · refine ⟨.bs true (t18 / capD true)
             ⟨div_nonneg ht18.1 (hD_pos true).le, (div_le_iff₀ (hD_pos true)).mpr (by simpa [pieceBS, ArcPiece.ofConstSpeed, mul_comm] using ht18.2)⟩,
             by rw [hp18]; rfl, ?_⟩
           simp only [RawPt.param, quadA, quadB, quadC, ArcPiece.append, ArcPiece.reverse,
-            pieceStrand, ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBS,
+            pieceStrand, ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBR, pieceBS,
             ArcPiece.ofConstSpeed, ↓reduceIte, one_mul, arcLen_strand_neg_cs]
           field_simp [(hD_pos true).ne']; ring
       · refine ⟨.bf true 1 (Or.inl rfl) (t19 / capQ true)
           ⟨div_nonneg ht19.1 (hQ_pos true).le, (div_le_iff₀ (hQ_pos true)).mpr (by simpa [pieceBF, ArcPiece.ofConstSpeed, mul_comm] using ht19.2)⟩,
           by rw [hp19]; rfl, ?_⟩
         simp only [RawPt.param, quadA, quadB, quadC, ArcPiece.append, ArcPiece.reverse,
-          pieceStrand, ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBS,
+          pieceStrand, ArcPiece.ofSmooth, pieceTF, pieceTV, pieceTS, pieceBF, pieceBR, pieceBS,
           ArcPiece.ofConstSpeed, decide_true, one_mul, arcLen_strand_neg_cs]
         field_simp [(hQ_pos true).ne']; ring
 

@@ -4,6 +4,7 @@ public import C22b.IsotopyTorusModel
 public import C22b.IntervalArith
 public import Mathlib.Analysis.Calculus.MeanValue
 import C22b.HarmTableSegOut
+import C22b.OctantTrigFast
 
 
 @[expose] public section

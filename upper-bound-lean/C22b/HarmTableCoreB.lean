@@ -1,7 +1,6 @@
 module
 
 public import C22b.HarmTableCoreA
-import C22b.IsotopyCircMap
 
 @[expose] public section
 
@@ -131,9 +130,9 @@ private lemma ht_abs_fourierSinDeriv3_le (bs : List Int) (u : ℝ) :
     rw [show ((1 + j : ℕ) : ℝ) = ((j + 1 : ℕ) : ℝ) by push_cast; ring]
   rw [heq]; exact abs_fourier3_aux u Real.cos Real.abs_cos_le_one 1 bs
 
-def m3A_lit (isOuter : Bool) : Int := if isOuter then 1068575122699377 else 235156836816096
-def m3B_lit (isOuter : Bool) : Int := if isOuter then 955512599632329 else 197243261718911
-def m3T_lit (isOuter : Bool) : Int := if isOuter then 1235995822081721 else 209662593744816
+def m3A_lit (isOuter : Bool) : Int := if isOuter then 1397387254600311 else 198849901756936
+def m3B_lit (isOuter : Bool) : Int := if isOuter then 1008874802207575 else 201834578811908
+def m3T_lit (isOuter : Bool) : Int := if isOuter then 759616836026922 else 621477613908212
 
 private lemma m3_lit_ge (isOuter : Bool) :
     (ht_listCubedAbsSum 1 (strandAs isOuter) : ℝ) / (D11 : ℝ) ≤ (m3A_lit isOuter : ℝ) / scaleR ∧

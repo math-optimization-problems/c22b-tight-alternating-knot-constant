@@ -1,7 +1,7 @@
 module
 
 public import C22b.SuperhelixLenBase
-import C22b.SuperhelixDistOI2B1
+import C22b.SuperhelixLenOutD
 
 @[expose] public section
 
@@ -9,57 +9,57 @@ open Real MeasureTheory
 
 namespace TightKnotC22b
 
-private def s0Out_16 : List Int := [538636556473053, 538632761434260, 538625208391022, 538613971229904, 538599160445872, 538580923034229, 538559442719302, 538534940639744, 538507676451401, 538477949603698, 538446100331855, 538412509727307, 538377598135111, 538341821099321, 538305662145518, 538269621847644]
-private lemma lenOut_c_16 : allPos s0Out_16 = true ∧ sumCellLen512 true 256 s0Out_16 ≤ 105741969331371 := by decide +kernel
-private lemma lenOut_i_16 : ∫ u in ((2 * (256 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((272 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (105741969331371 : ℝ) / scaleR :=
-  int_norm_strandVel_chunk_le_of_bound_512 true s0Out_16 256 272 105741969331371 rfl (by decide) lenOut_c_16
-private def s0Out_17 : List Int := [538234202860266, 538199890907412, 538167132076145, 538136307171451, 538107704315264, 538081491400837, 538057690391786, 538036155741780, 538016559340649, 537998384318946, 537980929731134, 537963327572732, 537944572803186, 537923566085481, 537899167907309, 537870261697739]
-private lemma lenOut_c_17 : allPos s0Out_17 = true ∧ sumCellLen512 true 272 s0Out_17 ≤ 105652868687102 := by decide +kernel
-private lemma lenOut_i_17 : ∫ u in ((2 * (272 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((288 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (105652868687102 : ℝ) / scaleR :=
-  int_norm_strandVel_chunk_le_of_bound_512 true s0Out_17 272 288 105652868687102 rfl (by decide) lenOut_c_17
-private def s0Out_18 : List Int := [537835822601844, 537794987800988, 537747123743192, 537691885423579, 537629262965488, 537559611213035, 537483658856852, 537402494754515, 537317530531646, 537230440180145, 537143079100080, 537057386717672, 536975278300841, 536898532725308, 536828683589909, 536766921148581]
-private lemma lenOut_c_18 : allPos s0Out_18 = true ∧ sumCellLen512 true 288 s0Out_18 ≤ 105515038271768 := by decide +kernel
-private lemma lenOut_i_18 : ∫ u in ((2 * (288 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((304 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (105515038271768 : ℝ) / scaleR :=
-  int_norm_strandVel_chunk_le_of_bound_512 true s0Out_18 288 304 105515038271768 rfl (by decide) lenOut_c_18
-private def s0Out_19 : List Int := [536714011997936, 536670242373135, 536635389368106, 536608722547843, 536589036431051, 536574712339137, 536563806271071, 536554157861232, 536543514187157, 536529661249777, 536510555398116, 536484446841339, 536449987724398, 536406318063486, 536353124139643, 536290665688777]
-private lemma lenOut_c_19 : allPos s0Out_19 = true ∧ sumCellLen512 true 304 s0Out_19 ≤ 105356944305393 := by decide +kernel
-private lemma lenOut_i_19 : ∫ u in ((2 * (304 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((320 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (105356944305393 : ℝ) / scaleR :=
-  int_norm_strandVel_chunk_le_of_bound_512 true s0Out_19 304 320 105356944305393 rfl (by decide) lenOut_c_19
-private def s0Out_20 : List Int := [536219770297994, 536141795660502, 536058562549628, 535972263327806, 535885352316081, 535800425264992, 535720095442233, 535646873502369, 535583057453295, 535530637829226, 535491221805095, 535465978595030, 535455607173387, 535460326206975, 535479885094997, 535513594170176]
-private lemma lenOut_c_20 : allPos s0Out_20 = true ∧ sumCellLen512 true 320 s0Out_20 ≤ 105196520264633 := by decide +kernel
-private lemma lenOut_i_20 : ∫ u in ((2 * (320 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((336 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (105196520264633 : ℝ) / scaleR :=
-  int_norm_strandVel_chunk_le_of_bound_512 true s0Out_20 320 336 105196520264633 rfl (by decide) lenOut_c_20
-private def s0Out_21 : List Int := [535560371408791, 535618802432972, 535687210193030, 535763730547522, 535846390044456, 535933182578981, 536022142215980, 536111410250713, 536199295393982, 536284326679874, 536365299168762, 536441312682160, 536511803655130, 536576569798993, 536635786755131, 536690015454776]
-private lemma lenOut_c_21 : allPos s0Out_21 = true ∧ sumCellLen512 true 336 s0Out_21 ≤ 105279749582512 := by decide +kernel
-private lemma lenOut_i_21 : ∫ u in ((2 * (336 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((352 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (105279749582512 : ℝ) / scaleR :=
-  int_norm_strandVel_chunk_le_of_bound_512 true s0Out_21 336 352 105279749582512 rfl (by decide) lenOut_c_21
-private def s0Out_22 : List Int := [536740198612772, 536787644781117, 536833998696493, 536881197245341, 536931411150299, 536986973354435, 537050295941570, 537123778221829, 537209709294319, 537310168974668, 537426931439879, 537561376282472, 537714411826936, 537886415460020, 538077195269141, 538285976387496]
-private lemma lenOut_c_22 : allPos s0Out_22 = true ∧ sumCellLen512 true 352 s0Out_22 ≤ 105506798401717 := by decide +kernel
-private lemma lenOut_i_22 : ∫ u in ((2 * (352 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((368 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (105506798401717 : ℝ) / scaleR :=
-  int_norm_strandVel_chunk_le_of_bound_512 true s0Out_22 352 368 105506798401717 rfl (by decide) lenOut_c_22
-private def s0Out_23 : List Int := [538511414095911, 538751633986775, 539004297515435, 539266689277349, 539535820617090, 539808542947166, 540081663594466, 540352057160123, 540616766210354, 540873086436574, 541118633010754, 541351386477595, 541569717988213, 541772394888835, 541958568624879, 542127747651170]
-private lemma lenOut_c_23 : allPos s0Out_23 = true ∧ sumCellLen512 true 368 s0Out_23 ≤ 106118194720322 := by decide +kernel
-private lemma lenOut_i_23 : ∫ u in ((2 * (368 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((384 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (106118194720322 : ℝ) / scaleR :=
-  int_norm_strandVel_chunk_le_of_bound_512 true s0Out_23 368 384 106118194720322 rfl (by decide) lenOut_c_23
-private lemma p_0_0 : ∫ u in ((2 * (256 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((288 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (211394838018473 : ℝ) / scaleR := by
-  have h := combine_int_le (continuous_norm_strandVel true 1) lenOut_i_16 lenOut_i_17
+private def s0Out_0 : List Int := [510814024368538, 510851651920704, 510926631968568, 511038413965913, 511186171140649, 511368799710253, 511584918413420, 511832868814373, 512110716904098, 512416256562630, 512747015457243, 513100263930655, 513473027382545, 513862102568590, 514264078137279, 514675359599407]
+private lemma lenOut_c_0 : allPos s0Out_0 = true ∧ sumCellLen512 true 256 s0Out_0 ≤ 100591402014035 := by decide +kernel
+private lemma lenOut_i_0 : ∫ u in ((2 * (256 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((272 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (100591402014035 : ℝ) / scaleR :=
+  int_norm_strandVel_chunk_le_of_bound_512 true s0Out_0 256 272 100591402014035 rfl (by decide) lenOut_c_0
+private def s0Out_1 : List Int := [515092198785626, 515510727697411, 515926996503751, 516337015286440, 516736798995121, 517122414946611, 517490032095085, 517835971213887, 518156755069716, 518449157636028, 518710251386701, 518937451730933, 519128557696588, 519281788038126, 519395812033961, 519469774344818]
+private lemma lenOut_c_1 : allPos s0Out_1 = true ∧ sumCellLen512 true 272 s0Out_1 ≤ 101664191484447 := by decide +kernel
+private lemma lenOut_i_1 : ∫ u in ((2 * (272 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((288 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (101664191484447 : ℝ) / scaleR :=
+  int_norm_strandVel_chunk_le_of_bound_512 true s0Out_1 272 288 101664191484447 rfl (by decide) lenOut_c_1
+private def s0Out_2 : List Int := [519503313423327, 519496573093793, 519450207055226, 519365376195547, 519243738739368, 519087433378790, 518899055657448, 518681627986474, 518438563767967, 518173626183301, 517890882270796, 517594652968516, 517289459833767, 516979969171996, 516670934314194, 516367136777485]
+private lemma lenOut_c_2 : allPos s0Out_2 = true ∧ sumCellLen512 true 288 s0Out_2 ≤ 101781824781692 := by decide +kernel
+private lemma lenOut_i_2 : ∫ u in ((2 * (288 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((304 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (101781824781692 : ℝ) / scaleR :=
+  int_norm_strandVel_chunk_le_of_bound_512 true s0Out_2 288 304 101781824781692 rfl (by decide) lenOut_c_2
+private def s0Out_3 : List Int := [516073327025904, 515794165524656, 515534164748323, 515297632767279, 515088618997183, 514910862656199, 514767744434390, 514662241842208, 514596888668194, 514573738943449, 514594335778265, 514659685407337, 514770236750482, 514925866765572, 515125871838620, 515368965419452]
+private lemma lenOut_c_3 : allPos s0Out_3 = true ∧ sumCellLen512 true 304 s0Out_3 ≤ 101138982337327 := by decide +kernel
+private lemma lenOut_i_3 : ∫ u in ((2 * (304 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((320 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (101138982337327 : ℝ) / scaleR :=
+  int_norm_strandVel_chunk_le_of_bound_512 true s0Out_3 304 320 101138982337327 rfl (by decide) lenOut_c_3
+private def s0Out_4 : List Int := [515653282070421, 515976388048004, 516335298482089, 516726501155818, 517145986818439, 517589285886804, 518051511308620, 518527407272902, 519011403363957, 519497673665454, 519980200233032, 520452840272437, 520909396282735, 521343688359670, 521749627797727, 522121291088582]
+private lemma lenOut_c_4 : allPos s0Out_4 = true ∧ sumCellLen512 true 320 s0Out_4 ≤ 101879247367622 := by decide +kernel
+private lemma lenOut_i_4 : ∫ u in ((2 * (320 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((336 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (101879247367622 : ℝ) / scaleR :=
+  int_norm_strandVel_chunk_le_of_bound_512 true s0Out_4 320 336 101879247367622 rfl (by decide) lenOut_c_4
+private def s0Out_5 : List Int := [522452993385220, 522739360488423, 522975398415152, 523156559626250, 523278805023784, 523338660875848, 523333269886619, 523260435701386, 523118660219109, 522907173175354, 522625953556955, 522275742512796, 521858047531901, 521375137769093, 520830030507601, 520226468856687]
+private lemma lenOut_c_5 : allPos s0Out_5 = true ∧ sumCellLen512 true 336 s0Out_5 ≤ 102598939860104 := by decide +kernel
+private lemma lenOut_i_5 : ∫ u in ((2 * (336 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((352 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (102598939860104 : ℝ) / scaleR :=
+  int_norm_strandVel_chunk_le_of_bound_512 true s0Out_5 336 352 102598939860104 rfl (by decide) lenOut_c_5
+private def s0Out_6 : List Int := [519568890887984, 518862390517584, 518112670538593, 517325988302086, 516509094630587, 515669166628455, 514813735125223, 513950607552340, 513087787109016, 512233389119866, 511395555523412, 510582368458389, 509801763931427, 509061446556025, 508368806348332, 507730838549327]
+private lemma lenOut_c_6 : allPos s0Out_6 = true ∧ sumCellLen512 true 352 s0Out_6 ≤ 100847392093796 := by decide +kernel
+private lemma lenOut_i_6 : ∫ u in ((2 * (352 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((368 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (100847392093796 : ℝ) / scaleR :=
+  int_norm_strandVel_chunk_le_of_bound_512 true s0Out_6 352 368 100847392093796 rfl (by decide) lenOut_c_6
+private def s0Out_7 : List Int := [507154067415208, 506644474879455, 506207434938622, 505847654551898, 505569121771172, 505375061734104, 505267901059222, 505249241079543, 505319840241858, 505479605883508, 505727595479610, 506062027332648, 506480300555986, 506979024084228, 507554054329293, 508200540993335]
+private lemma lenOut_c_7 : allPos s0Out_7 = true ∧ sumCellLen512 true 368 s0Out_7 ≤ 99399579279621 := by decide +kernel
+private lemma lenOut_i_7 : ∫ u in ((2 * (368 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((384 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (99399579279621 : ℝ) / scaleR :=
+  int_norm_strandVel_chunk_le_of_bound_512 true s0Out_7 368 384 99399579279621 rfl (by decide) lenOut_c_7
+private lemma p_0_0 : ∫ u in ((2 * (256 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((288 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (202255593498482 : ℝ) / scaleR := by
+  have h := combine_int_le (continuous_norm_strandVel true 1) lenOut_i_0 lenOut_i_1
   convert h using 1; ring
-private lemma p_0_2 : ∫ u in ((2 * (288 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((320 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (210871982577161 : ℝ) / scaleR := by
-  have h := combine_int_le (continuous_norm_strandVel true 1) lenOut_i_18 lenOut_i_19
+private lemma p_0_2 : ∫ u in ((2 * (288 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((320 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (202920807119019 : ℝ) / scaleR := by
+  have h := combine_int_le (continuous_norm_strandVel true 1) lenOut_i_2 lenOut_i_3
   convert h using 1; ring
-private lemma p_0_4 : ∫ u in ((2 * (320 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((352 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (210476269847145 : ℝ) / scaleR := by
-  have h := combine_int_le (continuous_norm_strandVel true 1) lenOut_i_20 lenOut_i_21
+private lemma p_0_4 : ∫ u in ((2 * (320 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((352 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (204478187227726 : ℝ) / scaleR := by
+  have h := combine_int_le (continuous_norm_strandVel true 1) lenOut_i_4 lenOut_i_5
   convert h using 1; ring
-private lemma p_0_6 : ∫ u in ((2 * (352 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((384 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (211624993122039 : ℝ) / scaleR := by
-  have h := combine_int_le (continuous_norm_strandVel true 1) lenOut_i_22 lenOut_i_23
+private lemma p_0_6 : ∫ u in ((2 * (352 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((384 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (200246971373417 : ℝ) / scaleR := by
+  have h := combine_int_le (continuous_norm_strandVel true 1) lenOut_i_6 lenOut_i_7
   convert h using 1; ring
-private lemma p_1_0 : ∫ u in ((2 * (256 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((320 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (422266820595634 : ℝ) / scaleR := by
+private lemma p_1_0 : ∫ u in ((2 * (256 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((320 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (405176400617501 : ℝ) / scaleR := by
   have h := combine_int_le (continuous_norm_strandVel true 1) p_0_0 p_0_2
   convert h using 1; ring
-private lemma p_1_2 : ∫ u in ((2 * (320 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((384 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (422101262969184 : ℝ) / scaleR := by
+private lemma p_1_2 : ∫ u in ((2 * (320 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((384 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (404725158601143 : ℝ) / scaleR := by
   have h := combine_int_le (continuous_norm_strandVel true 1) p_0_4 p_0_6
   convert h using 1; ring
-lemma strandLen_out_partC : ∫ u in ((2 * (256 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((384 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (844368083564818 : ℝ) / scaleR := by
+lemma strandLen_out_partC : ∫ u in ((2 * (256 : ℝ)) * Real.pi / (512 : ℝ))..((2 * ((384 : ℕ) : ℝ)) * Real.pi / (512 : ℝ)), ‖strandVel true 1 u‖ ≤ (809901559218644 : ℝ) / scaleR := by
   have h := combine_int_le (continuous_norm_strandVel true 1) p_1_0 p_1_2
   convert h using 1; ring
 

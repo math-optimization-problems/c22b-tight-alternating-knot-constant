@@ -55,7 +55,7 @@ private lemma step2_Hy_at {dyI : ℝ → ℝ} {s : ℝ} (sgn : ℝ) (hsgn : sgn 
     rcases hsgn with rfl | rfl
     · simp only [hx.mpr rfl, ↓reduceIte, one_mul]
     · have hnx : ¬ 0 ≤ x := fun h => by have := hx.mp h; norm_num at this
-      simp only [hnx, ↓reduceIte]; congr 1 <;> ring
+      simp only [hnx, ↓reduceIte, neg_one_mul, sub_neg_eq_add]
   · rfl
 
 private lemma step2_Hx_at {dxI : ℝ → ℝ} {s : ℝ} (sgn : ℝ) (hsgn : sgn = 1 ∨ sgn = -1) {x y z : ℝ}
@@ -298,8 +298,8 @@ private lemma body_step2b_x_isotopy (dxI : ℝ → ℝ) (hdxI_c : Continuous dxI
     (fun s hs p => (hinv_pair s hs p).1) (fun s hs p => (hinv_pair s hs p).2) S
 
 lemma body_step2_straighten_inner (n : ℕ) (hn : 1 ≤ n) :
-    AmbientIsotopic (bodyStep1Set n ∪ capsReflected n) (bodyStep2Set n ∪ capsReflected n) := by
-  rcases exists_inv_strandZ false n hn with ⟨uIn, huIn_c, huIn_m, _, huIn_l, huIn_r, huIn_0, huIn_Z⟩
+    AmbientIsotopic (bodyStep1Set n ∪ capsPre n) (bodyStep2Set n ∪ capsPre n) := by
+  rcases exists_inv_shearZ false n hn with ⟨uIn, huIn_c, huIn_m, _, huIn_l, huIn_r, huIn_0, huIn_Z⟩
   have hZpos : 0 < paramZ n := by linarith [paramZ_gt_twenty hn]
   have hcc : (14 : ℝ) / 5 < cCenter := cCenter_gt_28
   let zCl : ℝ → ℝ := fun z => min (paramZ n) (max 0 z)
@@ -318,9 +318,9 @@ lemma body_step2_straighten_inner (n : ℕ) (hn : 1 ≤ n) :
     exact ⟨(sq_lt_sq.mp (by nlinarith [sq_nonneg (dyI z)] : dxI z ^ 2 < ((1 : ℝ) / 5) ^ 2)).trans_eq (abs_of_pos (by norm_num)),
            (sq_lt_sq.mp (by nlinarith [sq_nonneg (dxI z)] : dyI z ^ 2 < ((1 : ℝ) / 5) ^ 2)).trans_eq (abs_of_pos (by norm_num))⟩
   have hx0 : unwoundX false 0 = capX false := by
-    unfold unwoundX capX; rw [(strand_zero_bdy false 1).2.1, zero_mul, Real.cos_zero, Real.sin_zero]; ring
+    unfold unwoundX capX; rw [(strand_zero_bdy false).2.1, zero_mul, Real.cos_zero, Real.sin_zero]; ring
   have hy0 : unwoundY false 0 = 0 := by
-    unfold unwoundY; rw [(strand_zero_bdy false 1).2.1, (strand_zero_bdy false 1).1, zero_mul, Real.sin_zero, Real.cos_zero]; ring
+    unfold unwoundY; rw [(strand_zero_bdy false).2.1, (strand_zero_bdy false).1, zero_mul, Real.sin_zero, Real.cos_zero]; ring
   have hcap_bd : |capX false - cCenter| < (1 : ℝ) / 5 := by
     have hz0 : zCl 0 = 0 := by dsimp only [zCl]; rw [max_eq_left le_rfl, min_eq_right hZpos.le]
     simpa [dxI, hz0, huIn_0, hx0] using (hbdI 0).1
@@ -337,18 +337,18 @@ lemma body_step2_straighten_inner (n : ℕ) (hn : 1 ≤ n) :
       have hyU : strandY false 1 (paramU n) = strandY false 1 0 := by simpa [strandPos] using congrArg (fun p : R3 => p 1) hp
       have hper : unwoundX false (paramU n) = capX false ∧ unwoundY false (paramU n) = 0 := by
         have hcos1 : Real.cos (paramZ n * cAlpha) = 1 := by
-          rw [paramZ_mul_cAlpha, ← zero_add (((31 * n : ℤ) : ℝ) * (2 * Real.pi)), Real.cos_add_int_mul_two_pi, Real.cos_zero]
+          rw [paramZ_mul_cAlpha, ← zero_add (((paramQ * n : ℤ) : ℝ) * (2 * Real.pi)), Real.cos_add_int_mul_two_pi, Real.cos_zero]
         have hsin0 : Real.sin (paramZ n * cAlpha) = 0 := by
-          rw [paramZ_mul_cAlpha, ← zero_add (((31 * n : ℤ) : ℝ) * (2 * Real.pi)), Real.sin_add_int_mul_two_pi, Real.sin_zero]
+          rw [paramZ_mul_cAlpha, ← zero_add (((paramQ * n : ℤ) : ℝ) * (2 * Real.pi)), Real.sin_add_int_mul_two_pi, Real.sin_zero]
         unfold unwoundX unwoundY capX
-        rw [hxU, hyU, strandZ_paramU, hcos1, hsin0, (strand_zero_bdy false 1).1]
+        rw [hxU, hyU, strandZ_paramU, hcos1, hsin0, (strand_zero_bdy false).1]
         exact ⟨by ring, by ring⟩
       simp [dxI, dyI, hZ, huIn_Z, hper.1, hper.2]
   let Hy := step2_Hy dyI; let Hx := step2_Hx dxI
-  have hStep2a := body_step2a_y_isotopy dyI hdyI_c (fun z => (hbdI z).2) (bodyStep1Set n ∪ capsReflected n)
-  have hStep2b := body_step2b_x_isotopy dxI hdxI_c (fun z => (hbdI z).1) hcap_bd (Hy 1 '' (bodyStep1Set n ∪ capsReflected n))
-  have hfix_caps : ∀ p ∈ capsReflected n, Hx 1 (Hy 1 p) = p := fun p hp => by
-    have hend := hdx_ends (p 2) (capsReflected_z_out hp)
+  have hStep2a := body_step2a_y_isotopy dyI hdyI_c (fun z => (hbdI z).2) (bodyStep1Set n ∪ capsPre n)
+  have hStep2b := body_step2b_x_isotopy dxI hdxI_c (fun z => (hbdI z).1) hcap_bd (Hy 1 '' (bodyStep1Set n ∪ capsPre n))
+  have hfix_caps : ∀ p ∈ capsPre n, Hx 1 (Hy 1 p) = p := fun p hp => by
+    have hend := hdx_ends (p 2) (capsPre_z_out n p hp)
     have hHy : Hy 1 p = p := by ext i; fin_cases i <;> [rfl; (dsimp only [Hy, step2_Hy]; split_ifs <;> simp [hend.2, pwl1_self]); rfl]
     rw [hHy]; ext i; fin_cases i
     · change pwl1 _ _ ((if 0 ≤ p 0 then (1 : ℝ) else -1) * (cCenter + dxI (p 2)))
@@ -362,11 +362,11 @@ lemma body_step2_straighten_inner (n : ℕ) (hn : 1 ≤ n) :
     · rfl
     · rfl
   have hfix_out : ∀ (sgn : ℝ), (sgn = 1 ∨ sgn = -1) → ∀ u,
-      Hx 1 (Hy 1 (mkPt (sgn * unwoundX true u) (sgn * unwoundY true u) (strandZ true u))) =
-        mkPt (sgn * unwoundX true u) (sgn * unwoundY true u) (strandZ true u) := fun sgn hsgn u => by
+      Hx 1 (Hy 1 (mkPt (sgn * unwoundX true u) (sgn * unwoundY true u) (shearZ true u))) =
+        mkPt (sgn * unwoundX true u) (sgn * unwoundY true u) (shearZ true u) := fun sgn hsgn u => by
     have hx_sgn : 0 ≤ sgn * unwoundX true u ↔ sgn = 1 := by
-      have hxp := (unwound_bounds u).2.2.2.2; rcases hsgn with rfl | rfl <;> constructor <;> intro h <;> linarith
-    have h1 := abs_lt.mp (hbdI (strandZ true u)).1; have h2 := abs_lt.mp (hbdI (strandZ true u)).2
+      have hxp := (unwound_bounds u).2.2.2.2.1; rcases hsgn with rfl | rfl <;> constructor <;> intro h <;> linarith
+    have h1 := abs_lt.mp (hbdI (shearZ true u)).1; have h2 := abs_lt.mp (hbdI (shearZ true u)).2
     have hsub : |sgn * unwoundX true u - sgn * cCenter| = |unwoundX true u - cCenter| := by
       rw [← mul_sub, abs_mul]; rcases hsgn with rfl | rfl <;> simp
     have hyabs : |sgn * unwoundY true u| = |unwoundY true u| := by rw [abs_mul]; rcases hsgn with rfl | rfl <;> simp
@@ -381,8 +381,8 @@ lemma body_step2_straighten_inner (n : ℕ) (hn : 1 ≤ n) :
             (fun h => by rcases hsgn with rfl | rfl <;> linarith) (by linarith [abs_of_nonneg (sub_nonneg.mpr hge), hsub])
       · rfl
       · rfl
-    · have hHy : step2_Hy dyI 1 (mkPt (sgn * unwoundX true u) (sgn * unwoundY true u) (strandZ true u)) =
-          mkPt (sgn * unwoundX true u) (sgn * unwoundY true u) (strandZ true u) := by
+    · have hHy : step2_Hy dyI 1 (mkPt (sgn * unwoundX true u) (sgn * unwoundY true u) (shearZ true u)) =
+          mkPt (sgn * unwoundX true u) (sgn * unwoundY true u) (shearZ true u) := by
         rw [step2_Hy_at sgn hsgn hx_sgn]; ext i; fin_cases i
         · rfl
         · change pwl1 (-1) 1 _ _ (sgn * unwoundY true u) = _
@@ -393,14 +393,14 @@ lemma body_step2_straighten_inner (n : ℕ) (hn : 1 ≤ n) :
         · rfl
       rw [hHy, step2_Hx_at sgn hsgn hx_sgn, hyabs, boxWeight_ge_one hdy.le, mul_zero, sub_zero, one_mul, zero_mul, add_zero, pwl1_self]
   have hmap_in : ∀ (sgn : ℝ), (sgn = 1 ∨ sgn = -1) → ∀ u ∈ Set.Icc 0 (paramU n),
-      Hx 1 (Hy 1 (mkPt (sgn * unwoundX false u) (sgn * unwoundY false u) (strandZ false u))) =
-        mkPt (sgn * capX false) 0 (strandZ false u) := fun sgn hsgn u hu => by
-    have hzcl : zCl (strandZ false u) = strandZ false u := by
-      dsimp only [zCl]; rw [max_eq_right (strandZ_zero false ▸ (strictMono_strandZ false).monotone hu.1),
-        min_eq_right (strandZ_paramU false n ▸ (strictMono_strandZ false).monotone hu.2)]
-    have hdx_eq : dxI (strandZ false u) = unwoundX false u - cCenter := by simp [dxI, hzcl, huIn_l]
-    have hdy_eq : dyI (strandZ false u) = unwoundY false u := by simp [dyI, hzcl, huIn_l]
-    have hbd := hbdI (strandZ false u)
+      Hx 1 (Hy 1 (mkPt (sgn * unwoundX false u) (sgn * unwoundY false u) (shearZ false u))) =
+        mkPt (sgn * capX false) 0 (shearZ false u) := fun sgn hsgn u hu => by
+    have hzcl : zCl (shearZ false u) = shearZ false u := by
+      dsimp only [zCl]; rw [max_eq_right (shearZ_zero false ▸ (strictMono_shearZ false).monotone hu.1),
+        min_eq_right (shearZ_paramU false n ▸ (strictMono_shearZ false).monotone hu.2)]
+    have hdx_eq : dxI (shearZ false u) = unwoundX false u - cCenter := by simp [dxI, hzcl, huIn_l]
+    have hdy_eq : dyI (shearZ false u) = unwoundY false u := by simp [dyI, hzcl, huIn_l]
+    have hbd := hbdI (shearZ false u)
     have hx_sgn : 0 ≤ sgn * unwoundX false u ↔ sgn = 1 := by
       have h1 := (abs_lt.mp (hdx_eq ▸ hbd.1)).1; rcases hsgn with rfl | rfl <;> constructor <;> intro h <;> linarith
     have hsub : |sgn * unwoundX false u - sgn * cCenter| = |unwoundX false u - cCenter| := by
@@ -412,25 +412,25 @@ lemma body_step2_straighten_inner (n : ℕ) (hn : 1 ≤ n) :
     rw [step2_Hx_at sgn hsgn hx_sgn, show |(0 : ℝ)| = 0 from abs_zero, boxWeight_le_fifth (by norm_num),
       hdx_eq, mul_one, sub_self, zero_mul, zero_add, one_mul, add_sub_cancel,
       pwl1_at_a (by rcases hsgn with rfl | rfl <;> linarith) (fun h => by rcases hsgn with rfl | rfl <;> linarith)]
-  have himg : Hx 1 '' (Hy 1 '' (bodyStep1Set n ∪ capsReflected n)) = bodyStep2Set n ∪ capsReflected n := by
+  have himg : Hx 1 '' (Hy 1 '' (bodyStep1Set n ∪ capsPre n)) = bodyStep2Set n ∪ capsPre n := by
     rw [← Set.image_comp]; unfold bodyStep1Set bodyStep2Set; simp only [Set.image_union]
-    have hcaps : (Hx 1 ∘ Hy 1) '' capsReflected n = capsReflected n := by
+    have hcaps : (Hx 1 ∘ Hy 1) '' capsPre n = capsPre n := by
       ext q; exact ⟨by rintro ⟨p, hp, rfl⟩; simpa [Function.comp, hfix_caps p hp] using hp,
         fun hq => ⟨q, hq, hfix_caps q hq⟩⟩
     have ho : ∀ (sgn : ℝ), (sgn = 1 ∨ sgn = -1) →
-        (Hx 1 ∘ Hy 1) '' {q | ∃ u ∈ Set.Icc 0 (paramU n), q = mkPt (sgn * unwoundX true u) (sgn * unwoundY true u) (strandZ true u)} =
-          {q | ∃ u ∈ Set.Icc 0 (paramU n), q = mkPt (sgn * unwoundX true u) (sgn * unwoundY true u) (strandZ true u)} :=
+        (Hx 1 ∘ Hy 1) '' {q | ∃ u ∈ Set.Icc 0 (paramU n), q = mkPt (sgn * unwoundX true u) (sgn * unwoundY true u) (shearZ true u)} =
+          {q | ∃ u ∈ Set.Icc 0 (paramU n), q = mkPt (sgn * unwoundX true u) (sgn * unwoundY true u) (shearZ true u)} :=
       fun sgn hsgn => by
         ext q; exact ⟨by rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩; exact ⟨u, hu, hfix_out sgn hsgn u⟩,
           by rintro ⟨u, hu, rfl⟩; exact ⟨_, ⟨u, hu, rfl⟩, hfix_out sgn hsgn u⟩⟩
     have hi : ∀ (sgn : ℝ), (sgn = 1 ∨ sgn = -1) →
-        (Hx 1 ∘ Hy 1) '' {q | ∃ u ∈ Set.Icc 0 (paramU n), q = mkPt (sgn * unwoundX false u) (sgn * unwoundY false u) (strandZ false u)} =
+        (Hx 1 ∘ Hy 1) '' {q | ∃ u ∈ Set.Icc 0 (paramU n), q = mkPt (sgn * unwoundX false u) (sgn * unwoundY false u) (shearZ false u)} =
           {q | ∃ z ∈ Set.Icc 0 (paramZ n), q = mkPt (sgn * capX false) 0 z} :=
       fun sgn hsgn => by
         ext q; constructor
         · rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩
-          exact ⟨strandZ false u,
-            ⟨strandZ_zero false ▸ (strictMono_strandZ false).monotone hu.1, strandZ_paramU false n ▸ (strictMono_strandZ false).monotone hu.2⟩,
+          exact ⟨shearZ false u,
+            ⟨shearZ_zero false ▸ (strictMono_shearZ false).monotone hu.1, shearZ_paramU false n ▸ (strictMono_shearZ false).monotone hu.2⟩,
             hmap_in sgn hsgn u hu⟩
         · rintro ⟨z, hz, rfl⟩
           have hu : uIn z ∈ Set.Icc 0 (paramU n) := ⟨huIn_0 ▸ huIn_m.monotone hz.1, huIn_Z ▸ huIn_m.monotone hz.2⟩
@@ -443,8 +443,8 @@ lemma body_step2_straighten_inner (n : ℕ) (hn : 1 ≤ n) :
   exact ambientIsotopic_trans hStep2a (himg ▸ hStep2b)
 
 lemma body_step3_sync_z (n : ℕ) (hn : 1 ≤ n) :
-    AmbientIsotopic (bodyStep2Set n ∪ capsReflected n) (bodyStep3Set n ∪ capsReflected n) := by
-  rcases exists_inv_strandZ true n hn with ⟨uOut, huOut_c, huOut_m, _, huOut_l, _, huOut_0, huOut_Z⟩
+    AmbientIsotopic (bodyStep2Set n ∪ capsPre n) (bodyStep3Set n ∪ capsPre n) := by
+  rcases exists_inv_shearZ true n hn with ⟨uOut, huOut_c, huOut_m, _, huOut_l, _, huOut_0, huOut_Z⟩
   have hZpos : 0 < paramZ n := by linarith [paramZ_gt_twenty hn]
   have hUpos : 0 < paramU n := paramU_pos hn
   let ψ : ℝ → ℝ := fun z => if z ≤ 0 then z else if z ≤ paramZ n then paramZ n / paramU n * uOut z else z
@@ -472,11 +472,11 @@ lemma body_step3_sync_z (n : ℕ) (hn : 1 ≤ n) :
     rcases le_or_gt y 0 with hy0 | hy0
     · exact ⟨y, by unfold ψ; simp [hy0]⟩
     · rcases le_or_gt y (paramZ n) with hyZ | hyZ
-      · refine ⟨strandZ true (paramU n / paramZ n * y), ?_⟩
-        have hz0 : 0 < strandZ true (paramU n / paramZ n * y) := strandZ_zero true ▸ strictMono_strandZ true (mul_pos (div_pos hUpos hZpos) hy0)
-        have hzZ : strandZ true (paramU n / paramZ n * y) ≤ paramZ n :=
-          ((strictMono_strandZ true).monotone ((mul_le_mul_of_nonneg_left hyZ (div_nonneg hUpos.le hZpos.le)).trans_eq
-            (div_mul_cancel₀ _ hZpos.ne'))).trans_eq (strandZ_paramU true n)
+      · refine ⟨shearZ true (paramU n / paramZ n * y), ?_⟩
+        have hz0 : 0 < shearZ true (paramU n / paramZ n * y) := shearZ_zero true ▸ strictMono_shearZ true (mul_pos (div_pos hUpos hZpos) hy0)
+        have hzZ : shearZ true (paramU n / paramZ n * y) ≤ paramZ n :=
+          ((strictMono_shearZ true).monotone ((mul_le_mul_of_nonneg_left hyZ (div_nonneg hUpos.le hZpos.le)).trans_eq
+            (div_mul_cancel₀ _ hZpos.ne'))).trans_eq (shearZ_paramU true n)
         unfold ψ; simp only [not_le.mpr hz0, hzZ, ↓reduceIte, huOut_l]; field_simp [hUpos.ne', hZpos.ne']
       · exact ⟨y, by unfold ψ; simp [not_le.mpr (hZpos.trans hyZ), not_le.mpr hyZ]⟩
   have hψ0 : ψ 0 = 0 := by simp [ψ]
@@ -485,29 +485,29 @@ lemma body_step3_sync_z (n : ℕ) (hn : 1 ≤ n) :
     ⟨fun ⟨z, hz, he⟩ => he ▸ ⟨hψ0 ▸ hψ_mono.monotone hz.1, hψZ ▸ hψ_mono.monotone hz.2⟩,
      fun hy => let ⟨z, hz⟩ := hψ_surj y
        ⟨z, ⟨hψ_mono.le_iff_le.mp (hψ0.symm ▸ hz ▸ hy.1), hψ_mono.le_iff_le.mp (hψZ.symm ▸ hz ▸ hy.2)⟩, hz⟩⟩
-  have hψ_strand : ∀ u ∈ Set.Icc 0 (paramU n), ψ (strandZ true u) = paramZ n / paramU n * u := fun u hu => by
+  have hψ_strand : ∀ u ∈ Set.Icc 0 (paramU n), ψ (shearZ true u) = paramZ n / paramU n * u := fun u hu => by
     rcases eq_or_lt_of_le hu.1 with rfl | hu0
-    · simp [strandZ_zero, hψ0]
-    · unfold ψ; simp only [not_le.mpr (strandZ_zero true ▸ strictMono_strandZ true hu0),
-        strandZ_paramU true n ▸ (strictMono_strandZ true).monotone hu.2, ↓reduceIte, huOut_l]
-  have hψ_caps : ∀ p ∈ capsReflected n, mkPt (p 0) (p 1) (ψ (p 2)) = p := fun p hp => by
+    · simp [shearZ_zero, hψ0]
+    · unfold ψ; simp only [not_le.mpr (shearZ_zero true ▸ strictMono_shearZ true hu0),
+        shearZ_paramU true n ▸ (strictMono_shearZ true).monotone hu.2, ↓reduceIte, huOut_l]
+  have hψ_caps : ∀ p ∈ capsPre n, mkPt (p 0) (p 1) (ψ (p 2)) = p := fun p hp => by
     have hfix : ψ (p 2) = p 2 := by
-      rcases capsReflected_z_out hp with h | h
+      rcases capsPre_z_out n p hp with h | h
       · unfold ψ; simp [h]
       · rcases eq_or_lt_of_le h with h | h
         · rw [← h, hψZ]
         · unfold ψ; simp [not_le.mpr (hZpos.trans h), not_le.mpr h]
     ext i; fin_cases i <;> simp [hfix]
-  have himg : (fun p : R3 => mkPt (p 0) (p 1) (ψ (p 2))) '' (bodyStep2Set n ∪ capsReflected n) = bodyStep3Set n ∪ capsReflected n := by
+  have himg : (fun p : R3 => mkPt (p 0) (p 1) (ψ (p 2))) '' (bodyStep2Set n ∪ capsPre n) = bodyStep3Set n ∪ capsPre n := by
     unfold bodyStep2Set bodyStep3Set; simp only [Set.image_union]
-    have hcaps : (fun p : R3 => mkPt (p 0) (p 1) (ψ (p 2))) '' capsReflected n = capsReflected n := by
+    have hcaps : (fun p : R3 => mkPt (p 0) (p 1) (ψ (p 2))) '' capsPre n = capsPre n := by
       ext q; exact ⟨by rintro ⟨p, hp, rfl⟩; dsimp only; rw [hψ_caps p hp]; exact hp, fun hq => ⟨q, hq, hψ_caps q hq⟩⟩
     have hv : ∀ c : ℝ, (fun p : R3 => mkPt (p 0) (p 1) (ψ (p 2))) '' {q | ∃ z ∈ Set.Icc 0 (paramZ n), q = mkPt c 0 z} =
         {q | ∃ z ∈ Set.Icc 0 (paramZ n), q = mkPt c 0 z} := fun c => by
       ext q; exact ⟨by rintro ⟨_, ⟨z, hz, rfl⟩, rfl⟩; exact ⟨ψ z, hψ_Icc ▸ ⟨z, hz, rfl⟩, by ext i; fin_cases i <;> simp⟩,
         by rintro ⟨y, hy, rfl⟩; rcases hψ_Icc.symm.subset hy with ⟨z, hz, hzy⟩; exact ⟨_, ⟨z, hz, rfl⟩, by ext i; fin_cases i <;> simp [hzy]⟩⟩
     have ho : ∀ sgn : ℝ, (fun p : R3 => mkPt (p 0) (p 1) (ψ (p 2))) ''
-          {q | ∃ u ∈ Set.Icc 0 (paramU n), q = mkPt (sgn * unwoundX true u) (sgn * unwoundY true u) (strandZ true u)} =
+          {q | ∃ u ∈ Set.Icc 0 (paramU n), q = mkPt (sgn * unwoundX true u) (sgn * unwoundY true u) (shearZ true u)} =
         {q | ∃ z ∈ Set.Icc 0 (paramZ n), let a := paramU n / paramZ n * z; q = mkPt (sgn * unwoundX true a) (sgn * unwoundY true a) z} :=
       fun sgn => by
         ext q; constructor
